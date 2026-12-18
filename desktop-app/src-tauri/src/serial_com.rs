@@ -1,3 +1,4 @@
+use crate::i18n::t;
 use serde::Serialize;
 use serialport::SerialPortType;
 
@@ -19,8 +20,13 @@ fn identify_usb_chip(vid: u16, pid: u16) -> Option<&'static str> {
     }
 }
 
-pub fn list_com_ports() -> Result<Vec<ComPortInfo>, String> {
-    let ports = serialport::available_ports().map_err(|e| format!("Khong quet duoc cong COM: {e}"))?;
+pub fn list_com_ports(en: bool) -> Result<Vec<ComPortInfo>, String> {
+    let ports = serialport::available_ports().map_err(|e| {
+        format!(
+            "{}: {e}",
+            t(en, "Không quét được cổng COM", "Failed to scan COM ports")
+        )
+    })?;
     let mut result = Vec::new();
 
     for p in ports {

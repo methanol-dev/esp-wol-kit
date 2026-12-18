@@ -1,3 +1,4 @@
+use crate::i18n::t;
 use serde::{Deserialize, Serialize};
 #[cfg(target_os = "windows")]
 use std::os::windows::process::CommandExt;
@@ -23,9 +24,9 @@ pub struct WolFixResult {
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 #[cfg(target_os = "windows")]
-pub fn check_windows_wol(adapter_name: &str) -> WolCheckResult {
+pub fn check_windows_wol(adapter_name: &str, en: bool) -> WolCheckResult {
     let fast_startup_enabled = check_fast_startup();
-    let (has_usb_serial_driver, driver_details) = check_usb_serial_drivers();
+    let (has_usb_serial_driver, driver_details) = check_usb_serial_drivers(en);
     WolCheckResult {
         fast_startup_enabled,
         has_usb_serial_driver,
@@ -35,11 +36,11 @@ pub fn check_windows_wol(adapter_name: &str) -> WolCheckResult {
 }
 
 #[cfg(not(target_os = "windows"))]
-pub fn check_windows_wol(adapter_name: &str) -> WolCheckResult {
+pub fn check_windows_wol(adapter_name: &str, en: bool) -> WolCheckResult {
     WolCheckResult {
         fast_startup_enabled: None,
         has_usb_serial_driver: false,
-        driver_details: "Chi ho tro tren Windows".to_string(),
+        driver_details: t(en, "Chỉ hỗ trợ trên Windows", "Windows only").to_string(),
         adapter_name: adapter_name.to_string(),
     }
 }
@@ -72,7 +73,7 @@ fn check_fast_startup() -> Option<bool> {
 }
 
 #[cfg(target_os = "windows")]
-fn check_usb_serial_drivers() -> (bool, String) {
+fn check_usb_serial_drivers(en: bool) -> (bool, String) {
     let out = Command::new("pnputil")
         .args(["/enum-drivers"])
         .creation_flags(CREATE_NO_WINDOW)
@@ -91,18 +92,30 @@ fn check_usb_serial_drivers() -> (bool, String) {
             found.push("FTDI");
         }
         if !found.is_empty() {
-            return (true, format!("Da cai driver: {}", found.join(", ")));
+            return (
+                true,
+                format!(
+                    "{}: {}",
+                    t(en, "Đã cài driver", "Installed drivers"),
+                    found.join(", ")
+                ),
+            );
         }
     }
 
     (
         false,
-        "Chua thay driver CH340/CP210x trong kho driver Windows (neu cam mach khong nhan COM, hay cai driver CH340)".to_string(),
+        t(
+            en,
+            "Chưa thấy driver CH340/CP210x trong kho driver Windows (nếu cắm mạch không nhận COM, hãy cài driver CH340)",
+            "No CH340/CP210x driver found in Windows Driver Store (if no COM port appears when plugged in, install the CH340 driver)",
+        )
+        .to_string(),
     )
 }
 
 #[cfg(target_os = "windows")]
-pub fn apply_windows_wol_elevated(adapter_name: &str) -> Result<WolFixResult, String> {
+pub fn apply_windows_wol_elevated(adapter_name: &str, en: bool) -> Result<WolFixResult, String> {
     use std::ffi::OsStr;
     use std::os::windows::ffi::OsStrExt;
     use windows_sys::Win32::UI::Shell::ShellExecuteW;
@@ -116,14 +129,40 @@ pub fn apply_windows_wol_elevated(adapter_name: &str) -> Result<WolFixResult, St
     let safe_adapter = adapter_name.replace('\'', "''");
     let safe_result = result_path.to_string_lossy().replace('\'', "''");
 
+    let msg_fast_off = t(
+        en,
+        "Đã tắt Fast Startup (HiberbootEnabled = 0)",
+        "Disabled Fast Startup (HiberbootEnabled = 0)",
+    );
+    let msg_fast_err = t(
+        en,
+        "Không tắt được Fast Startup",
+        "Failed to disable Fast Startup",
+    );
+    let msg_nic_ok = t(
+        en,
+        "Đã bật Wake on Magic Packet trên card mạng",
+        "Enabled Wake on Magic Packet on adapter",
+    );
+    let msg_nic_err = t(
+        en,
+        "Lỗi cấu hình card mạng",
+        "Failed to configure network adapter",
+    );
+    let msg_done = t(
+        en,
+        "Đã áp dụng cấu hình Wake-on-LAN Windows",
+        "Applied Windows Wake-on-LAN settings",
+    );
+
     let script = format!(
         r#"$ErrorActionPreference = 'Continue'
 $details = @()
 try {{
     reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Power" /v HiberbootEnabled /t REG_DWORD /d 0 /f | Out-Null
-    $details += "Da tat Fast Startup (HiberbootEnabled = 0)"
+    $details += "{msg_fast_off}"
 }} catch {{
-    $details += "Khong tat duoc Fast Startup: $($_.Exception.Message)"
+    $details += "{msg_fast_err}: $($_.Exception.Message)"
 }}
 
 $target = '{safe_adapter}'
@@ -133,19 +172,24 @@ if ($target) {{
         Set-NetAdapterAdvancedProperty -Name $target -RegistryKeyword "*WakeOnMagicPacket" -RegistryValue 1 -ErrorAction SilentlyContinue
         Set-NetAdapterAdvancedProperty -Name $target -DisplayName "Wake on Magic Packet" -DisplayValue "Enabled" -ErrorAction SilentlyContinue
         Set-NetAdapterAdvancedProperty -Name $target -DisplayName "Shutdown Wake-On-Lan" -DisplayValue "Enabled" -ErrorAction SilentlyContinue
-        $details += "Da bat Wake on Magic Packet tren card mang: $target"
+        $details += "{msg_nic_ok}: $target"
     }} catch {{
-        $details += "Loi cau hinh card mang $target : $($_.Exception.Message)"
+        $details += "{msg_nic_err} $target : $($_.Exception.Message)"
     }}
 }}
 
 $out = @{{
     ok = $true
-    message = "Da ap dung cau hinh Wake-on-LAN Windows"
+    message = "{msg_done}"
     details = $details
 }} | ConvertTo-Json -Compress
 [System.IO.File]::WriteAllText('{safe_result}', $out, [System.Text.UTF8Encoding]::new($false))
 "#,
+        msg_fast_off = msg_fast_off,
+        msg_fast_err = msg_fast_err,
+        msg_nic_ok = msg_nic_ok,
+        msg_nic_err = msg_nic_err,
+        msg_done = msg_done,
         safe_adapter = safe_adapter,
         safe_result = safe_result
     );
@@ -153,8 +197,16 @@ $out = @{{
     // Write UTF-8 with BOM so Windows PowerShell 5.1 reads cleanly
     let mut bom_content = vec![0xEF, 0xBB, 0xBF];
     bom_content.extend_from_slice(script.as_bytes());
-    std::fs::write(&script_path, bom_content)
-        .map_err(|e| format!("Khong tao duoc script tam: {e}"))?;
+    std::fs::write(&script_path, bom_content).map_err(|e| {
+        format!(
+            "{}: {e}",
+            t(
+                en,
+                "Không tạo được script tạm",
+                "Failed to create temporary script"
+            )
+        )
+    })?;
 
     let params = format!(
         "-NoProfile -ExecutionPolicy Bypass -File \"{}\"",
@@ -180,7 +232,12 @@ $out = @{{
     } as isize;
 
     if rc <= 32 {
-        return Err("Nguoi dung da tu choi cap quyen Admin (UAC) hoac khong chay duoc PowerShell".to_string());
+        return Err(t(
+            en,
+            "Người dùng đã từ chối cấp quyền Admin (UAC) hoặc không chạy được PowerShell",
+            "Admin permission (UAC) was declined or PowerShell failed to launch",
+        )
+        .to_string());
     }
 
     // Wait up to 8 seconds for elevated PowerShell to write result JSON
@@ -199,12 +256,27 @@ $out = @{{
 
     Ok(WolFixResult {
         ok: true,
-        message: "Da gui lenh cap quyen Admin de bat WOL Windows".to_string(),
-        details: vec!["Kiem tra lai trang thai Fast Startup sau vai giay".to_string()],
+        message: t(
+            en,
+            "Đã gửi lệnh cấp quyền Admin để bật WOL Windows",
+            "Elevated command sent to enable Windows WOL",
+        )
+        .to_string(),
+        details: vec![t(
+            en,
+            "Kiểm tra lại trạng thái Fast Startup sau vài giây",
+            "Recheck Fast Startup status in a few seconds",
+        )
+        .to_string()],
     })
 }
 
 #[cfg(not(target_os = "windows"))]
-pub fn apply_windows_wol_elevated(_adapter_name: &str) -> Result<WolFixResult, String> {
-    Err("Tinh nang nay chi ho tro tren Windows".to_string())
+pub fn apply_windows_wol_elevated(_adapter_name: &str, en: bool) -> Result<WolFixResult, String> {
+    Err(t(
+        en,
+        "Tính năng này chỉ hỗ trợ trên Windows",
+        "This feature is only supported on Windows",
+    )
+    .to_string())
 }

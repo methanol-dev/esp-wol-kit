@@ -8,7 +8,7 @@
 #include "config.h"
 
 static const char PORTAL_HTML[] PROGMEM = R"rawliteral(<!DOCTYPE html>
-<html lang="vi">
+<html lang="__LANG__">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -17,58 +17,132 @@ static const char PORTAL_HTML[] PROGMEM = R"rawliteral(<!DOCTYPE html>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
 body{margin:0;background:#0f172a;color:#e2e8f0;padding:16px;display:flex;justify-content:center}
 .card{width:100%;max-width:440px;background:#1e293b;border:1px solid #334155;border-radius:14px;padding:20px}
-h1{font-size:19px;margin:0 0 6px;color:#38bdf8}
-p.sub{font-size:13px;color:#94a3b8;margin:0 0 16px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
+h1{font-size:19px;margin:0;color:#38bdf8}
+p.sub{font-size:13px;color:#94a3b8;margin:0 0 14px}
+.lang-sw{display:inline-flex;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:2px;gap:2px}
+.lang-sw button{width:auto;margin:0;padding:4px 9px;font-size:11.5px;border-radius:6px;background:transparent;color:#94a3b8;font-weight:700}
+.lang-sw button.act{background:#0284c7;color:#fff}
 label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px;color:#cbd5e1}
 input,select{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:14px}
 .warn{background:#451a03;border:1px solid #d97706;color:#fde68a;padding:8px 10px;border-radius:8px;font-size:12px;margin:10px 0}
-button{width:100%;margin-top:18px;padding:12px;border:0;border-radius:10px;background:#0284c7;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+button.submit{width:100%;margin-top:18px;padding:12px;border:0;border-radius:10px;background:#0284c7;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
 .row{display:flex;gap:8px;align-items:center}
-.btn-sm{width:auto;margin:0;padding:10px 12px;font-size:12px;background:#334155;white-space:nowrap}
+.btn-sm{width:auto;margin:0;padding:10px 12px;font-size:12px;background:#334155;color:#fff;border:0;border-radius:8px;white-space:nowrap;cursor:pointer}
 </style>
 </head>
 <body>
 <div class="card">
+<div class="head">
 <h1>ESP8266 WOL Setup</h1>
-<p class="sub">Cau hinh WiFi 2.4GHz va Telegram Bot</p>
-<div class="warn">ESP8266 chi ho tro WiFi 2.4GHz (khong ho tro 5GHz). De trong mat khau/token neu muon giu nguyen gia tri cu.</div>
+<div class="lang-sw">
+<button type="button" id="btnVi" onclick="setLang('vi')">VI</button>
+<button type="button" id="btnEn" onclick="setLang('en')">EN</button>
+</div>
+</div>
+<p class="sub" id="tSub"></p>
+<div class="warn" id="tWarn"></div>
 <form method="POST" action="/save">
-<label>Ten WiFi (SSID 2.4GHz)</label>
+<input type="hidden" id="langInput" name="lang" value="__LANG__">
+<label id="tSsid"></label>
 <div class="row">
-<input id="ssid" name="ssid" required maxlength="64" value="%SSID%">
-<button type="button" class="btn-sm" onclick="scanWifi()">Quet</button>
+<input id="ssid" name="ssid" required maxlength="64" value="__SSID__">
+<button type="button" class="btn-sm" id="tScan" onclick="scanWifi()"></button>
 </div>
 <select id="wifiList" style="display:none;margin-top:6px" onchange="if(this.value)document.getElementById('ssid').value=this.value"></select>
-<label>Mat khau WiFi</label>
-<input name="pass" type="password" maxlength="64" placeholder="%PASS_HINT%">
-<label>Dia chi MAC cua PC (AA:BB:CC:DD:EE:FF)</label>
-<input name="mac" required maxlength="17" value="%MAC%" placeholder="AA:BB:CC:DD:EE:FF">
-<label>Ten PC (hien thi tren Telegram)</label>
-<input name="pc_name" maxlength="32" value="%PC_NAME%" placeholder="My PC">
-<label>Telegram Bot Token (@BotFather)</label>
-<input name="bot_token" maxlength="95" placeholder="%TOKEN_HINT%">
-<label>Telegram Chat ID</label>
-<input name="chat_id" required maxlength="23" value="%CHAT_ID%" placeholder="123456789">
-<button type="submit">Luu & Khoi dong lai</button>
+<label id="tPass"></label>
+<input id="passInput" name="pass" type="password" maxlength="64" placeholder="">
+<label id="tMac"></label>
+<input name="mac" required maxlength="17" value="__MAC__" placeholder="AA:BB:CC:DD:EE:FF">
+<label id="tPc"></label>
+<input name="pc_name" maxlength="32" value="__PC_NAME__" placeholder="My PC">
+<label id="tToken"></label>
+<input id="tokenInput" name="bot_token" maxlength="95" placeholder="">
+<label id="tChat"></label>
+<input name="chat_id" required maxlength="23" value="__CHAT_ID__" placeholder="123456789">
+<button type="submit" class="submit" id="tSave"></button>
 </form>
 </div>
 <script>
+const HAS_PASS=__HAS_PASS__;
+const HAS_TOKEN=__HAS_TOKEN__;
+const TXT={
+  vi:{
+    sub:'Cấu hình WiFi 2.4GHz và Telegram Bot',
+    warn:'ESP8266 chỉ hỗ trợ WiFi 2.4GHz (không hỗ trợ 5GHz). Để trống mật khẩu/token nếu muốn giữ nguyên giá trị cũ.',
+    ssid:'Tên WiFi (SSID 2.4GHz)',
+    scan:'Quét',
+    scanning:'Đang quét WiFi 2.4GHz...',
+    pick:'-- Chọn WiFi --',
+    scanErr:'Lỗi quét WiFi',
+    pass:'Mật khẩu WiFi',
+    passKeep:'(Đã lưu - để trống nếu giữ nguyên)',
+    passNew:'Nhập mật khẩu WiFi',
+    mac:'Địa chỉ MAC của PC (AA:BB:CC:DD:EE:FF)',
+    pc:'Tên PC (hiển thị trên Telegram)',
+    token:'Telegram Bot Token (@BotFather)',
+    tokenKeep:'(Đã lưu - để trống nếu giữ nguyên)',
+    chat:'Telegram Chat ID',
+    save:'Lưu & Khởi động lại'
+  },
+  en:{
+    sub:'Configure 2.4GHz WiFi & Telegram Bot',
+    warn:'ESP8266 only supports 2.4GHz WiFi (5GHz is not supported). Leave password/token blank to keep existing values.',
+    ssid:'WiFi Name (2.4GHz SSID)',
+    scan:'Scan',
+    scanning:'Scanning 2.4GHz WiFi...',
+    pick:'-- Select WiFi --',
+    scanErr:'WiFi scan failed',
+    pass:'WiFi Password',
+    passKeep:'(Saved - leave blank to keep)',
+    passNew:'Enter WiFi password',
+    mac:'Target PC MAC Address (AA:BB:CC:DD:EE:FF)',
+    pc:'PC Name (shown on Telegram)',
+    token:'Telegram Bot Token (@BotFather)',
+    tokenKeep:'(Saved - leave blank to keep)',
+    chat:'Telegram Chat ID',
+    save:'Save & Reboot'
+  }
+};
+let curLang='__LANG__'==='en'?'en':'vi';
+function setLang(l){
+  curLang=l==='en'?'en':'vi';
+  const d=TXT[curLang];
+  document.documentElement.lang=curLang;
+  document.getElementById('langInput').value=curLang;
+  document.getElementById('btnVi').className=curLang==='vi'?'act':'';
+  document.getElementById('btnEn').className=curLang==='en'?'act':'';
+  document.getElementById('tSub').textContent=d.sub;
+  document.getElementById('tWarn').textContent=d.warn;
+  document.getElementById('tSsid').textContent=d.ssid;
+  document.getElementById('tScan').textContent=d.scan;
+  document.getElementById('tPass').textContent=d.pass;
+  document.getElementById('passInput').placeholder=HAS_PASS?d.passKeep:d.passNew;
+  document.getElementById('tMac').textContent=d.mac;
+  document.getElementById('tPc').textContent=d.pc;
+  document.getElementById('tToken').textContent=d.token;
+  document.getElementById('tokenInput').placeholder=HAS_TOKEN?d.tokenKeep:'123456789:AAH...';
+  document.getElementById('tChat').textContent=d.chat;
+  document.getElementById('tSave').textContent=d.save;
+}
 async function scanWifi(){
+  const d=TXT[curLang];
   const sel=document.getElementById('wifiList');
   sel.style.display='block';
-  sel.innerHTML='<option>Dang quet WiFi 2.4GHz...</option>';
+  sel.innerHTML='<option>'+d.scanning+'</option>';
   try{
     const r=await fetch('/scan');
     const nets=await r.json();
-    sel.innerHTML='<option value="">-- Chon WiFi --</option>';
+    sel.innerHTML='<option value="">'+d.pick+'</option>';
     nets.forEach(n=>{
       const o=document.createElement('option');
       o.value=n.ssid;
       o.textContent=n.ssid+' ('+n.rssi+' dBm)';
       sel.appendChild(o);
     });
-  }catch(e){sel.innerHTML='<option>Loi quet WiFi</option>';}
+  }catch(e){sel.innerHTML='<option>'+d.scanErr+'</option>';}
 }
+setLang(curLang);
 </script>
 </body>
 </html>)rawliteral";
@@ -150,13 +224,14 @@ private:
 
     void handleRoot() {
         String page = FPSTR(PORTAL_HTML);
-        page.replace("%SSID%", htmlEscape(_cfg.ssid));
-        page.replace("%MAC%", htmlEscape(_cfg.mac));
-        page.replace("%PC_NAME%", htmlEscape(_cfg.pc_name));
-        page.replace("%CHAT_ID%", htmlEscape(_cfg.chat_id));
-        page.replace("%PASS_HINT%", strlen(_cfg.pass) > 0 ? "(Da luu - de trong neu giu nguyen)" : "Nhap mat khau WiFi");
-        page.replace("%TOKEN_HINT%", strlen(_cfg.bot_token) > 0 ? "(Da luu - de trong neu giu nguyen)" : "123456789:AAH...");
-        _server.send(200, "text/html", page);
+        page.replace("__LANG__", _cfg.isEnglish() ? "en" : "vi");
+        page.replace("__SSID__", htmlEscape(_cfg.ssid));
+        page.replace("__MAC__", htmlEscape(_cfg.mac));
+        page.replace("__PC_NAME__", htmlEscape(_cfg.pc_name));
+        page.replace("__CHAT_ID__", htmlEscape(_cfg.chat_id));
+        page.replace("__HAS_PASS__", strlen(_cfg.pass) > 0 ? "true" : "false");
+        page.replace("__HAS_TOKEN__", strlen(_cfg.bot_token) > 0 ? "true" : "false");
+        _server.send(200, "text/html; charset=utf-8", page);
     }
 
     void handleScan() {
@@ -184,22 +259,29 @@ private:
         String pcName = _server.arg("pc_name");
         String token = _server.arg("bot_token");
         String chatId = _server.arg("chat_id");
+        String lang = _server.arg("lang");
 
         ssid.trim();
         mac.trim();
         pcName.trim();
         token.trim();
         chatId.trim();
+        lang.trim();
+
+        if (lang.length() > 0) {
+            AppConfig::normalizeLang(lang.c_str(), next.lang);
+        }
+        bool en = next.isEnglish();
 
         if (ssid.length() == 0 || chatId.length() == 0) {
-            _server.send(400, "text/plain", "Thieu SSID hoac Chat ID");
+            _server.send(400, "text/plain; charset=utf-8", en ? "Missing SSID or Chat ID" : "Thiếu SSID hoặc Chat ID");
             return;
         }
 
         uint8_t macBytes[6];
         char normMac[18];
         if (!ConfigStore::parseMac(mac.c_str(), macBytes, normMac, sizeof(normMac))) {
-            _server.send(400, "text/plain", "MAC khong hop le (vi du AA:BB:CC:DD:EE:FF)");
+            _server.send(400, "text/plain; charset=utf-8", en ? "Invalid MAC address (e.g. AA:BB:CC:DD:EE:FF)" : "MAC không hợp lệ (ví dụ AA:BB:CC:DD:EE:FF)");
             return;
         }
 
@@ -215,18 +297,21 @@ private:
         strlcpy(next.chat_id, chatId.c_str(), sizeof(next.chat_id));
 
         if (!next.isValid()) {
-            _server.send(400, "text/plain", "Thieu Bot Token");
+            _server.send(400, "text/plain; charset=utf-8", en ? "Missing Bot Token" : "Thiếu Bot Token");
             return;
         }
 
         if (!ConfigStore::save(next)) {
-            _server.send(500, "text/plain", "Loi ghi LittleFS");
+            _server.send(500, "text/plain; charset=utf-8", en ? "Failed to write LittleFS" : "Lỗi ghi LittleFS");
             return;
         }
 
-        _server.send(200, "text/html",
-                     "<html><body style='background:#0f172a;color:#4ade80;font-family:sans-serif;padding:24px;text-align:center'>"
-                     "<h2>Da luu cau hinh!</h2><p>ESP8266 dang khoi dong lai de ket noi WiFi va Telegram...</p></body></html>");
+        String okHtml = en
+            ? F("<html><head><meta charset='utf-8'></head><body style='background:#0f172a;color:#4ade80;font-family:sans-serif;padding:24px;text-align:center'>"
+                "<h2>Configuration saved!</h2><p>ESP8266 is rebooting to connect to WiFi and Telegram...</p></body></html>")
+            : F("<html><head><meta charset='utf-8'></head><body style='background:#0f172a;color:#4ade80;font-family:sans-serif;padding:24px;text-align:center'>"
+                "<h2>Đã lưu cấu hình!</h2><p>ESP8266 đang khởi động lại để kết nối WiFi và Telegram...</p></body></html>");
+        _server.send(200, "text/html; charset=utf-8", okHtml);
         _rebootAtMs = millis() + 1500;
     }
 };

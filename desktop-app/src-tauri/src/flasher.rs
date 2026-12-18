@@ -1,3 +1,4 @@
+use crate::i18n::t;
 use serde::{Deserialize, Serialize};
 use serialport::SerialPort;
 use std::io::{Read, Write};
@@ -19,6 +20,10 @@ const CMD_SYNC: u8 = 0x08;
 const FLASH_BLOCK_SIZE: usize = 0x400; // 1024 bytes per block for ESP8266 ROM
 const ESP_CHECKSUM_MAGIC: u8 = 0xEF;
 
+fn default_lang() -> String {
+    "vi".to_string()
+}
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct ProvisionConfigInput {
     pub ssid: String,
@@ -27,6 +32,8 @@ pub struct ProvisionConfigInput {
     pub pc_name: String,
     pub bot_token: String,
     pub chat_id: String,
+    #[serde(default = "default_lang")]
+    pub lang: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -84,7 +91,7 @@ pub fn esp8266_erase_size(offset: u32, size: u32) -> u32 {
 /// Patch ESP8266 firmware header for DOUT mode + 4MB (40MHz) flash so cheap clone boards boot reliably
 pub fn patch_esp8266_header(bin: &[u8]) -> Result<Vec<u8>, String> {
     if bin.len() < 16 || bin[0] != 0xE9 {
-        return Err("File firmware.bin khong hop le (thieu magic byte 0xE9)".to_string());
+        return Err("File firmware.bin không hợp lệ (thiếu magic byte 0xE9)".to_string());
     }
     let mut patched = bin.to_vec();
     patched[2] = 0x03; // DOUT
@@ -102,7 +109,11 @@ fn build_command_packet(cmd: u8, data: &[u8], checksum: u32) -> Vec<u8> {
     slip_encode(&pkt)
 }
 
-fn read_slip_frame(port: &mut dyn SerialPort, timeout: Duration) -> Result<Vec<u8>, String> {
+fn read_slip_frame(
+    port: &mut dyn SerialPort,
+    timeout: Duration,
+    en: bool,
+) -> Result<Vec<u8>, String> {
     let deadline = Instant::now() + timeout;
     let mut started = false;
     let mut escaped = false;
@@ -142,11 +153,21 @@ fn read_slip_frame(port: &mut dyn SerialPort, timeout: Duration) -> Result<Vec<u
             Err(ref e)
                 if e.kind() == std::io::ErrorKind::TimedOut
                     || e.kind() == std::io::ErrorKind::WouldBlock => {}
-            Err(e) => return Err(format!("Loi doc Serial: {e}")),
+            Err(e) => {
+                return Err(format!(
+                    "{}: {e}",
+                    t(en, "Lỗi đọc Serial", "Serial read error")
+                ))
+            }
         }
     }
 
-    Err("Timeout cho phan hoi bootloader ESP8266".to_string())
+    Err(t(
+        en,
+        "Hết thời gian chờ phản hồi bootloader ESP8266",
+        "Timed out waiting for ESP8266 bootloader response",
+    )
+    .to_string())
 }
 
 fn send_rom_command(
@@ -155,16 +176,21 @@ fn send_rom_command(
     data: &[u8],
     checksum: u32,
     timeout: Duration,
+    en: bool,
 ) -> Result<(), String> {
     let frame = build_command_packet(cmd, data, checksum);
-    port.write_all(&frame)
-        .map_err(|e| format!("Loi ghi Serial: {e}"))?;
+    port.write_all(&frame).map_err(|e| {
+        format!(
+            "{}: {e}",
+            t(en, "Lỗi ghi Serial", "Serial write error")
+        )
+    })?;
     port.flush().ok();
 
     let deadline = Instant::now() + timeout;
     while Instant::now() < deadline {
         let remaining = deadline.saturating_duration_since(Instant::now());
-        let resp = read_slip_frame(port, remaining.max(Duration::from_millis(50)))?;
+        let resp = read_slip_frame(port, remaining.max(Duration::from_millis(50)), en)?;
         // Response frame: dir(1)=0x01, cmd(1), size(2), value(4), status(2 on ESP8266)
         if resp.len() >= 10 && resp[0] == 0x01 && resp[1] == cmd {
             let status_offset = resp.len() - 2;
@@ -172,32 +198,39 @@ fn send_rom_command(
             let err_code = resp[status_offset + 1];
             if status != 0 {
                 return Err(format!(
-                    "ESP8266 ROM bao loi cmd=0x{:02X} status={} err=0x{:02X}",
-                    cmd, status, err_code
+                    "{} cmd=0x{:02X} status={} err=0x{:02X}",
+                    t(en, "ESP8266 ROM báo lỗi", "ESP8266 ROM error"),
+                    cmd,
+                    status,
+                    err_code
                 ));
             }
             return Ok(());
         }
     }
-    Err(format!("Timeout cho ACK lenh 0x{:02X}", cmd))
+    Err(format!(
+        "{} 0x{:02X}",
+        t(en, "Hết thời gian chờ ACK lệnh", "Timed out waiting for ACK of command"),
+        cmd
+    ))
 }
 
-fn enter_bootloader(port: &mut dyn SerialPort) -> Result<(), String> {
+fn enter_bootloader(port: &mut dyn SerialPort, en: bool) -> Result<(), String> {
     // Classic NodeMCU / Wemos D1 Mini DTR+RTS auto-reset circuit
     port.write_data_terminal_ready(false)
-        .map_err(|e| format!("Khong dieu khien duoc DTR: {e}"))?;
+        .map_err(|e| format!("{}: {e}", t(en, "Không điều khiển được DTR", "Failed to control DTR")))?;
     port.write_request_to_send(true)
-        .map_err(|e| format!("Khong dieu khien duoc RTS: {e}"))?;
+        .map_err(|e| format!("{}: {e}", t(en, "Không điều khiển được RTS", "Failed to control RTS")))?;
     thread::sleep(Duration::from_millis(120));
 
     port.write_data_terminal_ready(true)
-        .map_err(|e| format!("Khong dieu khien duoc DTR: {e}"))?;
+        .map_err(|e| format!("{}: {e}", t(en, "Không điều khiển được DTR", "Failed to control DTR")))?;
     port.write_request_to_send(false)
-        .map_err(|e| format!("Khong dieu khien duoc RTS: {e}"))?;
+        .map_err(|e| format!("{}: {e}", t(en, "Không điều khiển được RTS", "Failed to control RTS")))?;
     thread::sleep(Duration::from_millis(60));
 
     port.write_data_terminal_ready(false)
-        .map_err(|e| format!("Khong dieu khien duoc DTR: {e}"))?;
+        .map_err(|e| format!("{}: {e}", t(en, "Không điều khiển được DTR", "Failed to control DTR")))?;
     thread::sleep(Duration::from_millis(80));
     port.clear(serialport::ClearBuffer::All).ok();
     Ok(())
@@ -211,25 +244,33 @@ fn hard_reset_esp(port: &mut dyn SerialPort) {
     thread::sleep(Duration::from_millis(50));
 }
 
-fn sync_bootloader(port: &mut dyn SerialPort) -> Result<(), String> {
+fn sync_bootloader(port: &mut dyn SerialPort, en: bool) -> Result<(), String> {
     let mut sync_payload = Vec::with_capacity(36);
     sync_payload.extend_from_slice(&[0x07, 0x07, 0x12, 0x20]);
     sync_payload.extend(std::iter::repeat_n(0x55u8, 32));
 
     for _ in 0..8 {
         port.clear(serialport::ClearBuffer::Input).ok();
-        if send_rom_command(port, CMD_SYNC, &sync_payload, 0, Duration::from_millis(250)).is_ok() {
+        if send_rom_command(port, CMD_SYNC, &sync_payload, 0, Duration::from_millis(250), en)
+            .is_ok()
+        {
             // Drain any extra sync replies
-            while read_slip_frame(port, Duration::from_millis(40)).is_ok() {}
+            while read_slip_frame(port, Duration::from_millis(40), en).is_ok() {}
             return Ok(());
         }
         thread::sleep(Duration::from_millis(60));
     }
-    Err("Khong dong bo duoc voi bootloader ESP8266".to_string())
+    Err(t(
+        en,
+        "Không đồng bộ được với bootloader ESP8266",
+        "Could not sync with ESP8266 bootloader",
+    )
+    .to_string())
 }
 
 pub fn flash_firmware<F, L>(
     port_name: &str,
+    en: bool,
     mut on_progress: F,
     mut on_log: L,
 ) -> Result<(), String>
@@ -237,41 +278,82 @@ where
     F: FnMut(u8, &str),
     L: FnMut(&str),
 {
-    let fw = patch_esp8266_header(FIRMWARE_BIN)?;
-    on_progress(3, "Dang ket noi Bootloader ESP8266...");
+    let fw = patch_esp8266_header(FIRMWARE_BIN).map_err(|e| {
+        if en {
+            "Invalid firmware.bin (missing 0xE9 magic byte)".to_string()
+        } else {
+            e
+        }
+    })?;
+    on_progress(
+        3,
+        t(
+            en,
+            "Đang kết nối Bootloader ESP8266...",
+            "Connecting to ESP8266 Bootloader...",
+        ),
+    );
 
     let baud_rates = [460_800u32, 230_400u32, 115_200u32];
     let mut connected_port: Option<Box<dyn SerialPort>> = None;
 
     for &baud in &baud_rates {
-        on_log(&format!("Thu dong bo bootloader o toc do {} baud...", baud));
+        on_log(&if en {
+            format!("Trying bootloader sync at {} baud...", baud)
+        } else {
+            format!("Thử đồng bộ bootloader ở tốc độ {} baud...", baud)
+        });
         let mut port = serialport::new(port_name, baud)
             .timeout(Duration::from_millis(120))
             .open()
-            .map_err(|e| format!("Khong mo duoc cong {}: {}", port_name, e))?;
+            .map_err(|e| {
+                if en {
+                    format!("Failed to open port {}: {}", port_name, e)
+                } else {
+                    format!("Không mở được cổng {}: {}", port_name, e)
+                }
+            })?;
 
-        enter_bootloader(port.as_mut())?;
-        if sync_bootloader(port.as_mut()).is_ok() {
-            on_log(&format!("Da dong bo bootloader thanh cong ({} baud).", baud));
+        enter_bootloader(port.as_mut(), en)?;
+        if sync_bootloader(port.as_mut(), en).is_ok() {
+            on_log(&if en {
+                format!("Bootloader synced successfully ({} baud).", baud)
+            } else {
+                format!("Đã đồng bộ bootloader thành công ({} baud).", baud)
+            });
             connected_port = Some(port);
             break;
         }
     }
 
     let mut port = connected_port.ok_or_else(|| {
-        "Khong vao duoc che do nap ESP8266. Thu giu nut FLASH tren mach trong khi bam Nap hoac kiem tra cap USB."
-            .to_string()
+        t(
+            en,
+            "Không vào được chế độ nạp ESP8266. Thử giữ nút FLASH trên mạch trong khi bấm Nạp hoặc kiểm tra cáp USB.",
+            "Failed to enter ESP8266 flash mode. Hold the FLASH button while clicking Flash, or check your USB cable.",
+        )
+        .to_string()
     })?;
 
     let total_size = fw.len() as u32;
     let num_blocks = fw.len().div_ceil(FLASH_BLOCK_SIZE) as u32;
     let erase_size = esp8266_erase_size(0, total_size);
 
-    on_progress(8, "Dang xoa vung nho Flash...");
-    on_log(&format!(
-        "Bat dau nap {} bytes ({} blocks, erase {} bytes)...",
-        total_size, num_blocks, erase_size
-    ));
+    on_progress(
+        8,
+        t(en, "Đang xóa vùng nhớ Flash...", "Erasing Flash memory..."),
+    );
+    on_log(&if en {
+        format!(
+            "Flashing {} bytes ({} blocks, erase {} bytes)...",
+            total_size, num_blocks, erase_size
+        )
+    } else {
+        format!(
+            "Bắt đầu nạp {} bytes ({} blocks, xóa {} bytes)...",
+            total_size, num_blocks, erase_size
+        )
+    });
 
     let mut begin_data = Vec::with_capacity(16);
     begin_data.extend_from_slice(&erase_size.to_le_bytes());
@@ -284,6 +366,7 @@ where
         &begin_data,
         0,
         Duration::from_secs(18),
+        en,
     )?;
 
     for (seq, chunk) in fw.chunks(FLASH_BLOCK_SIZE).enumerate() {
@@ -304,16 +387,18 @@ where
             &data_pkt,
             csum,
             Duration::from_secs(5),
+            en,
         )?;
 
         let pct = 10 + (((seq + 1) * 55) / (num_blocks as usize)) as u8;
-        on_progress(
-            pct.min(65),
-            &format!("Dang nap Firmware ({}/{})", seq + 1, num_blocks),
-        );
+        let msg = if en {
+            format!("Flashing Firmware ({}/{})", seq + 1, num_blocks)
+        } else {
+            format!("Đang nạp Firmware ({}/{})", seq + 1, num_blocks)
+        };
+        on_progress(pct.min(65), &msg);
     }
 
-    // FLASH_END with reboot_flag = 1 (stay in bootloader? 1 = do not reboot automatically, 0 = reboot)
     let mut end_data = Vec::with_capacity(4);
     end_data.extend_from_slice(&1u32.to_le_bytes());
     let _ = send_rom_command(
@@ -322,18 +407,56 @@ where
         &end_data,
         0,
         Duration::from_secs(3),
+        en,
     );
 
-    on_log("Nap Firmware xong. Dang khoi dong lai ESP8266...");
+    on_log(t(
+        en,
+        "Nạp Firmware xong. Đang khởi động lại ESP8266...",
+        "Firmware flashed. Rebooting ESP8266...",
+    ));
     hard_reset_esp(port.as_mut());
     drop(port);
 
     Ok(())
 }
 
+fn map_esp_ack_error(code: &str, raw_msg: &str, en: bool) -> String {
+    match code {
+        "BAD_JSON" => t(en, "Dữ liệu JSON gửi xuống ESP không hợp lệ", "Malformed JSON payload sent to ESP").to_string(),
+        "INVALID_CMD" => t(en, "Lệnh cấu hình không được hỗ trợ", "Unsupported configuration command").to_string(),
+        "VALIDATION_ERROR" => {
+            if raw_msg.is_empty() {
+                t(en, "Thông số cấu hình không hợp lệ", "Invalid configuration parameters").to_string()
+            } else {
+                raw_msg.to_string()
+            }
+        }
+        "STORAGE_ERROR" => t(en, "Lỗi ghi cấu hình vào LittleFS trên ESP", "Failed to save config to ESP LittleFS").to_string(),
+        "WIFI_FAILED" => t(
+            en,
+            "ESP không kết nối được WiFi trong 16 giây (kiểm tra mật khẩu hoặc băng tần 2.4GHz)",
+            "ESP could not connect to WiFi within 16s (check password or 2.4GHz band)",
+        ).to_string(),
+        "TG_TOKEN_INVALID" => t(
+            en,
+            "Bot Token không hợp lệ hoặc ESP không kết nối được api.telegram.org",
+            "Invalid Bot Token or ESP cannot reach api.telegram.org",
+        ).to_string(),
+        "TG_SEND_FAILED" => t(
+            en,
+            "Gửi tin nhắn tới Chat ID thất bại (hãy đảm bảo bạn đã bấm /start cho bot)",
+            "Failed to send message to Chat ID (make sure you pressed /start on the bot)",
+        ).to_string(),
+        _ if !raw_msg.is_empty() => raw_msg.to_string(),
+        _ => t(en, "ESP trả về lỗi không xác định", "ESP returned an unknown error").to_string(),
+    }
+}
+
 pub fn provision_config<F, L>(
     port_name: &str,
     cfg: &ProvisionConfigInput,
+    en: bool,
     mut on_progress: F,
     mut on_log: L,
 ) -> Result<ProvisionResult, String>
@@ -341,11 +464,24 @@ where
     F: FnMut(u8, &str),
     L: FnMut(&str),
 {
-    on_progress(70, "Dang ket noi giao thuc cau hinh ESP...");
+    on_progress(
+        70,
+        t(
+            en,
+            "Đang kết nối giao thức cấu hình ESP...",
+            "Connecting to ESP configuration protocol...",
+        ),
+    );
     let mut port = serialport::new(port_name, 115_200)
         .timeout(Duration::from_millis(200))
         .open()
-        .map_err(|e| format!("Khong mo duoc cong {} o 115200 baud: {}", port_name, e))?;
+        .map_err(|e| {
+            if en {
+                format!("Failed to open {} at 115200 baud: {}", port_name, e)
+            } else {
+                format!("Không mở được cổng {} ở 115200 baud: {}", port_name, e)
+            }
+        })?;
 
     // Ensure ESP is out of reset
     let _ = port.write_data_terminal_ready(false);
@@ -395,13 +531,27 @@ where
     }
 
     if !ready {
-        return Err(
-            "ESP khong phan hoi lenh cau hinh. Hay chac chan ban da nap Firmware ESP-WOL-Kit."
-                .to_string(),
-        );
+        return Err(t(
+            en,
+            "ESP không phản hồi lệnh cấu hình. Hãy chắc chắn bạn đã nạp Firmware ESP-WOL-Kit.",
+            "ESP did not respond to config commands. Make sure ESP-WOL-Kit firmware is flashed.",
+        )
+        .to_string());
     }
 
-    on_progress(78, "Dang day thong so WiFi & Telegram xuong ESP...");
+    on_progress(
+        78,
+        t(
+            en,
+            "Đang đẩy thông số WiFi & Telegram xuống ESP...",
+            "Sending WiFi & Telegram settings to ESP...",
+        ),
+    );
+    let lang_val = if cfg.lang.eq_ignore_ascii_case("en") || en {
+        "en"
+    } else {
+        "vi"
+    };
     let payload = serde_json::json!({
         "cmd": "set",
         "ssid": cfg.ssid.trim(),
@@ -410,11 +560,20 @@ where
         "pc_name": if cfg.pc_name.trim().is_empty() { "My PC" } else { cfg.pc_name.trim() },
         "bot_token": cfg.bot_token.trim(),
         "chat_id": cfg.chat_id.trim(),
+        "lang": lang_val,
     });
 
     let cmd_line = format!("CFG:{}\n", payload);
-    port.write_all(cmd_line.as_bytes())
-        .map_err(|e| format!("Loi gui cau hinh qua Serial: {e}"))?;
+    port.write_all(cmd_line.as_bytes()).map_err(|e| {
+        format!(
+            "{}: {e}",
+            t(
+                en,
+                "Lỗi gửi cấu hình qua Serial",
+                "Failed to send config over Serial"
+            )
+        )
+    })?;
     port.flush().ok();
 
     let ack_deadline = Instant::now() + Duration::from_secs(32);
@@ -434,25 +593,51 @@ where
                         on_log(&format!("[ESP] {}", line));
                         if let Ok(v) = serde_json::from_str::<serde_json::Value>(evt_json) {
                             match v["event"].as_str().unwrap_or("") {
-                                "wifi_connecting" => {
-                                    on_progress(84, "ESP dang ket noi WiFi 2.4GHz...")
-                                }
-                                "wifi_ok" => {
-                                    on_progress(90, "WiFi OK! Dang kiem tra Telegram Bot...")
-                                }
-                                "tg_testing" => {
-                                    on_progress(94, "Dang gui tin nhan test ve Telegram...")
-                                }
-                                "tg_ok" => on_progress(98, "Telegram Bot da phan hoi OK!"),
+                                "wifi_connecting" => on_progress(
+                                    84,
+                                    t(
+                                        en,
+                                        "ESP đang kết nối WiFi 2.4GHz...",
+                                        "ESP is connecting to 2.4GHz WiFi...",
+                                    ),
+                                ),
+                                "wifi_ok" => on_progress(
+                                    90,
+                                    t(
+                                        en,
+                                        "WiFi OK! Đang kiểm tra Telegram Bot...",
+                                        "WiFi OK! Testing Telegram Bot...",
+                                    ),
+                                ),
+                                "tg_testing" => on_progress(
+                                    94,
+                                    t(
+                                        en,
+                                        "Đang gửi tin nhắn thử về Telegram...",
+                                        "Sending welcome message to Telegram...",
+                                    ),
+                                ),
+                                "tg_ok" => on_progress(
+                                    98,
+                                    t(
+                                        en,
+                                        "Telegram Bot đã phản hồi OK!",
+                                        "Telegram Bot responded OK!",
+                                    ),
+                                ),
                                 _ => {}
                             }
                         }
                     } else if let Some(ack_json) = line.strip_prefix("ACK:") {
                         on_log(&format!("[ESP] {}", line));
-                        let v: serde_json::Value = serde_json::from_str(ack_json)
-                            .map_err(|e| format!("Phan hoi ACK loi JSON: {e}"))?;
+                        let v: serde_json::Value = serde_json::from_str(ack_json).map_err(|e| {
+                            format!(
+                                "{}: {e}",
+                                t(en, "Phản hồi ACK lỗi JSON", "Malformed ACK JSON")
+                            )
+                        })?;
                         if v["ok"].as_bool() == Some(true) {
-                            on_progress(100, "Hoan tat!");
+                            on_progress(100, t(en, "Hoàn tất!", "Completed!"));
                             return Ok(ProvisionResult {
                                 ok: true,
                                 ip: v["ip"].as_str().unwrap_or("").to_string(),
@@ -461,21 +646,34 @@ where
                                 mac: v["mac"].as_str().unwrap_or(&cfg.mac).to_string(),
                             });
                         } else {
-                            let msg = v["msg"]
-                                .as_str()
-                                .unwrap_or("ESP tra ve loi khong xac dinh");
-                            return Err(msg.to_string());
+                            let code = v["code"].as_str().unwrap_or("");
+                            let raw_msg = v["msg"].as_str().unwrap_or("");
+                            return Err(map_esp_ack_error(code, raw_msg, en));
                         }
                     }
                 }
             }
             Ok(_) => {}
             Err(ref e) if e.kind() == std::io::ErrorKind::TimedOut => {}
-            Err(e) => return Err(format!("Mat ket noi Serial khi dang cau hinh: {e}")),
+            Err(e) => {
+                return Err(format!(
+                    "{}: {e}",
+                    t(
+                        en,
+                        "Mất kết nối Serial khi đang cấu hình",
+                        "Serial connection lost during configuration"
+                    )
+                ))
+            }
         }
     }
 
-    Err("Timeout cho ESP xac nhan ket noi WiFi & Telegram".to_string())
+    Err(t(
+        en,
+        "Hết thời gian chờ ESP xác nhận kết nối WiFi & Telegram",
+        "Timed out waiting for ESP to confirm WiFi & Telegram connection",
+    )
+    .to_string())
 }
 
 #[cfg(test)]
@@ -511,5 +709,31 @@ mod tests {
 
         let bad = vec![0x00u8; 32];
         assert!(patch_esp8266_header(&bad).is_err());
+    }
+
+    #[test]
+    fn provision_config_deserializes_with_default_and_explicit_lang() {
+        let legacy_json = r#"{
+            "ssid": "Home",
+            "pass": "1234",
+            "mac": "AA:BB:CC:DD:EE:FF",
+            "pc_name": "PC",
+            "bot_token": "123456:ABC",
+            "chat_id": "999"
+        }"#;
+        let parsed: ProvisionConfigInput = serde_json::from_str(legacy_json).expect("legacy");
+        assert_eq!(parsed.lang, "vi");
+
+        let en_json = r#"{
+            "ssid": "Home",
+            "pass": "1234",
+            "mac": "AA:BB:CC:DD:EE:FF",
+            "pc_name": "PC",
+            "bot_token": "123456:ABC",
+            "chat_id": "999",
+            "lang": "en"
+        }"#;
+        let parsed_en: ProvisionConfigInput = serde_json::from_str(en_json).expect("en");
+        assert_eq!(parsed_en.lang, "en");
     }
 }

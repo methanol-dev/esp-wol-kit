@@ -22,29 +22,35 @@ public:
         outBotUsername = "";
         outErrCode = "";
         outErrMsg = "";
+        bool en = cfg.isEnglish();
 
         if (!getMe(cfg.bot_token, outBotUsername)) {
             outErrCode = "TG_TOKEN_INVALID";
-            outErrMsg = "Bot Token khong hop le hoac khong ket noi duoc api.telegram.org";
+            outErrMsg = en
+                ? F("Invalid Bot Token or unable to reach api.telegram.org")
+                : F("Bot Token không hợp lệ hoặc không kết nối được api.telegram.org");
             return false;
         }
 
         String text;
-        text.reserve(256);
-        text += F("ESP WOL da san sang!\n");
-        text += F("PC: ");
+        text.reserve(280);
+        text += en ? F("ESP WOL is ready!\nPC: ") : F("ESP WOL đã sẵn sàng!\nPC: ");
         text += cfg.pc_name;
         text += F("\nMAC: ");
         text += cfg.mac;
-        text += F("\nIP ESP: ");
+        text += en ? F("\nESP IP: ") : F("\nIP ESP: ");
         text += WiFi.localIP().toString();
         text += F("\nWiFi: ");
         text += String(WiFi.RSSI());
-        text += F(" dBm\n\nBam nut ben duoi de bat may:");
+        text += en
+            ? F(" dBm\n\nTap a button below to wake your PC:")
+            : F(" dBm\n\nBấm nút bên dưới để bật máy:");
 
         if (!sendControlMessage(cfg, text)) {
             outErrCode = "TG_SEND_FAILED";
-            outErrMsg = "Gui tin nhan toi Chat ID that bai (hay dam bao ban da bam /start cho bot)";
+            outErrMsg = en
+                ? F("Failed to send message to Chat ID (make sure you pressed /start on the bot)")
+                : F("Gửi tin nhắn tới Chat ID thất bại (hãy đảm bảo bạn đã bấm /start cho bot)");
             return false;
         }
 
@@ -127,6 +133,7 @@ private:
         BearSSL::WiFiClientSecure client;
         configureClient(client);
         HTTPClient http;
+        bool en = cfg.isEnglish();
 
         String url = F("https://api.telegram.org/bot");
         url += cfg.bot_token;
@@ -141,11 +148,11 @@ private:
         JsonArray row = keyboard.add<JsonArray>();
 
         JsonObject btnWake = row.add<JsonObject>();
-        btnWake["text"] = String("⚡ Bật ") + cfg.pc_name;
+        btnWake["text"] = (en ? String("⚡ Wake ") : String("⚡ Bật ")) + cfg.pc_name;
         btnWake["callback_data"] = "wake";
 
         JsonObject btnStatus = row.add<JsonObject>();
-        btnStatus["text"] = "📡 Trạng thái ESP";
+        btnStatus["text"] = en ? "📡 ESP Status" : "📡 Trạng thái ESP";
         btnStatus["callback_data"] = "status";
 
         String body;
@@ -247,14 +254,14 @@ private:
     }
 
     static String buildStatusText(const AppConfig& cfg) {
+        bool en = cfg.isEnglish();
         String s;
-        s.reserve(256);
-        s += F("📡 Trang thai ESP8266\n");
-        s += F("PC muc tieu: ");
+        s.reserve(280);
+        s += en ? F("📡 ESP8266 Status\nTarget PC: ") : F("📡 Trạng thái ESP8266\nPC mục tiêu: ");
         s += cfg.pc_name;
         s += F("\nMAC: ");
         s += cfg.mac;
-        s += F("\nIP ESP: ");
+        s += en ? F("\nESP IP: ") : F("\nIP ESP: ");
         s += WiFi.localIP().toString();
         s += F("\nWiFi RSSI: ");
         s += String(WiFi.RSSI());
@@ -271,6 +278,7 @@ private:
         BearSSL::WiFiClientSecure client;
         configureClient(client);
         HTTPClient http;
+        bool en = cfg.isEnglish();
 
         String url = F("https://api.telegram.org/bot");
         url += cfg.bot_token;
@@ -327,18 +335,26 @@ private:
 
                 // Strict owner chat_id authorization
                 if (chatIdStr != cfg.chat_id) {
-                    answerCallback(cfg.bot_token, cqId, "Khong co quyen!");
+                    answerCallback(cfg.bot_token, cqId, en ? "Unauthorized!" : "Không có quyền!");
                     continue;
                 }
 
                 if (strcmp(data, "wake") == 0) {
                     bool sent = onWake ? onWake(cfg) : false;
                     if (sent) {
-                        answerCallback(cfg.bot_token, cqId, "Da gui Magic Packet!");
-                        sendControlMessage(cfg, String("⚡ Da gui lenh bat ") + cfg.pc_name + " (" + cfg.mac + ").");
+                        answerCallback(cfg.bot_token, cqId, en ? "Magic Packet sent!" : "Đã gửi Magic Packet!");
+                        sendControlMessage(
+                            cfg,
+                            (en ? String("⚡ Sent wake command to ") : String("⚡ Đã gửi lệnh bật ")) + cfg.pc_name + " (" + cfg.mac + ")."
+                        );
                     } else {
-                        answerCallback(cfg.bot_token, cqId, "Loi gui WOL!");
-                        sendControlMessage(cfg, F("❌ Loi gui Magic Packet. Kiem tra lai ket noi mang."));
+                        answerCallback(cfg.bot_token, cqId, en ? "Failed to send WOL!" : "Lỗi gửi WOL!");
+                        sendControlMessage(
+                            cfg,
+                            en
+                                ? F("❌ Failed to send Magic Packet. Check your network connection.")
+                                : F("❌ Lỗi gửi Magic Packet. Kiểm tra lại kết nối mạng.")
+                        );
                     }
                 } else if (strcmp(data, "status") == 0) {
                     answerCallback(cfg.bot_token, cqId, "OK");
@@ -360,14 +376,20 @@ private:
                 if (strncmp(text, "/wake", 5) == 0) {
                     bool sent = onWake ? onWake(cfg) : false;
                     if (sent) {
-                        sendControlMessage(cfg, String("⚡ Da gui lenh bat ") + cfg.pc_name + " (" + cfg.mac + ").");
+                        sendControlMessage(
+                            cfg,
+                            (en ? String("⚡ Sent wake command to ") : String("⚡ Đã gửi lệnh bật ")) + cfg.pc_name + " (" + cfg.mac + ")."
+                        );
                     } else {
-                        sendControlMessage(cfg, F("❌ Loi gui Magic Packet."));
+                        sendControlMessage(cfg, en ? F("❌ Failed to send Magic Packet.") : F("❌ Lỗi gửi Magic Packet."));
                     }
                 } else if (strncmp(text, "/status", 7) == 0) {
                     sendControlMessage(cfg, buildStatusText(cfg));
                 } else if (strncmp(text, "/start", 6) == 0 || strncmp(text, "/menu", 5) == 0) {
-                    sendControlMessage(cfg, String("🤖 ESP WOL dang hoat dong.\nPC: ") + cfg.pc_name + " (" + cfg.mac + ")");
+                    sendControlMessage(
+                        cfg,
+                        (en ? String("🤖 ESP WOL is online.\nPC: ") : String("🤖 ESP WOL đang hoạt động.\nPC: ")) + cfg.pc_name + " (" + cfg.mac + ")"
+                    );
                 }
             }
         }

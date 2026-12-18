@@ -1,3 +1,4 @@
+use crate::i18n::t;
 use serde::Serialize;
 #[cfg(target_os = "windows")]
 use std::os::windows::process::CommandExt;
@@ -48,8 +49,17 @@ pub fn is_virtual_or_vpn(name: &str, desc: &str) -> bool {
 }
 
 #[cfg(target_os = "windows")]
-pub fn list_network_adapters() -> Result<Vec<NetworkAdapterInfo>, String> {
-    let adapters = ipconfig::get_adapters().map_err(|e| format!("Khong doc duoc card mang: {e}"))?;
+pub fn list_network_adapters(en: bool) -> Result<Vec<NetworkAdapterInfo>, String> {
+    let adapters = ipconfig::get_adapters().map_err(|e| {
+        format!(
+            "{}: {e}",
+            t(
+                en,
+                "Không đọc được danh sách card mạng",
+                "Failed to read network adapters"
+            )
+        )
+    })?;
     let mut result = Vec::new();
 
     for adapter in adapters {
@@ -117,7 +127,7 @@ pub fn list_network_adapters() -> Result<Vec<NetworkAdapterInfo>, String> {
 }
 
 #[cfg(not(target_os = "windows"))]
-pub fn list_network_adapters() -> Result<Vec<NetworkAdapterInfo>, String> {
+pub fn list_network_adapters(_en: bool) -> Result<Vec<NetworkAdapterInfo>, String> {
     Ok(Vec::new())
 }
 

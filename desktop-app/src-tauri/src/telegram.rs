@@ -1,3 +1,4 @@
+use crate::i18n::t;
 use serde::Serialize;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
@@ -17,34 +18,60 @@ pub struct ChatIdResult {
     pub first_name: String,
 }
 
-fn build_http_client() -> Result<reqwest::Client, String> {
+fn build_http_client(en: bool) -> Result<reqwest::Client, String> {
     reqwest::Client::builder()
         .timeout(Duration::from_secs(10))
         .build()
-        .map_err(|e| format!("Khoi tao HTTP client that bai: {e}"))
+        .map_err(|e| {
+            format!(
+                "{}: {e}",
+                t(
+                    en,
+                    "Khởi tạo HTTP client thất bại",
+                    "Failed to initialize HTTP client"
+                )
+            )
+        })
 }
 
-pub async fn verify_bot_token(token: &str) -> Result<BotVerifyResult, String> {
+pub async fn verify_bot_token(token: &str, en: bool) -> Result<BotVerifyResult, String> {
     let clean = token.trim();
     if !clean.contains(':') || clean.len() < 20 {
-        return Err("Token khong dung dinh dang (vi du 123456789:AAH...)".to_string());
+        return Err(t(
+            en,
+            "Token không đúng định dạng (ví dụ 123456789:AAH...)",
+            "Invalid token format (example: 123456789:AAH...)",
+        )
+        .to_string());
     }
 
-    let client = build_http_client()?;
+    let client = build_http_client(en)?;
     let url = format!("https://api.telegram.org/bot{}/getMe", clean);
-    let resp = client
-        .get(url)
-        .send()
-        .await
-        .map_err(|e| format!("Khong ket noi duoc Telegram API: {e}"))?;
+    let resp = client.get(url).send().await.map_err(|e| {
+        format!(
+            "{}: {e}",
+            t(
+                en,
+                "Không kết nối được Telegram API",
+                "Could not connect to Telegram API"
+            )
+        )
+    })?;
 
-    let json: serde_json::Value = resp
-        .json()
-        .await
-        .map_err(|e| format!("Loi doc phan hoi Telegram: {e}"))?;
+    let json: serde_json::Value = resp.json().await.map_err(|e| {
+        format!(
+            "{}: {e}",
+            t(
+                en,
+                "Lỗi đọc phản hồi Telegram",
+                "Failed to parse Telegram response"
+            )
+        )
+    })?;
 
     if json["ok"].as_bool() != Some(true) {
-        let desc = json["description"].as_str().unwrap_or("Bot Token khong hop le");
+        let fallback = t(en, "Bot Token không hợp lệ", "Invalid Bot Token");
+        let desc = json["description"].as_str().unwrap_or(fallback);
         return Err(desc.to_string());
     }
 
@@ -64,9 +91,10 @@ pub async fn verify_bot_token(token: &str) -> Result<BotVerifyResult, String> {
 pub async fn poll_chat_id(
     token: &str,
     cancel_flag: Arc<AtomicBool>,
+    en: bool,
 ) -> Result<ChatIdResult, String> {
     let clean = token.trim();
-    let client = build_http_client()?;
+    let client = build_http_client(en)?;
     let mut offset: Option<i64> = None;
 
     // First check recent updates; if user just tapped /start in the last 3 minutes, grab it immediately
@@ -101,7 +129,12 @@ pub async fn poll_chat_id(
     let deadline = Instant::now() + Duration::from_secs(60);
     while Instant::now() < deadline {
         if cancel_flag.load(Ordering::Relaxed) {
-            return Err("Da huy tu dong lay Chat ID".to_string());
+            return Err(t(
+                en,
+                "Đã hủy tự động lấy Chat ID",
+                "Cancelled Chat ID auto-detection",
+            )
+            .to_string());
         }
 
         let url = match offset {
@@ -137,7 +170,12 @@ pub async fn poll_chat_id(
         tokio::time::sleep(Duration::from_millis(1400)).await;
     }
 
-    Err("Het thoi gian cho (60s). Hay mo bot tren Telegram va nhan /start roi thu lai.".to_string())
+    Err(t(
+        en,
+        "Hết thời gian chờ (60s). Hãy mở bot trên Telegram và nhấn /start rồi thử lại.",
+        "Timed out (60s). Open your bot in Telegram, press /start, and try again.",
+    )
+    .to_string())
 }
 
 fn extract_chat_from_message(

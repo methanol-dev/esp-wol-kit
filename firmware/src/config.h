@@ -15,10 +15,24 @@ struct AppConfig {
     char pc_name[33];
     char bot_token[96];
     char chat_id[24];
+    char lang[4];
 
     void clear() {
         memset(this, 0, sizeof(AppConfig));
         strlcpy(pc_name, "My PC", sizeof(pc_name));
+        strlcpy(lang, "vi", sizeof(lang));
+    }
+
+    bool isEnglish() const {
+        return strcmp(lang, "en") == 0;
+    }
+
+    static void normalizeLang(const char* raw, char out[4]) {
+        if (raw && (strcasecmp(raw, "en") == 0 || strncasecmp(raw, "en-", 3) == 0 || strncasecmp(raw, "en_", 3) == 0)) {
+            strlcpy(out, "en", 4);
+        } else {
+            strlcpy(out, "vi", 4);
+        }
     }
 
     bool isValid() const {
@@ -100,6 +114,7 @@ public:
         }
         strlcpy(cfg.bot_token, doc["bot_token"] | "", sizeof(cfg.bot_token));
         strlcpy(cfg.chat_id, doc["chat_id"] | "", sizeof(cfg.chat_id));
+        AppConfig::normalizeLang(doc["lang"] | "vi", cfg.lang);
 
         const char* rawMac = doc["mac"] | "";
         uint8_t macBytes[6];
@@ -118,6 +133,7 @@ public:
         doc["pc_name"] = strlen(cfg.pc_name) > 0 ? cfg.pc_name : "My PC";
         doc["bot_token"] = cfg.bot_token;
         doc["chat_id"] = cfg.chat_id;
+        doc["lang"] = cfg.isEnglish() ? "en" : "vi";
 
         if (LittleFS.exists(TEMP_PATH)) {
             LittleFS.remove(TEMP_PATH);

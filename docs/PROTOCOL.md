@@ -1,4 +1,4 @@
-# ESP-WOL-Kit Serial & Storage Protocol (v1.0.0)
+# ESP-WOL-Kit Serial & Storage Protocol (v1.1.0)
 
 ## 1. LittleFS Storage (`/config.json`)
 
@@ -11,12 +11,14 @@ Firmware stores configuration atomically in LittleFS at `/config.json` (written 
   "mac": "AA:BB:CC:DD:EE:FF",
   "pc_name": "My PC",
   "bot_token": "123456789:AAH...",
-  "chat_id": "987654321"
+  "chat_id": "987654321",
+  "lang": "vi"
 }
 ```
 
 - `mac`: Normalized uppercase colon-separated 6-byte MAC (`AA:BB:CC:DD:EE:FF`).
 - `pc_name`: Friendly name shown in Telegram inline keyboard (`1..32` chars, defaults to `"My PC"`).
+- `lang`: Optional UI/bot language (`"vi"` or `"en"`, defaults to `"vi"` if omitted).
 - Marker file `/force_ap`: If present on boot, enters Captive Portal AP mode once without erasing `/config.json`, then deletes `/force_ap`.
 
 ---
@@ -42,12 +44,12 @@ Because ESP8266 ROM bootloader emits raw bytes at `74880` baud during reset, eve
    ```
    Response (secrets omitted/masked):
    ```text
-   ACK:{"ok":true,"ssid":"MyHomeWiFi_2.4G","mac":"AA:BB:CC:DD:EE:FF","pc_name":"My PC","chat_id":"987654321","has_pass":true,"has_token":true}
+   ACK:{"ok":true,"ssid":"MyHomeWiFi_2.4G","mac":"AA:BB:CC:DD:EE:FF","pc_name":"My PC","chat_id":"987654321","lang":"vi","has_pass":true,"has_token":true}
    ```
 
 3. **Set Config & Live Verify**
    ```text
-   CFG:{"cmd":"set","ssid":"...","pass":"...","mac":"AA:BB:CC:DD:EE:FF","pc_name":"My PC","bot_token":"...","chat_id":"..."}
+   CFG:{"cmd":"set","ssid":"...","pass":"...","mac":"AA:BB:CC:DD:EE:FF","pc_name":"My PC","bot_token":"...","chat_id":"...","lang":"vi"}
    ```
    - If `pass` or `bot_token` is empty/omitted and already stored in LittleFS, the existing secret is preserved.
    - ESP validates fields, saves `/config.json`, connects to WiFi (15s timeout), verifies Telegram `getMe` + sends welcome message with inline keyboard to `chat_id`.

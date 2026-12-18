@@ -73,7 +73,7 @@ private:
         JsonDocument req;
         DeserializationError err = deserializeJson(req, jsonStr);
         if (err) {
-            sendError("BAD_JSON", "Du lieu JSON khong hop le");
+            sendError("BAD_JSON", cfg.isEnglish() ? "Malformed JSON payload" : "Dữ liệu JSON không hợp lệ");
             return;
         }
 
@@ -97,6 +97,7 @@ private:
             resp["mac"] = cfg.mac;
             resp["pc_name"] = cfg.pc_name;
             resp["chat_id"] = cfg.chat_id;
+            resp["lang"] = cfg.isEnglish() ? "en" : "vi";
             resp["has_pass"] = strlen(cfg.pass) > 0;
             resp["has_token"] = strlen(cfg.bot_token) > 0;
             sendFrame("ACK:", resp);
@@ -119,7 +120,7 @@ private:
             return;
         }
 
-        sendError("INVALID_CMD", "Lenh khong duoc ho tro");
+        sendError("INVALID_CMD", cfg.isEnglish() ? "Unsupported command" : "Lệnh không được hỗ trợ");
     }
 
     void handleSet(const JsonDocument& req, AppConfig& cfg, bool& configured, bool isApMode, TelegramBotClient& tg) {
@@ -130,16 +131,28 @@ private:
         const char* pcName = req["pc_name"] | "";
         const char* botToken = req["bot_token"] | "";
         const char* chatId = req["chat_id"] | "";
+        const char* langRaw = req["lang"] | "";
+
+        if (strlen(langRaw) > 0) {
+            AppConfig::normalizeLang(langRaw, next.lang);
+        }
+        bool en = next.isEnglish();
 
         if (strlen(ssid) == 0 || strlen(chatId) == 0) {
-            sendError("VALIDATION_ERROR", "Thieu ten WiFi (ssid) hoac chat_id");
+            sendError(
+                "VALIDATION_ERROR",
+                en ? "Missing WiFi SSID or chat_id" : "Thiếu tên WiFi (ssid) hoặc chat_id"
+            );
             return;
         }
 
         uint8_t macBytes[6];
         char normMac[18];
         if (!ConfigStore::parseMac(macRaw, macBytes, normMac, sizeof(normMac))) {
-            sendError("VALIDATION_ERROR", "Dia chi MAC khong hop le");
+            sendError(
+                "VALIDATION_ERROR",
+                en ? "Invalid MAC address" : "Địa chỉ MAC không hợp lệ"
+            );
             return;
         }
 
@@ -155,12 +168,18 @@ private:
         strlcpy(next.chat_id, chatId, sizeof(next.chat_id));
 
         if (!next.isValid()) {
-            sendError("VALIDATION_ERROR", "Thieu Bot Token hoac thong tin bat buoc");
+            sendError(
+                "VALIDATION_ERROR",
+                en ? "Missing Bot Token or required fields" : "Thiếu Bot Token hoặc thông tin bắt buộc"
+            );
             return;
         }
 
         if (!ConfigStore::save(next)) {
-            sendError("STORAGE_ERROR", "Khong ghi duoc LittleFS /config.json");
+            sendError(
+                "STORAGE_ERROR",
+                en ? "Failed to write LittleFS /config.json" : "Không ghi được LittleFS /config.json"
+            );
             return;
         }
 
@@ -184,7 +203,12 @@ private:
         }
 
         if (WiFi.status() != WL_CONNECTED) {
-            sendError("WIFI_FAILED", "Khong ket noi duoc WiFi trong 16s (kiem tra mat khau hoac bang tan 2.4GHz)");
+            sendError(
+                "WIFI_FAILED",
+                en
+                    ? "Could not connect to WiFi within 16s (check password or 2.4GHz band)"
+                    : "Không kết nối được WiFi trong 16 giây (kiểm tra mật khẩu hoặc băng tần 2.4GHz)"
+            );
             if (isApMode) {
                 _pendingRestartAt = millis() + 800;
             }

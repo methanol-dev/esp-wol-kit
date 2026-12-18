@@ -1,4 +1,5 @@
 mod flasher;
+mod i18n;
 mod mac;
 mod serial_com;
 mod telegram;
@@ -24,8 +25,9 @@ struct ProgressEvent {
 }
 
 #[tauri::command]
-fn list_network_adapters() -> Result<Vec<NetworkAdapterInfo>, String> {
-    mac::list_network_adapters()
+fn list_network_adapters(lang: Option<String>) -> Result<Vec<NetworkAdapterInfo>, String> {
+    let en = i18n::is_en(lang.as_deref());
+    mac::list_network_adapters(en)
 }
 
 #[tauri::command]
@@ -34,23 +36,27 @@ fn get_current_wifi_ssid() -> Option<String> {
 }
 
 #[tauri::command]
-fn list_com_ports() -> Result<Vec<ComPortInfo>, String> {
-    serial_com::list_com_ports()
+fn list_com_ports(lang: Option<String>) -> Result<Vec<ComPortInfo>, String> {
+    let en = i18n::is_en(lang.as_deref());
+    serial_com::list_com_ports(en)
 }
 
 #[tauri::command]
-async fn verify_bot_token(token: String) -> Result<BotVerifyResult, String> {
-    telegram::verify_bot_token(&token).await
+async fn verify_bot_token(token: String, lang: Option<String>) -> Result<BotVerifyResult, String> {
+    let en = i18n::is_en(lang.as_deref());
+    telegram::verify_bot_token(&token, en).await
 }
 
 #[tauri::command]
 async fn start_poll_chat_id(
     token: String,
+    lang: Option<String>,
     state: State<'_, AppState>,
 ) -> Result<ChatIdResult, String> {
+    let en = i18n::is_en(lang.as_deref());
     state.poll_cancel.store(false, Ordering::Relaxed);
     let flag = state.poll_cancel.clone();
-    telegram::poll_chat_id(&token, flag).await
+    telegram::poll_chat_id(&token, flag, en).await
 }
 
 #[tauri::command]
@@ -63,10 +69,13 @@ async fn flash_and_configure(
     app: AppHandle,
     port_name: String,
     config: ProvisionConfigInput,
+    lang: Option<String>,
 ) -> Result<ProvisionResult, String> {
+    let en = i18n::is_en(lang.as_deref().or(Some(config.lang.as_str())));
     tokio::task::spawn_blocking(move || {
         flasher::flash_firmware(
             &port_name,
+            en,
             |percent, stage| {
                 let _ = app.emit(
                     "flash-progress",
@@ -87,6 +96,7 @@ async fn flash_and_configure(
         flasher::provision_config(
             &port_name,
             &config,
+            en,
             |percent, stage| {
                 let _ = app.emit(
                     "flash-progress",
@@ -102,7 +112,7 @@ async fn flash_and_configure(
         )
     })
     .await
-    .map_err(|e| format!("Loi tac vu nen: {e}"))?
+    .map_err(|e| format!("{}: {e}", i18n::t(en, "Lỗi tác vụ nền", "Background task error")))?
 }
 
 #[tauri::command]
@@ -110,11 +120,14 @@ async fn configure_only(
     app: AppHandle,
     port_name: String,
     config: ProvisionConfigInput,
+    lang: Option<String>,
 ) -> Result<ProvisionResult, String> {
+    let en = i18n::is_en(lang.as_deref().or(Some(config.lang.as_str())));
     tokio::task::spawn_blocking(move || {
         flasher::provision_config(
             &port_name,
             &config,
+            en,
             |percent, stage| {
                 let _ = app.emit(
                     "flash-progress",
@@ -130,19 +143,24 @@ async fn configure_only(
         )
     })
     .await
-    .map_err(|e| format!("Loi tac vu nen: {e}"))?
+    .map_err(|e| format!("{}: {e}", i18n::t(en, "Lỗi tác vụ nền", "Background task error")))?
 }
 
 #[tauri::command]
-fn check_windows_wol(adapter_name: String) -> WolCheckResult {
-    win_wol::check_windows_wol(&adapter_name)
+fn check_windows_wol(adapter_name: String, lang: Option<String>) -> WolCheckResult {
+    let en = i18n::is_en(lang.as_deref());
+    win_wol::check_windows_wol(&adapter_name, en)
 }
 
 #[tauri::command]
-async fn apply_windows_wol_elevated(adapter_name: String) -> Result<WolFixResult, String> {
-    tokio::task::spawn_blocking(move || win_wol::apply_windows_wol_elevated(&adapter_name))
+async fn apply_windows_wol_elevated(
+    adapter_name: String,
+    lang: Option<String>,
+) -> Result<WolFixResult, String> {
+    let en = i18n::is_en(lang.as_deref());
+    tokio::task::spawn_blocking(move || win_wol::apply_windows_wol_elevated(&adapter_name, en))
         .await
-        .map_err(|e| format!("Loi tac vu UAC: {e}"))?
+        .map_err(|e| format!("{}: {e}", i18n::t(en, "Lỗi tác vụ UAC", "UAC task error")))?
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
