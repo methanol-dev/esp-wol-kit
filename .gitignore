@@ -1,0 +1,17 @@
+# PlatformIO
+firmware/.pio/
+firmware/.vscode/
+
+# Node / Vite / Tauri
+desktop-app/node_modules/
+desktop-app/dist/
+desktop-app/src-tauri/target/
+desktop-app/src-tauri/gen/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+release-artifacts/
