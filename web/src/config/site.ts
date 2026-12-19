@@ -1,7 +1,7 @@
 export const SITE = {
   name: "ESP-WOL-Kit",
   title: "ESP-WOL-Kit — Bật Máy Tính Từ Xa Qua Telegram",
-  url: (import.meta.env.PUBLIC_SITE_URL || "https://espwol.vn").replace(/\/$/, ""),
+  url: (import.meta.env.PUBLIC_SITE_URL || "https://wol.methanol.io.vn").replace(/\/$/, ""),
   locale: "vi_VN",
   version: "1.1.0",
   githubRepo: "https://github.com/methanol-dev/esp-wol-kit",

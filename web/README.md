@@ -18,6 +18,10 @@ Chỉ cần sửa đúng 2 file:
 1. `web/src/config/site.ts` — cập nhật `CONTACT.zaloPhone`, `CONTACT.zaloUrl`, `CONTACT.shopeeUrl`, `PACKAGES` (giá bán & nội dung từng gói).
 2. `web/public/robots.txt` — đổi `espwol.vn` thành domain thật của bạn.
 
+## Live URL
+
+- Production: `https://wol.methanol.io.vn`
+
 ## Deploy miễn phí lên Cloudflare Pages
 
 - **Framework preset**: `Astro`
