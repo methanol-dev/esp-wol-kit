@@ -1,0 +1,144 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { DOWNLOADS, SITE } from "../config/site";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "ESP-WOL-Flasher",
+  operatingSystem: "Windows 10, Windows 11 (x64)",
+  applicationCategory: "UtilitiesApplication",
+  softwareVersion: SITE.version,
+  offers: {
+    "@type": "Offer",
+    price: 0,
+    priceCurrency: "VND",
+  },
+  downloadUrl: DOWNLOADS.portableExe,
+  url: `${SITE.url}/download`,
+};
+---
+
+<BaseLayout
+  title={`Tải ESP-WOL-Flasher v${SITE.version} (Windows .exe) — Nạp Firmware ESP8266`}
+  description="Tải miễn phí công cụ ESP-WOL-Flasher v1.1.0 cho Windows x64: tự nạp firmware ESP8266, tự bắt MAC card mạng thật, tự bắt Chat ID Telegram và tự sửa lỗi Fast Startup."
+  canonicalPath="/download"
+  jsonLd={jsonLd}
+>
+  <section class="section">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="/">Trang chủ</a> <span>/</span> <span>Tải Tool Windows</span>
+      </div>
+
+      <div class="section-head" style="text-align:left;max-width:780px;margin:0 0 32px">
+        <span class="badge badge-ok">Bản phát hành mới nhất · v{SITE.version}</span>
+        <h1 style="font-size:clamp(28px,4vw,40px);margin:12px 0 10px">
+          Tải ESP-WOL-Flasher cho Windows
+        </h1>
+        <p>
+          1 file <code>.exe</code> gọn nhẹ chạy ngay không cần cài Arduino IDE hay Python.
+          Hỗ trợ giao diện song ngữ <strong>Tiếng Việt có dấu &amp; English</strong>, tích hợp sẵn
+          firmware ESP8266 mới nhất.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <article class="pricing-card featured">
+          <div class="pricing-top">
+            <h2 style="margin:0;font-size:20px">Bản Portable (.exe)</h2>
+            <span class="badge badge-info">Khuyên dùng</span>
+          </div>
+          <p class="pricing-tagline">Chạy thẳng không cần cài đặt · ~5.1 MB · Windows 10/11 x64</p>
+          <ul class="pricing-list">
+            <li>Tích hợp sẵn <code>firmware.bin</code> v{SITE.version}</li>
+            <li>Tự dò cổng COM (CH340, CP2102, FTDI)</li>
+            <li>Tự bắt MAC vật lý &amp; Chat ID Telegram</li>
+            <li>Nút tự tắt Fast Startup &amp; bật Wake on Magic Packet</li>
+          </ul>
+          <a href={DOWNLOADS.portableExe} class="btn btn-primary btn-block" rel="noopener noreferrer">
+            Tải Portable v{SITE.version} (.exe)
+          </a>
+        </article>
+
+        <article class="pricing-card">
+          <div class="pricing-top">
+            <h2 style="margin:0;font-size:20px">Bản Cài Đặt (Setup)</h2>
+            <span class="badge badge-ok">NSIS</span>
+          </div>
+          <p class="pricing-tagline">Tạo shortcut Desktop &amp; Start Menu · ~2.1 MB · Windows x64</p>
+          <ul class="pricing-list">
+            <li>Cài đặt chuẩn Windows, dễ gỡ bỏ</li>
+            <li>Đầy đủ tính năng giống bản Portable</li>
+            <li>Phù hợp kỹ thuật viên hay cấu hình nhiều mạch</li>
+          </ul>
+          <a href={DOWNLOADS.installerExe} class="btn btn-secondary btn-block" rel="noopener noreferrer">
+            Tải Installer v{SITE.version} (.exe)
+          </a>
+        </article>
+
+        <article class="pricing-card">
+          <div class="pricing-top">
+            <h2 style="margin:0;font-size:20px">Firmware (.bin)</h2>
+            <span class="badge badge-warn">Nâng cao</span>
+          </div>
+          <p class="pricing-tagline">Dành cho NodeMCU / Wemos D1 Mini (ESP8266 4MB Flash)</p>
+          <ul class="pricing-list">
+            <li>Chế độ Flash <code>DOUT</code>, phân vùng LittleFS 1MB</li>
+            <li>BearSSL TLS tối ưu RAM cho Telegram API</li>
+            <li>Captive Portal song ngữ VI/EN (giữ nút FLASH 5s)</li>
+          </ul>
+          <a href={DOWNLOADS.firmwareBin} class="btn btn-secondary btn-block" rel="noopener noreferrer">
+            Tải firmware.bin (~490 KB)
+          </a>
+        </article>
+      </div>
+
+      <div class="alert alert-info" style="margin-top:24px">
+        <strong>Minh bạch mã nguồn mở:</strong> Toàn bộ bản build được đóng gói tự động bằng GitHub Actions.
+        Xem changelog và kiểm tra phát hành tại
+        <a href={DOWNLOADS.releasePage} target="_blank" rel="noopener noreferrer">GitHub Release v{SITE.version}</a>
+        hoặc kho mã nguồn
+        <a href={SITE.githubRepo} target="_blank" rel="noopener noreferrer">methanol-dev/esp-wol-kit</a>.
+      </div>
+
+      <h2 style="margin:36px 0 14px;font-size:22px">Xử lý nhanh 3 lỗi thường gặp khi nạp</h2>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th>Hiện tượng</th>
+              <th>Nguyên nhân</th>
+              <th>Cách xử lý</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Windows SmartScreen cảnh báo "Unknown publisher"</td>
+              <td>File <code>.exe</code> mã nguồn mở chưa mua chứng chỉ EV Code Signing</td>
+              <td>Bấm <strong>More info</strong> → <strong>Run anyway</strong> để chạy bình thường</td>
+            </tr>
+            <tr>
+              <td>Tool báo "Chưa thấy cổng COM"</td>
+              <td>Dùng cáp USB sạc thuần (thiếu dây data) hoặc thiếu driver CH340/CP2102</td>
+              <td>Đổi sang cáp USB truyền dữ liệu (có sẵn trong <a href="/#bang-gia">Gói Đầy Đủ 199K</a>) và cài driver CH340/CP2102</td>
+            </tr>
+            <tr>
+              <td>ESP không kết nối được WiFi</td>
+              <td>Nhập nhầm mạng WiFi 5GHz hoặc sai mật khẩu</td>
+              <td>ESP8266 chỉ hỗ trợ băng tần <strong>2.4GHz</strong>. Chọn đúng tên WiFi 2.4GHz rồi nạp lại</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cta-box">
+        <div>
+          <h3>Lười tự nạp hoặc sợ mua nhầm mạch/cáp sạc thuần?</h3>
+          <p>Đặt bộ ESP-WOL-Kit đã nạp sẵn firmware v{SITE.version}, kèm vỏ in 3D và cáp data chuẩn.</p>
+        </div>
+        <a href="/#bang-gia" class="btn btn-primary btn-lg">Xem bảng giá từ 149.000đ</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

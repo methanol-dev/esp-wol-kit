@@ -1,0 +1,60 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { GUIDES, SITE } from "../../config/site";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Trang chủ", item: SITE.url },
+    { "@type": "ListItem", position: 2, name: "Hướng dẫn", item: `${SITE.url}/huong-dan` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Hướng dẫn bật Wake-on-LAN BIOS, Windows 10/11 & Bật PC Từ Xa | ESP-WOL-Kit"
+  description="Tổng hợp hướng dẫn chi tiết cách bật Wake-on-LAN trong BIOS ASUS/MSI/Gigabyte/ASRock, sửa lỗi Fast Startup Windows 10/11 và so sánh giải pháp bật máy tính từ xa."
+  canonicalPath="/huong-dan"
+  jsonLd={jsonLd}
+>
+  <section class="section">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="/">Trang chủ</a> <span>/</span> <span>Hướng dẫn</span>
+      </div>
+
+      <div class="section-head" style="text-align:left;max-width:740px;margin:0 0 32px">
+        <span class="badge badge-info">Tài liệu kỹ thuật miễn phí</span>
+        <h1 style="font-size:clamp(28px,4vw,38px);margin:12px 0 10px">
+          Hướng dẫn Wake-on-LAN &amp; Bật PC Từ Xa
+        </h1>
+        <p>
+          Làm đúng checklist BIOS và Windows bên dưới để đảm bảo 100% máy tính bật lên ngay lần đầu bấm nút Telegram.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        {GUIDES.map((g) => (
+          <a href={g.slug} class="guide-card">
+            <div class="guide-meta">
+              <span class="badge badge-info">{g.category}</span>
+              <span>{g.readingTime}</span>
+            </div>
+            <h3>{g.title}</h3>
+            <p>{g.description}</p>
+            <span class="guide-more">Đọc bài chi tiết →</span>
+          </a>
+        ))}
+      </div>
+
+      <div class="cta-box">
+        <div>
+          <h3>Đã bật BIOS xong? Cần thiết bị bấm bật từ xa qua Telegram?</h3>
+          <p>ESP-WOL-Kit chỉ từ 149.000đ — không tháo thùng máy, không mở port router.</p>
+        </div>
+        <a href="/#bang-gia" class="btn btn-primary">Đặt mua ngay</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

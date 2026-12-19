@@ -1,0 +1,169 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { SITE } from "../../config/site";
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Trang chủ", item: SITE.url },
+      { "@type": "ListItem", position: 2, name: "Hướng dẫn", item: `${SITE.url}/huong-dan` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "Bật Wake-on-LAN BIOS",
+        item: `${SITE.url}/huong-dan/bat-wake-on-lan-bios`,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: "Cách bật Wake-on-LAN trong BIOS ASUS, MSI, Gigabyte, ASRock",
+    description:
+      "Hướng dẫn từng bước bật Power On By PCI-E và tắt ErP Ready trong BIOS các hãng mainboard phổ biến.",
+    step: [
+      {
+        "@type": "HowToStep",
+        name: "Truy cập BIOS/UEFI",
+        text: "Khởi động lại PC và nhấn liên tục phím Del hoặc F2 ngay khi logo mainboard xuất hiện.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Chuyển sang Advanced Mode",
+        text: "Nhấn F7 (ASUS/MSI/Gigabyte) hoặc F6 (ASRock) để mở đầy đủ menu nguồn điện.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Tắt ErP Ready / Deep Sleep",
+        text: "Chuyển ErP Ready hoặc Deep Sleep (S4/S5) sang Disabled để cổng LAN vẫn có điện chờ khi tắt máy.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Bật Power On By PCI-E / Resume By PCI-E Device",
+        text: "Chuyển mục khởi động qua PCI-E / LAN sang Enabled rồi nhấn F10 lưu và thoát.",
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Hướng dẫn bật Wake-on-LAN trong BIOS ASUS, MSI, Gigabyte, ASRock"
+  description="Đường dẫn chi tiết cách bật Wake-on-LAN (Power On By PCI-E) và tắt ErP Ready trong BIOS mainboard ASUS, MSI, Gigabyte, ASRock để bật PC từ xa ổn định."
+  canonicalPath="/huong-dan/bat-wake-on-lan-bios"
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article class="container article-wrap">
+    <div class="breadcrumb">
+      <a href="/">Trang chủ</a> <span>/</span>
+      <a href="/huong-dan">Hướng dẫn</a> <span>/</span>
+      <span>Bật Wake-on-LAN BIOS</span>
+    </div>
+
+    <header class="article-header">
+      <span class="badge badge-info">Cài đặt BIOS · 6 phút đọc</span>
+      <h1>Hướng dẫn bật Wake-on-LAN trong BIOS ASUS, MSI, Gigabyte, ASRock</h1>
+      <p class="article-lead">
+        Để máy tính nhận được gói Magic Packet khi đang tắt hẳn (trạng thái S5), cổng LAN trên mainboard
+        phải được cấp điện chờ và cho phép đánh thức hệ thống. Chọn đúng hãng mainboard của bạn bên dưới.
+      </p>
+    </header>
+
+    <div class="bios-tabs" role="tablist" aria-label="Chọn hãng mainboard">
+      <button type="button" class="bios-tab active" data-brand="asus" role="tab">ASUS</button>
+      <button type="button" class="bios-tab" data-brand="msi" role="tab">MSI</button>
+      <button type="button" class="bios-tab" data-brand="gigabyte" role="tab">Gigabyte</button>
+      <button type="button" class="bios-tab" data-brand="asrock" role="tab">ASRock</button>
+    </div>
+
+    <div class="bios-panel active" id="panel-asus" role="tabpanel">
+      <h3 style="margin-top:0">Mainboard ASUS (TUF, ROG, Prime)</h3>
+      <ol>
+        <li>Bấm <code>Del</code> hoặc <code>F2</code> liên tục lúc bật máy → bấm <code>F7</code> vào <strong>Advanced Mode</strong>.</li>
+        <li>Mở tab <strong>Advanced</strong> → <strong>APM Configuration</strong>.</li>
+        <li>Đặt <strong>ErP Ready</strong> → <code>Disabled</code>.</li>
+        <li>Đặt <strong>Power On By PCI-E</strong> → <code>Enabled</code>.</li>
+        <li>Bấm <code>F10</code> → chọn <strong>OK</strong> để lưu và khởi động lại.</li>
+      </ol>
+    </div>
+
+    <div class="bios-panel" id="panel-msi" role="tabpanel">
+      <h3 style="margin-top:0">Mainboard MSI (MAG, MPG, PRO)</h3>
+      <ol>
+        <li>Bấm <code>Del</code> liên tục lúc bật máy → bấm <code>F7</code> vào <strong>Advanced Mode</strong>.</li>
+        <li>Vào <strong>Settings</strong> → <strong>Advanced</strong> → <strong>Power Management Setup</strong>.</li>
+        <li>Đặt <strong>ErP Ready</strong> → <code>Disabled</code>.</li>
+        <li>Quay lại <strong>Settings</strong> → <strong>Advanced</strong> → <strong>Wake Up Event Setup</strong>.</li>
+        <li>Đặt <strong>Resume By PCI-E Device</strong> → <code>Enabled</code>.</li>
+        <li>Bấm <code>F10</code> → <strong>Yes</strong> để lưu.</li>
+      </ol>
+    </div>
+
+    <div class="bios-panel" id="panel-gigabyte" role="tabpanel">
+      <h3 style="margin-top:0">Mainboard Gigabyte (AORUS, Gaming, UD)</h3>
+      <ol>
+        <li>Bấm <code>Del</code> liên tục lúc bật máy → bấm <code>F2</code> vào <strong>Advanced Mode</strong>.</li>
+        <li>Mở tab <strong>Settings</strong> → <strong>Platform Power</strong>.</li>
+        <li>Đặt <strong>ErP</strong> → <code>Disabled</code>.</li>
+        <li>Vào <strong>IO Ports</strong> → <strong>Wake on LAN Enable</strong> → <code>Enabled</code> (một số đời cũ nằm ở mục Power → <em>Power On By PCI-E</em>).</li>
+        <li>Bấm <code>F10</code> để lưu và khởi động lại.</li>
+      </ol>
+    </div>
+
+    <div class="bios-panel" id="panel-asrock" role="tabpanel">
+      <h3 style="margin-top:0">Mainboard ASRock (Steel Legend, Pro, Phantom)</h3>
+      <ol>
+        <li>Bấm <code>F2</code> hoặc <code>Del</code> liên tục lúc bật máy → bấm <code>F6</code> vào <strong>Advanced Mode</strong>.</li>
+        <li>Mở <strong>Advanced</strong> → <strong>Chipset Configuration</strong> → đặt <strong>Deep Sleep</strong> thành <code>Disabled</code>.</li>
+        <li>Mở <strong>Advanced</strong> → <strong>ACPI Configuration</strong>.</li>
+        <li>Đặt <strong>PCIE Devices Power On</strong> → <code>Enabled</code>.</li>
+        <li>Bấm <code>F10</code> để lưu và thoát.</li>
+      </ol>
+    </div>
+
+    <div class="prose">
+      <h2>Mẹo kiểm tra nhanh cổng LAN đã có điện chờ chưa</h2>
+      <p>
+        Sau khi lưu BIOS, hãy tắt hẳn máy (<strong>Shut down</strong> trong Windows) rồi nhìn ra phía sau thùng máy
+        tại cổng cắm dây mạng LAN:
+      </p>
+      <ul>
+        <li><span class="ok">Đèn LED xanh/vàng cạnh cổng LAN vẫn sáng hoặc nhấp nháy:</span> Mainboard đã cấp điện chờ thành công, sẵn sàng nhận Magic Packet.</li>
+        <li><span class="bad">Cả 2 đèn đều tắt ngóm:</span> Mục <strong>ErP Ready / Deep Sleep</strong> vẫn đang bật, hoặc router/switch đầu kia đang tắt chế độ tiết kiệm điện Green Ethernet.</li>
+      </ul>
+
+      <h2>Bước tiếp theo: Tắt Fast Startup trên Windows</h2>
+      <p>
+        Rất nhiều bạn bật đúng BIOS rồi nhưng Shutdown xong vẫn không kích máy lên được. Lý do là Windows 10/11
+        bật sẵn <strong>Fast Startup</strong>. Xem tiếp bài
+        <a href="/huong-dan/sua-loi-wake-on-lan-windows-10-11">Sửa lỗi Wake-on-LAN trên Windows 10/11</a>
+        hoặc dùng nút sửa tự động trong <a href="/download">ESP-WOL-Flasher v{SITE.version}</a>.
+      </p>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h3>Bật BIOS xong rồi — cần nút bấm Telegram để gọi PC dậy từ xa?</h3>
+        <p>ESP-WOL-Kit chỉ từ 149.000đ, cắm USB ngoài là chạy, tặng kèm Tool Windows tự sửa WOL.</p>
+      </div>
+      <a href="/#bang-gia" class="btn btn-primary btn-lg">Xem bảng giá</a>
+    </div>
+  </article>
+
+  <script>
+    const tabs = document.querySelectorAll(".bios-tab");
+    const panels = document.querySelectorAll(".bios-panel");
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const brand = tab.getAttribute("data-brand");
+        tabs.forEach((t) => t.classList.remove("active"));
+        panels.forEach((p) => p.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById(`panel-${brand}`)?.classList.add("active");
+      });
+    });
+  </script>
+</BaseLayout>

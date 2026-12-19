@@ -1,0 +1,98 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { SITE } from "../../config/site";
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Trang chủ", item: SITE.url },
+      { "@type": "ListItem", position: 2, name: "Hướng dẫn", item: `${SITE.url}/huong-dan` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "Bật máy tính từ xa bằng điện thoại",
+        item: `${SITE.url}/huong-dan/bat-may-tinh-tu-xa-qua-dien-thoai`,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "Cách bật máy tính từ xa bằng điện thoại 4G/WiFi không cần mở port",
+    description:
+      "Vì sao Wake-on-LAN qua mạng 4G thường thất bại trên nhà mạng Việt Nam và cách dùng cầu nối ESP8266 Telegram để bật PC ổn định 100%.",
+    inLanguage: "vi-VN",
+    datePublished: "2026-12-20",
+    dateModified: "2026-12-20",
+    author: { "@type": "Organization", name: SITE.name },
+  },
+];
+---
+
+<BaseLayout
+  title="Cách bật máy tính từ xa bằng điện thoại 4G/WiFi không cần mở port"
+  description="Giải thích vì sao Wake-on-LAN qua Internet hay lỗi trên mạng nhà (CGNAT, ARP timeout) và giải pháp dùng ESP8266 + Telegram để bật PC từ xa ổn định 100%."
+  canonicalPath="/huong-dan/bat-may-tinh-tu-xa-qua-dien-thoai"
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article class="container article-wrap">
+    <div class="breadcrumb">
+      <a href="/">Trang chủ</a> <span>/</span>
+      <a href="/huong-dan">Hướng dẫn</a> <span>/</span>
+      <span>Bật máy tính từ xa bằng điện thoại</span>
+    </div>
+
+    <header class="article-header">
+      <span class="badge badge-info">Kiến thức nền · 5 phút đọc</span>
+      <h1>Cách bật máy tính từ xa bằng điện thoại 4G/WiFi không cần mở port</h1>
+      <p class="article-lead">
+        Nhiều bạn làm đúng theo hướng dẫn mở port UDP 9 trên router nhưng về sau vẫn không bật được máy từ 4G.
+        Dưới đây là nguyên nhân thật sự và cách xử lý triệt để chỉ với 1 mạch ESP8266 nhỏ bằng ngón tay cái.
+      </p>
+    </header>
+
+    <div class="prose">
+      <h2>Tại sao Wake-on-LAN qua Internet (mở port) hay "lúc được lúc xịt"?</h2>
+      <ul>
+        <li><strong>Nhà mạng dùng CGNAT:</strong> Đa số gói internet gia đình (Viettel, FPT, VNPT) hiện tại cấp IP riêng (100.64.x.x), khiến mọi cấu hình Port Forwarding từ ngoài Internet vào router đều vô tác dụng.</li>
+        <li><strong>Router xóa bảng ARP sau 10–30 phút:</strong> PC tắt máy khoảng nửa tiếng là router quên mất địa chỉ IP gắn với MAC nào, gói UDP 9 gửi từ ngoài vào bị bỏ qua luôn.</li>
+        <li><strong>Router chặn Directed Broadcast:</strong> Hầu hết modem nhà mạng không cho forward broadcast (<code>192.168.1.255</code>) từ WAN vào LAN vì lý do bảo mật.</li>
+      </ul>
+
+      <h2>Giải pháp chuẩn: Đặt 1 cầu nối (LAN Bridge) siêu tiết kiệm điện</h2>
+      <p>
+        Thay vì bắn gói tin trực tiếp từ ngoài Internet vào PC, bạn đặt một thiết bị siêu nhỏ như
+        <strong>ESP8266 (ESP-WOL-Kit)</strong> nằm sẵn trong mạng WiFi 2.4GHz nhà bạn:
+      </p>
+      <ol>
+        <li>ESP8266 tự tạo kết nối <strong>Outbound HTTPS (TLS)</strong> tới Telegram Bot API — hoàn toàn xuyên qua CGNAT, không cần mở port hay DDNS.</li>
+        <li>Khi bạn đang ở công ty hoặc ngoài đường dùng 4G/5G, chỉ cần mở Telegram bấm nút <strong>⚡ Bật PC Nhà</strong>.</li>
+        <li>ESP xác nhận đúng <code>Chat ID</code> của bạn rồi bắn thẳng gói Magic Packet broadcast trong LAN (UDP port 9).</li>
+        <li>1–2 giây sau máy tính bật lên để bạn remote vào bằng Parsec, Moonlight, TeamViewer, AnyDesk hoặc RustDesk.</li>
+      </ol>
+
+      <h2>Mỗi tháng tốn bao nhiêu tiền điện?</h2>
+      <p>
+        Một bo mạch ESP8266 chạy chờ WiFi tiêu thụ trung bình dưới <strong>0.5W</strong>. Tính ra 1 năm hết chưa tới
+        4.4 kWh điện (~10.000đ tiền điện/năm) — rẻ hơn rất nhiều so với việc để PC bật chờ cả ngày hoặc thuê VPS làm VPN.
+      </p>
+
+      <div class="alert alert-info">
+        Đừng quên làm theo 2 bước chuẩn bị trước khi dùng:
+        <a href="/huong-dan/bat-wake-on-lan-bios">Bật Wake-on-LAN trong BIOS</a> và
+        <a href="/huong-dan/sua-loi-wake-on-lan-windows-10-11">Tắt Fast Startup Windows 10/11</a>.
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h3>Sẵn sàng bật PC từ mọi nơi qua Telegram?</h3>
+        <p>ESP-WOL-Kit nạp sẵn firmware, vỏ gọn đẹp, kèm Tool Windows tự bắt MAC. Giá từ 149.000đ.</p>
+      </div>
+      <a href="/#bang-gia" class="btn btn-primary btn-lg">Đặt mua ngay</a>
+    </div>
+  </article>
+</BaseLayout>

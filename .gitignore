@@ -15,3 +15,8 @@ Thumbs.db
 .env
 .env.*
 release-artifacts/
+
+# SEO Storefront Web (Astro)
+web/node_modules/
+web/dist/
+web/.astro/

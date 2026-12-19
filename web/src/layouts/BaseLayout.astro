@@ -1,0 +1,156 @@
+---
+import { CONTACT, GUIDES, SITE } from "../config/site";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: "website" | "article";
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = "/",
+  ogType = "website",
+  jsonLd,
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, SITE.url).toString();
+const ogImageUrl = new URL("/og-cover.svg", SITE.url).toString();
+const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#0b1120" />
+    <meta name="robots" content="index, follow" />
+
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {schemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <div class="nav-inner">
+          <a href="/" class="brand">
+            <img src="/favicon.svg" alt="ESP-WOL-Kit" class="brand-mark" width="32" height="32" />
+            <span>ESP-<span class="brand-accent">WOL</span>-Kit</span>
+          </a>
+
+          <nav class="nav-links" aria-label="Điều hướng chính">
+            <a href="/#tinh-nang">Tính năng</a>
+            <a href="/#so-sanh">So sánh</a>
+            <a href="/#bang-gia">Bảng giá</a>
+            <a href="/huong-dan">Hướng dẫn</a>
+            <a href="/download">Tải Tool v{SITE.version}</a>
+          </nav>
+
+          <div class="nav-cta-wrap">
+            <a href="/#dat-hang" class="btn btn-primary btn-sm btn-nav-hide">Đặt mua 149K</a>
+            <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileNav">
+              Menu
+            </button>
+          </div>
+        </div>
+
+        <nav class="mobile-nav" id="mobileNav" aria-label="Menu di động">
+          <a href="/#tinh-nang">Tính năng</a>
+          <a href="/#so-sanh">So sánh</a>
+          <a href="/#bang-gia">Bảng giá</a>
+          <a href="/huong-dan">Hướng dẫn BIOS &amp; WOL</a>
+          <a href="/download">Tải Tool Windows v{SITE.version}</a>
+          <a href="/#dat-hang" class="btn btn-primary btn-sm">Đặt mua chỉ từ 149K</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a href="/" class="brand" style="margin-bottom:10px">
+              <img src="/favicon.svg" alt="ESP-WOL-Kit" class="brand-mark" width="28" height="28" />
+              <span>ESP-<span class="brand-accent">WOL</span>-Kit</span>
+            </a>
+            <p style="margin:8px 0 12px;max-width:340px">
+              Giải pháp bật máy tính từ xa qua Telegram dùng ESP8266 cắm ngoài USB.
+              Không tháo thùng máy, không mở port router, tặng kèm Tool Windows <code>.exe</code> tự bắt MAC.
+            </p>
+            <p style="margin:0;font-size:13px">{CONTACT.warrantyText}</p>
+          </div>
+
+          <div>
+            <h4>Hướng dẫn &amp; Tài nguyên</h4>
+            <ul class="footer-links">
+              {GUIDES.map((g) => (
+                <li><a href={g.slug}>{g.title}</a></li>
+              ))}
+              <li><a href="/download">Tải Tool ESP-WOL-Flasher v{SITE.version}</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4>Mua hàng &amp; Hỗ trợ</h4>
+            <ul class="footer-links">
+              <li><a href="/#bang-gia">Bảng giá (149K / 199K / 249K)</a></li>
+              <li><a href="/#dat-hang">Đặt hàng nhanh COD</a></li>
+              <li><a href={CONTACT.zaloUrl} target="_blank" rel="noopener noreferrer">Zalo: {CONTACT.zaloPhone}</a></li>
+              <li><a href={CONTACT.shopeeUrl} target="_blank" rel="noopener noreferrer">Gian hàng Shopee</a></li>
+              <li><a href={SITE.githubRepo} target="_blank" rel="noopener noreferrer">Mã nguồn mở GitHub</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 {SITE.name}. Phát hành Firmware &amp; Tool v{SITE.version}.</span>
+          <span>Không lưu trữ mật khẩu WiFi trên cloud · Kết nối trực tiếp Telegram Bot API</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const toggle = document.getElementById("menuToggle");
+      const mobileNav = document.getElementById("mobileNav");
+      if (toggle && mobileNav) {
+        toggle.addEventListener("click", () => {
+          const open = mobileNav.classList.toggle("open");
+          toggle.setAttribute("aria-expanded", String(open));
+        });
+        mobileNav.querySelectorAll("a").forEach((link) => {
+          link.addEventListener("click", () => {
+            mobileNav.classList.remove("open");
+            toggle.setAttribute("aria-expanded", "false");
+          });
+        });
+      }
+    </script>
+  </body>
+</html>

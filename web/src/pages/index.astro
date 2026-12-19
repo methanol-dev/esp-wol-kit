@@ -1,0 +1,600 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { CONTACT, GUIDES, PACKAGES, SITE } from "../config/site";
+
+const faqs = [
+  {
+    q: "Dùng mạng 4G ngoài đường có bật được PC ở nhà không?",
+    a: "Được 100%. Thiết bị ESP8266 nằm sẵn trong mạng WiFi 2.4GHz nhà bạn và tự kết nối ra Telegram Bot API. Khi bạn bấm nút trên Telegram bằng 4G/5G từ bất cứ đâu, ESP nhận lệnh và bắn gói Magic Packet trực tiếp trong mạng LAN — không cần mở port, không cần IP tĩnh hay DDNS.",
+  },
+  {
+    q: "Máy tính của tôi có bắt buộc cắm dây mạng LAN không?",
+    a: "Khuyến nghị mạnh dùng dây Ethernet cắm từ router vào PC. Đa số mainboard máy bàn và PC văn phòng chỉ hỗ trợ Wake-on-LAN ổn định qua cổng LAN dây. Một số laptop hỗ trợ WOL qua Wi-Fi nhưng rất hạn chế.",
+  },
+  {
+    q: "Có phải tháo thùng máy hay đấu dây vào nút nguồn mainboard không?",
+    a: "Không. ESP-WOL-Kit chỉ cắm nguồn USB 5V bên ngoài (củ sạc điện thoại hoặc cổng USB có điện). Bạn không phải đụng vào phần cứng bên trong thùng máy, không lo chạm chập mất bảo hành mainboard.",
+  },
+  {
+    q: "Nhà cúp điện rồi có điện lại thì PC có bị tự bật không?",
+    a: "Không. Khác với ổ cắm thông minh (phải bật AC Power Loss khiến PC tự mở mỗi khi có điện lại), ESP-WOL-Kit chỉ gửi Magic Packet khi CHÍNH BẠN bấm nút trên Telegram.",
+  },
+  {
+    q: "Người khác biết tên bot Telegram có bật trộm máy tôi được không?",
+    a: "Không. Firmware khóa cứng duy nhất 1 Chat ID chủ sở hữu trong bộ nhớ LittleFS. Mọi tài khoản Telegram khác nhắn tin hoặc bấm nút đều bị từ chối ngay tại thiết bị.",
+  },
+  {
+    q: "Đổi WiFi nhà mới hoặc đổi mật khẩu WiFi có phải gửi mạch lại không?",
+    a: "Không cần. Chỉ cần nhấn giữ nút FLASH (GPIO0) trên mạch 5 giây đến khi đèn nháy nhanh, dùng điện thoại bắt WiFi ESP-WOL-Setup-XXXX (mở 192.168.4.1) để đổi thông số. Hoặc cắm lại PC mở Tool Windows cập nhật trong 2 giây.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE.name,
+    url: SITE.url,
+    inLanguage: "vi-VN",
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: "ESP-WOL-Kit — Thiết bị bật máy tính từ xa qua Telegram",
+    description:
+      "Bộ kit bật PC từ xa qua Telegram dùng ESP8266 cắm ngoài USB, không tháo thùng máy, không mở port, kèm Tool Windows .exe tự bắt MAC và tắt Fast Startup.",
+    image: `${SITE.url}/og-cover.svg`,
+    brand: {
+      "@type": "Brand",
+      name: SITE.name,
+    },
+    sku: "ESP-WOL-KIT-V1",
+    offers: {
+      "@type": "AggregateOffer",
+      url: `${SITE.url}/#bang-gia`,
+      priceCurrency: "VND",
+      lowPrice: 149000,
+      highPrice: 249000,
+      offerCount: PACKAGES.length,
+      availability: "https://schema.org/InStock",
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.a,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="ESP-WOL-Kit — Bật Máy Tính Từ Xa Qua Telegram | Chỉ từ 149.000đ"
+  description="Bật PC từ xa bằng điện thoại 4G/WiFi qua Telegram chỉ từ 149K. Không tháo thùng máy, không mở port router, không app Tuya. Tặng Tool Windows .exe tự bắt MAC & tắt Fast Startup."
+  canonicalPath="/"
+  jsonLd={jsonLd}
+>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <span class="badge badge-ok">Firmware &amp; Tool v{SITE.version} · Song ngữ VI / EN</span>
+          <h1 class="hero-title">
+            Bật Máy Tính Từ Xa Qua <span class="hl">Telegram</span> — Cắm Là Chạy, Không Tháo Thùng Máy
+          </h1>
+          <p class="hero-sub">
+            Thiết bị ESP8266 nhỏ gọn giúp bật PC ở nhà bằng 4G/WiFi từ bất cứ đâu.
+            Không mở port router, không cài app Tàu (Tuya/eWeLink), khóa cứng đúng
+            <code>Chat ID</code> của riêng bạn. Tặng kèm Tool Windows <code>.exe</code>
+            tự bắt MAC và tắt Fast Startup trong 1 cú bấm.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#bang-gia" class="btn btn-primary btn-lg">Đặt mua chỉ từ 149.000đ</a>
+            <a href="/download" class="btn btn-secondary btn-lg">Tải Tool Windows v{SITE.version}</a>
+          </div>
+
+          <div class="trust-row">
+            <span class="trust-item"><span class="trust-dot"></span>Không tháo vỏ PC</span>
+            <span class="trust-item"><span class="trust-dot"></span>Cúp điện có lại không tự bật</span>
+            <span class="trust-item"><span class="trust-dot"></span>Bảo hành 1 đổi 1 — 6 tháng</span>
+            <span class="trust-item"><span class="trust-dot"></span>Mã nguồn mở GitHub</span>
+          </div>
+        </div>
+
+        <!-- Interactive Telegram Demo -->
+        <div>
+          <div class="tg-phone" aria-label="Mô phỏng điều khiển bật PC qua Telegram">
+            <div class="tg-topbar">
+              <div class="tg-bot-id">
+                <div class="tg-avatar">⚡</div>
+                <div>
+                  <div class="tg-bot-name">MyHomeWOL_bot</div>
+                  <div class="tg-bot-sub">ESP8266 online · -54 dBm</div>
+                </div>
+              </div>
+              <span class="pc-status-pill" id="demoPcStatus">PC: Đang tắt</span>
+            </div>
+
+            <div class="tg-chat" id="demoChat">
+              <div class="tg-msg mono">ESP WOL đã sẵn sàng!
+PC: PC Nhà
+MAC: AA:BB:CC:DD:EE:FF
+IP ESP: 192.168.1.50
+WiFi: -54 dBm
+
+Bấm nút bên dưới để bật máy:</div>
+            </div>
+
+            <div class="tg-kb">
+              <button type="button" class="tg-btn" id="btnDemoWake">⚡ Bật PC Nhà</button>
+              <button type="button" class="tg-btn secondary" id="btnDemoStatus">📡 Trạng thái ESP</button>
+            </div>
+          </div>
+          <p class="tg-demo-hint">Bấm thử trực tiếp 2 nút Telegram phía trên để xem phản hồi mô phỏng.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features & Architecture -->
+  <section class="section section-alt" id="tinh-nang">
+    <div class="container">
+      <div class="section-head">
+        <span class="badge badge-info">Cơ chế hoạt động</span>
+        <h2>3 bước cài đặt — Không cần Arduino IDE hay Python</h2>
+        <p>
+          Khác với mạch trần trên mạng bắt khách tự cài thư viện code, ESP-WOL-Kit đi kèm sẵn
+          công cụ <strong>ESP-WOL-Flasher</strong> chạy thẳng 1 file <code>.exe</code> trên Windows.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card">
+          <div class="step-badge">1</div>
+          <h3>Cắm USB &amp; Tự bắt MAC</h3>
+          <p>
+            Cắm ESP vào PC. Tool tự nhận cổng COM (CH340/CP2102/FTDI) và lọc sạch card mạng ảo
+            (VMware, Hyper-V, Tailscale, WireGuard) để lấy đúng MAC card dây thật.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="step-badge">2</div>
+          <h3>Nhập WiFi 2.4GHz &amp; Telegram</h3>
+          <p>
+            Dán Bot Token từ <code>@BotFather</code>, bấm <strong>Tự bắt Chat ID</strong> rồi
+            nhấn Start trên Telegram. Tự động khóa quyền truy cập vào duy nhất tài khoản của bạn.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="step-badge">3</div>
+          <h3>Nạp &amp; Nhận nút bấm Telegram</h3>
+          <p>
+            Bấm nạp trong 15 giây. ESP tự kết nối WiFi, xác thực BearSSL TLS và nhắn tin kèm nút
+            <strong>⚡ Bật PC</strong> về thẳng điện thoại của bạn.
+          </p>
+        </article>
+      </div>
+
+      <div class="diagram-card" aria-label="Sơ đồ luồng tín hiệu bật PC từ xa">
+        <svg viewBox="0 0 980 150" width="980" height="150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Điện thoại 4G gửi lệnh qua Telegram tới ESP8266 2.4GHz, sau đó Router gửi Magic Packet qua dây LAN để bật PC">
+          <g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle">
+            <rect x="14" y="28" width="166" height="92" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <text x="97" y="64" fill="#f1f5f9" font-size="16" font-weight="700">Điện thoại</text>
+            <text x="97" y="88" fill="#94a3b8" font-size="13">4G / 5G / WiFi</text>
+            <text x="97" y="106" fill="#38bdf8" font-size="11.5" font-weight="600">Bấm nút Telegram</text>
+
+            <path d="M184 74h42" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 4"/>
+            <polygon points="234,74 224,68 224,80" fill="#38bdf8"/>
+
+            <rect x="238" y="28" width="166" height="92" rx="14" fill="#1e293b" stroke="#0284c7" stroke-width="2"/>
+            <text x="321" y="64" fill="#f1f5f9" font-size="16" font-weight="700">Telegram API</text>
+            <text x="321" y="88" fill="#94a3b8" font-size="13">HTTPS / TLS</text>
+            <text x="321" y="106" fill="#4ade80" font-size="11.5" font-weight="600">Không cần mở port</text>
+
+            <path d="M408 74h42" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 4"/>
+            <polygon points="458,74 448,68 448,80" fill="#38bdf8"/>
+
+            <rect x="462" y="22" width="182" height="104" rx="14" fill="#0f2538" stroke="#38bdf8" stroke-width="2.5"/>
+            <text x="553" y="58" fill="#38bdf8" font-size="16" font-weight="800">ESP-WOL-Kit</text>
+            <text x="553" y="81" fill="#e2e8f0" font-size="13">ESP8266 (WiFi 2.4GHz)</text>
+            <text x="553" y="100" fill="#4ade80" font-size="11.5" font-weight="600">Kiểm tra Chat ID</text>
+            <text x="553" y="116" fill="#94a3b8" font-size="11">Nguồn USB &lt; 0.5W</text>
+
+            <path d="M648 74h42" stroke="#22c55e" stroke-width="2.5"/>
+            <polygon points="698,74 688,68 688,80" fill="#22c55e"/>
+            <text x="670" y="62" fill="#4ade80" font-size="10.5" font-weight="700">UDP 9</text>
+
+            <rect x="702" y="28" width="120" height="92" rx="14" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+            <text x="762" y="66" fill="#f1f5f9" font-size="15.5" font-weight="700">Router</text>
+            <text x="762" y="90" fill="#94a3b8" font-size="12.5">LAN Broadcast</text>
+
+            <path d="M826 74h34" stroke="#22c55e" stroke-width="2.5"/>
+            <polygon points="868,74 858,68 858,80" fill="#22c55e"/>
+
+            <rect x="872" y="28" width="94" height="92" rx="14" fill="#052e16" stroke="#22c55e" stroke-width="2"/>
+            <text x="919" y="66" fill="#f1f5f9" font-size="16" font-weight="800">PC</text>
+            <text x="919" y="90" fill="#4ade80" font-size="12" font-weight="700">BẬT LÊN!</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison Table -->
+  <section class="section" id="so-sanh">
+    <div class="container">
+      <div class="section-head">
+        <span class="badge badge-warn">So sánh thực tế</span>
+        <h2>Tại sao nên chọn ESP-WOL-Kit thay vì Card Tuya hay Ổ cắm WiFi?</h2>
+        <p>Đặt cạnh nhau để bạn thấy rõ độ an toàn, chi phí và độ ổn định khi dùng lâu dài.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th>Tiêu chí</th>
+              <th class="col-esp">ESP-WOL-Kit (Telegram)</th>
+              <th>Card PCIe Tuya</th>
+              <th>Ổ cắm thông minh WiFi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Giá tham khảo</td>
+              <td class="col-esp">149.000đ – 199.000đ</td>
+              <td>150.000đ – 250.000đ</td>
+              <td>100.000đ – 150.000đ</td>
+            </tr>
+            <tr>
+              <td>Tháo thùng máy / Câu dây main</td>
+              <td class="col-esp"><span class="ok">Không cần</span> (cắm USB ngoài)</td>
+              <td><span class="bad">Có</span> (gắn khe PCIe + dây F_PANEL)</td>
+              <td>Không cần</td>
+            </tr>
+            <tr>
+              <td>Cúp điện có lại PC có tự bật?</td>
+              <td class="col-esp"><span class="ok">Không</span> (rất an toàn)</td>
+              <td><span class="ok">Không</span></td>
+              <td><span class="bad">Có</span> (phải bật AC Power Loss)</td>
+            </tr>
+            <tr>
+              <td>Ứng dụng điều khiển</td>
+              <td class="col-esp"><span class="ok">Telegram</span> (có sẵn, siêu nhẹ)</td>
+              <td><span class="warn-txt">Tuya / SmartLife</span></td>
+              <td><span class="warn-txt">Tuya / eWeLink / Xiaomi</span></td>
+            </tr>
+            <tr>
+              <td>Bảo mật quyền bật máy</td>
+              <td class="col-esp"><span class="ok">Khóa cứng Chat ID cục bộ</span></td>
+              <td>Phụ thuộc tài khoản Cloud hãng</td>
+              <td>Phụ thuộc tài khoản Cloud hãng</td>
+            </tr>
+            <tr>
+              <td>Mở port / IP tĩnh / DDNS</td>
+              <td class="col-esp"><span class="ok">Không cần</span></td>
+              <td>Không cần</td>
+              <td>Không cần</td>
+            </tr>
+            <tr>
+              <td>Tool cài đặt Windows đi kèm</td>
+              <td class="col-esp"><span class="ok">Có sẵn .exe (tự sửa WOL Win)</span></td>
+              <td>Không có</td>
+              <td>Không có</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Specs -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <span class="badge badge-info">Thông số kỹ thuật</span>
+        <h2>Tối ưu RAM, tự phục hồi khi mất WiFi</h2>
+        <p>Thiết kế chạy bền bỉ 24/7, tiêu thụ chưa tới 1kWh điện mỗi năm.</p>
+      </div>
+
+      <div class="spec-grid">
+        <div class="spec-item">
+          <div class="spec-label">Vi điều khiển</div>
+          <div class="spec-val">ESP8266 (4MB Flash, LittleFS)</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Kết nối không dây</div>
+          <div class="spec-val">WiFi 2.4GHz (802.11 b/g/n)</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Công suất tiêu thụ</div>
+          <div class="spec-val">&lt; 0.5W (nguồn USB 5V)</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Bảo mật</div>
+          <div class="spec-val">BearSSL TLS + Khóa Chat ID</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Đổi WiFi không tháo mạch</div>
+          <div class="spec-val">Giữ nút FLASH 5s (AP 192.168.4.1)</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Ngôn ngữ hỗ trợ</div>
+          <div class="spec-val">Tiếng Việt có dấu &amp; English</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="section" id="bang-gia">
+    <div class="container">
+      <div class="section-head">
+        <span class="badge badge-ok">Giá bán minh bạch</span>
+        <h2>Chọn gói phù hợp với nhu cầu của bạn</h2>
+        <p>Miễn phí ship toàn quốc khi đặt từ 2 bộ. Kiểm tra hàng trước khi thanh toán (COD).</p>
+      </div>
+
+      <div class="grid-3">
+        {PACKAGES.map((pkg) => (
+          <article class={`pricing-card ${pkg.featured ? "featured" : ""}`}>
+            <div class="pricing-top">
+              <h3 class="pricing-name">{pkg.name}</h3>
+              {pkg.badge && (
+                <span class={`badge ${pkg.featured ? "badge-info" : "badge-ok"}`}>{pkg.badge}</span>
+              )}
+            </div>
+            <div class="pricing-price">{pkg.priceLabel}</div>
+            <p class="pricing-tagline">{pkg.tagline}</p>
+            <ul class="pricing-list">
+              {pkg.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              class={`btn btn-block ${pkg.featured ? "btn-primary" : "btn-secondary"} pick-pkg-btn`}
+              data-pkg={pkg.id}
+            >
+              {pkg.ctaLabel}
+            </button>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Order Box -->
+  <section class="section section-alt" id="dat-hang">
+    <div class="container">
+      <div class="section-head">
+        <span class="badge badge-info">Đặt hàng nhanh COD</span>
+        <h2>Tạo đơn gửi thẳng Zalo trong 10 giây</h2>
+        <p>Không cần đăng ký tài khoản, điền thông tin rồi copy gửi Zalo xác nhận hoặc mua qua Shopee.</p>
+      </div>
+
+      <div class="order-card">
+        <div class="form-grid">
+          <div class="field">
+            <label for="orderPkg">Chọn gói sản phẩm</label>
+            <select id="orderPkg">
+              {PACKAGES.map((pkg) => (
+                <option value={pkg.id} data-price={pkg.price} selected={pkg.id === "full"}>
+                  {pkg.name} — {pkg.priceLabel}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div class="field">
+            <label for="orderQty">Số lượng (từ 2 bộ Freeship)</label>
+            <input id="orderQty" type="number" min="1" max="20" value="1" />
+          </div>
+          <div class="field">
+            <label for="orderName">Họ tên người nhận</label>
+            <input id="orderName" type="text" placeholder="VD: Nguyễn Văn A" />
+          </div>
+          <div class="field">
+            <label for="orderPhone">Số điện thoại nhận hàng</label>
+            <input id="orderPhone" type="tel" placeholder="VD: 0912345678" />
+          </div>
+          <div class="field full">
+            <label for="orderAddr">Địa chỉ giao hàng (Tỉnh / Quận / Phường / Số nhà)</label>
+            <input id="orderAddr" type="text" placeholder="VD: 123 Cầu Giấy, Hà Nội" />
+          </div>
+        </div>
+
+        <div class="order-summary">
+          <div>
+            <div style="font-size:13px;color:var(--muted)" id="orderShipText">Tạm tính + phí ship 25.000đ</div>
+            <div style="font-size:12.5px;color:#4ade80">Thanh toán khi nhận hàng (COD) · Bảo hành 6 tháng</div>
+          </div>
+          <div class="order-total" id="orderTotalText">224.000đ</div>
+        </div>
+
+        <div class="order-actions">
+          <button type="button" class="btn btn-primary btn-lg" id="btnCopyOrder">
+            Copy đơn &amp; Mở Zalo đặt hàng
+          </button>
+          <a href={CONTACT.shopeeUrl} target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-lg">
+            Đặt qua Shopee
+          </a>
+        </div>
+
+        <div class="order-feedback" id="orderFeedback" role="status"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEO Guides -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="badge badge-info">Hướng dẫn kỹ thuật</span>
+        <h2>Tự bật Wake-on-LAN đúng chuẩn trong 5 phút</h2>
+        <p>Đọc trước khi mua để chắc chắn máy tính nhà bạn hỗ trợ và tránh lỗi thường gặp trên Windows.</p>
+      </div>
+
+      <div class="grid-2">
+        {GUIDES.map((g) => (
+          <a href={g.slug} class="guide-card">
+            <div class="guide-meta">
+              <span class="badge badge-info">{g.category}</span>
+              <span>{g.readingTime}</span>
+            </div>
+            <h3>{g.title}</h3>
+            <p>{g.description}</p>
+            <span class="guide-more">Xem hướng dẫn →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section section-alt" id="faq">
+    <div class="container">
+      <div class="section-head">
+        <span class="badge badge-ok">Câu hỏi thường gặp</span>
+        <h2>Giải đáp nhanh trước khi xuống tiền</h2>
+      </div>
+
+      <div class="faq-list">
+        {faqs.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script define:vars={{ zaloUrl: CONTACT.zaloUrl, zaloPhone: CONTACT.zaloPhone }}>
+    // Interactive Telegram demo
+    const demoChat = document.getElementById("demoChat");
+    const demoStatus = document.getElementById("demoPcStatus");
+    const btnWake = document.getElementById("btnDemoWake");
+    const btnStatus = document.getElementById("btnDemoStatus");
+    let demoBusy = false;
+
+    function addDemoMsg(text, cls = "") {
+      if (!demoChat) return;
+      const el = document.createElement("div");
+      el.className = "tg-msg " + cls;
+      el.textContent = text;
+      demoChat.appendChild(el);
+      demoChat.scrollTop = demoChat.scrollHeight;
+    }
+
+    if (btnWake && demoStatus) {
+      btnWake.addEventListener("click", () => {
+        if (demoBusy) return;
+        demoBusy = true;
+        addDemoMsg("⚡ Bật PC Nhà", "user");
+        demoStatus.textContent = "PC: Đang khởi động...";
+        demoStatus.className = "pc-status-pill waking";
+        setTimeout(() => {
+          addDemoMsg("⚡ Đã gửi lệnh bật PC Nhà (AA:BB:CC:DD:EE:FF).");
+        }, 450);
+        setTimeout(() => {
+          demoStatus.textContent = "PC: Đã online ✓";
+          demoStatus.className = "pc-status-pill online";
+          demoBusy = false;
+        }, 2100);
+      });
+    }
+
+    if (btnStatus) {
+      btnStatus.addEventListener("click", () => {
+        addDemoMsg("📡 Trạng thái ESP", "user");
+        setTimeout(() => {
+          addDemoMsg(
+            "📡 Trạng thái ESP8266\nPC mục tiêu: PC Nhà\nMAC: AA:BB:CC:DD:EE:FF\nIP ESP: 192.168.1.50\nWiFi RSSI: -54 dBm\nUptime: 14d 6h 22m\nFirmware: 1.1.0",
+            "mono"
+          );
+        }, 350);
+      });
+    }
+
+    // Pricing package selector & Quick Order calculator
+    const pkgSelect = document.getElementById("orderPkg");
+    const qtyInput = document.getElementById("orderQty");
+    const totalText = document.getElementById("orderTotalText");
+    const shipText = document.getElementById("orderShipText");
+    const btnCopyOrder = document.getElementById("btnCopyOrder");
+    const orderFeedback = document.getElementById("orderFeedback");
+
+    function formatVnd(n) {
+      return n.toLocaleString("vi-VN") + "đ";
+    }
+
+    function updateOrderSummary() {
+      if (!pkgSelect || !qtyInput || !totalText || !shipText) return;
+      const opt = pkgSelect.options[pkgSelect.selectedIndex];
+      const price = Number(opt?.dataset.price || 199000);
+      const qty = Math.max(1, Math.min(20, Number(qtyInput.value || 1)));
+      const sub = price * qty;
+      const ship = qty >= 2 ? 0 : 25000;
+      totalText.textContent = formatVnd(sub + ship);
+      shipText.textContent =
+        ship === 0
+          ? `Tạm tính ${formatVnd(sub)} · Miễn phí ship (từ 2 bộ)`
+          : `Tạm tính ${formatVnd(sub)} + phí ship ${formatVnd(ship)}`;
+    }
+
+    document.querySelectorAll(".pick-pkg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-pkg");
+        if (pkgSelect && id) {
+          pkgSelect.value = id;
+          updateOrderSummary();
+        }
+        document.getElementById("dat-hang")?.scrollIntoView({ behavior: "smooth" });
+      });
+    });
+
+    pkgSelect?.addEventListener("change", updateOrderSummary);
+    qtyInput?.addEventListener("input", updateOrderSummary);
+    updateOrderSummary();
+
+    btnCopyOrder?.addEventListener("click", async () => {
+      if (!pkgSelect || !qtyInput || !orderFeedback) return;
+      const opt = pkgSelect.options[pkgSelect.selectedIndex];
+      const pkgLabel = opt?.textContent?.trim() || "";
+      const qty = Math.max(1, Math.min(20, Number(qtyInput.value || 1)));
+      const name = document.getElementById("orderName")?.value?.trim() || "(Chưa nhập)";
+      const phone = document.getElementById("orderPhone")?.value?.trim() || "(Chưa nhập)";
+      const addr = document.getElementById("orderAddr")?.value?.trim() || "(Chưa nhập)";
+      const total = totalText?.textContent || "";
+
+      const summary = [
+        "ĐẶT MUA ESP-WOL-KIT",
+        `• Gói: ${pkgLabel}`,
+        `• Số lượng: ${qty}`,
+        `• Tổng dự kiến: ${total}`,
+        `• Người nhận: ${name}`,
+        `• SĐT: ${phone}`,
+        `• Địa chỉ: ${addr}`,
+      ].join("\n");
+
+      try {
+        await navigator.clipboard.writeText(summary);
+        orderFeedback.textContent = `Đã copy nội dung đơn hàng! Dán vào Zalo ${zaloPhone} để chốt đơn nhanh.`;
+      } catch {
+        orderFeedback.textContent = `Gửi thông tin đơn qua Zalo ${zaloPhone}: ${summary}`;
+      }
+      orderFeedback.classList.add("show");
+      window.open(zaloUrl, "_blank", "noopener,noreferrer");
+    });
+  </script>
+</BaseLayout>
