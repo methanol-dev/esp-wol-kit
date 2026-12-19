@@ -20,8 +20,8 @@ export const DOWNLOADS = {
 
 // Thay đổi thông tin liên hệ bán hàng của bạn duy nhất tại đây
 export const CONTACT = {
-  zaloPhone: "0900000000",
-  zaloUrl: "https://zalo.me/0900000000",
+  zaloPhone: "0333786867",
+  zaloUrl: "https://zalo.me/0333786867",
   shopeeUrl: "https://shopee.vn/esp-wol-kit",
   supportEmail: "support@espwol.vn",
   warrantyText: "Bảo hành 1 đổi 1 trong 6 tháng (lỗi mạch hoặc phần mềm)",
