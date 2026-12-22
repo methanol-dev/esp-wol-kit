@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { DOWNLOADS, SITE } from "../config/site";
+import { AFFILIATE_BY_ID, DOWNLOADS, SITE } from "../config/site";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -121,7 +121,7 @@ const jsonLd = {
             <tr>
               <td>Tool báo "Chưa thấy cổng COM"</td>
               <td>Dùng cáp USB sạc thuần (thiếu dây data) hoặc thiếu driver CH340/CP2102</td>
-              <td>Đổi sang cáp USB truyền dữ liệu (có sẵn trong <a href="/#bang-gia">Gói Đầy Đủ 199K</a>) và cài driver CH340/CP2102</td>
+              <td>Đổi sang cáp USB truyền dữ liệu (xem <a href={AFFILIATE_BY_ID.usbDataCable.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer">gợi ý Cáp USB Data trên Shopee</a>) và cài driver CH340/CP2102</td>
             </tr>
             <tr>
               <td>ESP không kết nối được WiFi</td>
@@ -134,10 +134,13 @@ const jsonLd = {
 
       <div class="cta-box">
         <div>
-          <h3>Lười tự nạp hoặc sợ mua nhầm mạch/cáp sạc thuần?</h3>
-          <p>Đặt bộ ESP-WOL-Kit đã nạp sẵn firmware v{SITE.version}, kèm vỏ in 3D và cáp data chuẩn.</p>
+          <h3>Chưa có mạch ESP8266 để nạp?</h3>
+          <p>Chỉ cần 1 mạch Wemos D1 Mini / NodeMCU ESP8266 4MB (~50K) + cáp USB truyền dữ liệu là tự làm xong trong 5 phút.</p>
         </div>
-        <a href="/#bang-gia" class="btn btn-primary btn-lg">Xem bảng giá từ 149.000đ</a>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" class="btn btn-shopee btn-lg">Mua ESP8266 trên Shopee ↗</a>
+          <a href="/#linh-kien" class="btn btn-secondary btn-lg">Xem đủ linh kiện (~60K)</a>
+        </div>
       </div>
     </div>
   </section>

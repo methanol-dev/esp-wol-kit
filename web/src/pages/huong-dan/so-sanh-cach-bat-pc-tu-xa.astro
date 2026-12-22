@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { SITE } from "../../config/site";
+import { AFFILIATE_BY_ID, AFFILIATE_DISCLOSURE, SITE } from "../../config/site";
 
 const jsonLd = [
   {
@@ -63,6 +63,9 @@ const jsonLd = [
         <li><span class="ok">Ưu điểm:</span> Rẻ, không cần hiểu Wake-on-LAN.</li>
         <li><span class="bad">Nhược điểm lớn:</span> Khu vực cúp điện rồi có lại → <strong>PC tự mở giữa đêm</strong>. Lỡ tay bấm tắt ổ cắm khi Windows đang chạy có thể hỏng dữ liệu/SSD.</li>
       </ul>
+      <p>
+        <a href={AFFILIATE_BY_ID.smartPlug.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer">Xem giá Ổ cắm thông minh WiFi trên Shopee ↗</a>
+      </p>
 
       <h2>2. Card PCIe Tuya / eWeLink (150K – 250K)</h2>
       <p>
@@ -72,8 +75,11 @@ const jsonLd = [
         <li><span class="ok">Ưu điểm:</span> Giả lập bấm nút nguồn vật lý, bật được cả máy không hỗ trợ Wake-on-LAN.</li>
         <li><span class="bad">Nhược điểm:</span> Phải tháo thùng máy, câu dây sát khu vực chân cắm trước mặt main (dễ cắm nhầm nếu không rành), bắt cài thêm app Tuya/SmartLife nặng và nhiều quảng cáo.</li>
       </ul>
+      <p>
+        <a href={AFFILIATE_BY_ID.tuyaPcie.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer">Xem giá Card PCIe Tuya trên Shopee ↗</a>
+      </p>
 
-      <h2>3. ESP-WOL-Kit — ESP8266 qua Telegram (149K – 199K)</h2>
+      <h2>3. Tự làm với ESP8266 + ESP-WOL-Kit (~50K – 80K)</h2>
       <p>
         Cách làm: cắm nguồn USB bên ngoài, kết nối WiFi 2.4GHz, gửi lệnh qua Bot Telegram riêng khóa cứng <code>Chat ID</code>.
       </p>
@@ -81,6 +87,9 @@ const jsonLd = [
         <li><span class="ok">Ưu điểm:</span> Không tháo thùng máy, không lo cúp điện tự mở máy, không cài thêm app rác, có sẵn Tool Windows <code>.exe</code> tự bắt MAC &amp; tắt Fast Startup.</li>
         <li><span class="warn-txt">Lưu ý:</span> Cần bật Wake-on-LAN trong BIOS và máy nên cắm dây LAN (Ethernet).</li>
       </ul>
+      <p>
+        <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer">Mua mạch ESP8266 4MB trên Shopee ↗</a>
+      </p>
 
       <h2>Chốt lại: Nên chọn loại nào?</h2>
       <div class="table-wrap">
@@ -93,28 +102,41 @@ const jsonLd = [
           </thead>
           <tbody>
             <tr>
-              <td>PC dùng dây LAN, muốn gọn gàng, bảo mật cao, dùng Telegram có sẵn</td>
-              <td class="col-esp"><span class="ok">ESP-WOL-Kit (149K–199K)</span></td>
+              <td>PC dùng dây LAN, muốn gọn gàng, rẻ, bảo mật cao, dùng Telegram có sẵn</td>
+              <td class="col-esp">
+                <span class="ok">ESP8266 + Tool ESP-WOL-Kit (~60K)</span><br />
+                <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer">Mua ESP8266 ↗</a>
+              </td>
             </tr>
             <tr>
-              <td>Không rành chỉnh BIOS, muốn kỹ thuật viên làm trọn gói từ xa</td>
-              <td class="col-esp"><span class="ok">ESP-WOL-Kit Gói Cài Sẵn (249K)</span></td>
+              <td>PC không cắm dây LAN hoặc main cổ không hỗ trợ Wake-on-LAN</td>
+              <td>
+                Card PCIe Tuya (~150K–250K)<br />
+                <a href={AFFILIATE_BY_ID.tuyaPcie.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer">Xem Card Tuya ↗</a>
+              </td>
             </tr>
             <tr>
-              <td>PC quá cổ không có tính năng Wake-on-LAN và không ngại tháo vỏ máy</td>
-              <td>Card PCIe Tuya</td>
+              <td>Muốn đơn giản nhất, không tháo máy, không ngại tự bật khi có điện lại</td>
+              <td>
+                Ổ cắm WiFi thông minh (~100K–150K)<br />
+                <a href={AFFILIATE_BY_ID.smartPlug.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer">Xem Ổ cắm WiFi ↗</a>
+              </td>
             </tr>
           </tbody>
         </table>
       </div>
+      <p class="aff-disclosure" style="text-align:left">{AFFILIATE_DISCLOSURE}</p>
     </div>
 
     <div class="cta-box">
       <div>
         <h3>Chọn giải pháp sạch sẽ, không tháo thùng máy</h3>
-        <p>ESP-WOL-Kit bảo hành 1 đổi 1 trong 6 tháng, hỗ trợ hướng dẫn tận nơi.</p>
+        <p>Tổng linh kiện chỉ ~60K trên Shopee, Tool Windows &amp; firmware miễn phí 100%.</p>
       </div>
-      <a href="/#bang-gia" class="btn btn-primary btn-lg">Xem 3 gói giá</a>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href="/#linh-kien" class="btn btn-shopee btn-lg">Xem đủ linh kiện ESP8266 (~60K)</a>
+        <a href="/download" class="btn btn-secondary btn-lg">Tải Tool Miễn Phí</a>
+      </div>
     </div>
   </article>
 </BaseLayout>

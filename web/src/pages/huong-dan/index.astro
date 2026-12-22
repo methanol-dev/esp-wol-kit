@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { GUIDES, SITE } from "../../config/site";
+import { AFFILIATE_BY_ID, GUIDES, SITE } from "../../config/site";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -51,9 +51,12 @@ const jsonLd = {
       <div class="cta-box">
         <div>
           <h3>Đã bật BIOS xong? Cần thiết bị bấm bật từ xa qua Telegram?</h3>
-          <p>ESP-WOL-Kit chỉ từ 149.000đ — không tháo thùng máy, không mở port router.</p>
+          <p>Chỉ cần 1 mạch ESP8266 (~50K) mua trên Shopee + Tool Windows nạp miễn phí 100%.</p>
         </div>
-        <a href="/#bang-gia" class="btn btn-primary">Đặt mua ngay</a>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" class="btn btn-shopee">Mua ESP8266 (~50K) ↗</a>
+          <a href="/download" class="btn btn-secondary">Tải Tool Miễn Phí</a>
+        </div>
       </div>
     </div>
   </section>

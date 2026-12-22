@@ -198,6 +198,17 @@ code {
   background: var(--accent-hover);
 }
 
+.btn-shopee {
+  background: #ee4d2d;
+  color: #fff;
+  border-color: #ee4d2d;
+}
+
+.btn-shopee:hover {
+  background: #d73211;
+  border-color: #d73211;
+}
+
 .btn-secondary {
   background: var(--surface-2);
   color: var(--text);
@@ -714,96 +725,81 @@ table.compare tbody td.col-esp {
   flex-shrink: 0;
 }
 
-/* Order Form */
-.order-card {
-  max-width: 820px;
-  margin: 0 auto;
+/* Affiliate BOM & Alternatives */
+.bom-warn {
+  margin: 0 0 16px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(180, 83, 9, 0.55);
+  color: #fde68a;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.alt-aff-box {
+  margin-top: 24px;
+  padding: 22px;
+  border-radius: var(--radius);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 26px;
 }
 
-.form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
+.alt-aff-head {
+  margin-bottom: 16px;
 }
 
-.field {
+.alt-aff-head h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.alt-aff-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.alt-aff-item {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
 }
 
-.field.full {
-  grid-column: 1 / -1;
+.aff-disclosure {
+  margin-top: 18px;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: center;
 }
 
-.field label {
-  font-size: 13px;
-  font-weight: 600;
+/* DIY Quick Start Card */
+.diy-start-card {
+  max-width: 820px;
+  margin: 0 auto;
+  background: linear-gradient(135deg, #0f2538, #111827);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 28px;
+  text-align: center;
+}
+
+.diy-start-card p {
+  margin: 10px auto 0;
+  max-width: 620px;
   color: var(--text-soft);
+  font-size: 15px;
 }
 
-.field input,
-.field select,
-.field textarea {
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: 9px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font);
-  font-size: 14.5px;
-}
-
-.field input:focus,
-.field select:focus,
-.field textarea:focus {
-  outline: none;
-  border-color: var(--accent);
-}
-
-.order-summary {
-  margin: 16px 0;
-  padding: 14px 16px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.order-total {
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--accent);
-}
-
-.order-actions {
+.diy-start-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-}
-
-.order-feedback {
-  margin-top: 12px;
-  padding: 10px 12px;
-  border-radius: 9px;
-  font-size: 13.5px;
-  background: #052e16;
-  border: 1px solid #16a34a;
-  color: #bbf7d0;
-  display: none;
-}
-
-.order-feedback.show {
-  display: block;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
 }
 
 /* FAQ */
@@ -1119,7 +1115,6 @@ details.faq-item p {
   .grid-3,
   .grid-2,
   .spec-grid,
-  .form-grid,
   .footer-grid {
     grid-template-columns: 1fr;
   }

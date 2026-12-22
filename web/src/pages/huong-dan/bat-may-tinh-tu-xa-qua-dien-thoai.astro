@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { SITE } from "../../config/site";
+import { AFFILIATE_BY_ID, SITE } from "../../config/site";
 
 const jsonLd = [
   {
@@ -90,9 +90,12 @@ const jsonLd = [
     <div class="cta-box">
       <div>
         <h3>Sẵn sàng bật PC từ mọi nơi qua Telegram?</h3>
-        <p>ESP-WOL-Kit nạp sẵn firmware, vỏ gọn đẹp, kèm Tool Windows tự bắt MAC. Giá từ 149.000đ.</p>
+        <p>Tự làm chỉ tốn ~60K linh kiện ESP8266, tải Tool Windows .exe miễn phí nạp tự động trong 15 giây.</p>
       </div>
-      <a href="/#bang-gia" class="btn btn-primary btn-lg">Đặt mua ngay</a>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" class="btn btn-shopee btn-lg">Mua ESP8266 trên Shopee ↗</a>
+        <a href="/download" class="btn btn-secondary btn-lg">Tải Tool Miễn Phí</a>
+      </div>
     </div>
   </article>
 </BaseLayout>

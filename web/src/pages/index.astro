@@ -1,6 +1,14 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { CONTACT, GUIDES, PACKAGES, SITE } from "../config/site";
+import {
+  AFFILIATE_BY_ID,
+  AFFILIATE_DISCLOSURE,
+  ALT_AFFILIATE_ITEMS,
+  BOM_ITEMS,
+  DOWNLOADS,
+  GUIDES,
+  SITE,
+} from "../config/site";
 
 const faqs = [
   {
@@ -24,8 +32,12 @@ const faqs = [
     a: "Không. Firmware khóa cứng duy nhất 1 Chat ID chủ sở hữu trong bộ nhớ LittleFS. Mọi tài khoản Telegram khác nhắn tin hoặc bấm nút đều bị từ chối ngay tại thiết bị.",
   },
   {
-    q: "Đổi WiFi nhà mới hoặc đổi mật khẩu WiFi có phải gửi mạch lại không?",
+    q: "Đổi WiFi nhà mới hoặc đổi mật khẩu WiFi có phải nạp lại firmware không?",
     a: "Không cần. Chỉ cần nhấn giữ nút FLASH (GPIO0) trên mạch 5 giây đến khi đèn nháy nhanh, dùng điện thoại bắt WiFi ESP-WOL-Setup-XXXX (mở 192.168.4.1) để đổi thông số. Hoặc cắm lại PC mở Tool Windows cập nhật trong 2 giây.",
+  },
+  {
+    q: "Nên mua mạch ESP8266 loại nào trên Shopee để cắm vào Tool nhận ngay?",
+    a: "Chọn mạch Wemos D1 Mini 4MB (bản cổng Type-C càng tiện) hoặc NodeMCU ESP8266 4MB (chip CP2102 hoặc CH340). Tránh mua mạch ESP-01 vì không có cổng USB và chỉ có 1MB Flash không đủ chạy firmware.",
   },
 ];
 
@@ -39,25 +51,18 @@ const jsonLd = [
   },
   {
     "@context": "https://schema.org",
-    "@type": "Product",
-    name: "ESP-WOL-Kit — Thiết bị bật máy tính từ xa qua Telegram",
-    description:
-      "Bộ kit bật PC từ xa qua Telegram dùng ESP8266 cắm ngoài USB, không tháo thùng máy, không mở port, kèm Tool Windows .exe tự bắt MAC và tắt Fast Startup.",
-    image: `${SITE.url}/og-cover.svg`,
-    brand: {
-      "@type": "Brand",
-      name: SITE.name,
-    },
-    sku: "ESP-WOL-KIT-V1",
+    "@type": "SoftwareApplication",
+    name: "ESP-WOL-Flasher",
+    operatingSystem: "Windows 10, Windows 11 (x64)",
+    applicationCategory: "UtilitiesApplication",
+    softwareVersion: SITE.version,
     offers: {
-      "@type": "AggregateOffer",
-      url: `${SITE.url}/#bang-gia`,
+      "@type": "Offer",
+      price: 0,
       priceCurrency: "VND",
-      lowPrice: 149000,
-      highPrice: 249000,
-      offerCount: PACKAGES.length,
-      availability: "https://schema.org/InStock",
     },
+    downloadUrl: DOWNLOADS.portableExe,
+    url: `${SITE.url}/download`,
   },
   {
     "@context": "https://schema.org",
@@ -75,8 +80,8 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="ESP-WOL-Kit — Bật Máy Tính Từ Xa Qua Telegram | Chỉ từ 149.000đ"
-  description="Bật PC từ xa bằng điện thoại 4G/WiFi qua Telegram chỉ từ 149K. Không tháo thùng máy, không mở port router, không app Tuya. Tặng Tool Windows .exe tự bắt MAC & tắt Fast Startup."
+  title="ESP-WOL-Kit — Tự Làm Bộ Bật Máy Tính Từ Xa Qua Telegram (~60K) | Miễn Phí Tool .exe"
+  description="Dự án DIY mã nguồn mở bật PC từ xa bằng điện thoại 4G/WiFi qua Telegram. Chỉ cần mạch ESP8266 ~50K trên Shopee + Tool Windows .exe miễn phí tự nạp firmware, tự bắt MAC & tắt Fast Startup."
   canonicalPath="/"
   jsonLd={jsonLd}
 >
@@ -85,27 +90,26 @@ const jsonLd = [
     <div class="container">
       <div class="hero-grid">
         <div>
-          <span class="badge badge-ok">Firmware &amp; Tool v{SITE.version} · Song ngữ VI / EN</span>
+          <span class="badge badge-ok">Mã nguồn mở · Firmware &amp; Tool v{SITE.version} Miễn Phí · VI / EN</span>
           <h1 class="hero-title">
-            Bật Máy Tính Từ Xa Qua <span class="hl">Telegram</span> — Cắm Là Chạy, Không Tháo Thùng Máy
+            Tự Làm Bộ Bật PC Từ Xa Qua <span class="hl">Telegram</span> — Chỉ ~60K, Không Tháo Thùng Máy
           </h1>
           <p class="hero-sub">
-            Thiết bị ESP8266 nhỏ gọn giúp bật PC ở nhà bằng 4G/WiFi từ bất cứ đâu.
-            Không mở port router, không cài app Tàu (Tuya/eWeLink), khóa cứng đúng
-            <code>Chat ID</code> của riêng bạn. Tặng kèm Tool Windows <code>.exe</code>
-            tự bắt MAC và tắt Fast Startup trong 1 cú bấm.
+            Chỉ cần mua 1 mạch ESP8266 (~50K) trên Shopee rồi cắm vào PC chạy Tool <code>.exe</code> miễn phí
+            trong 15 giây là có nút bật máy tính bằng 4G/WiFi qua Telegram. Không mở port router, không app Tuya/eWeLink,
+            khóa cứng đúng <code>Chat ID</code> của riêng bạn.
           </p>
 
           <div class="hero-actions">
-            <a href="#bang-gia" class="btn btn-primary btn-lg">Đặt mua chỉ từ 149.000đ</a>
-            <a href="/download" class="btn btn-secondary btn-lg">Tải Tool Windows v{SITE.version}</a>
+            <a href="/download" class="btn btn-primary btn-lg">Tải Tool Miễn Phí v{SITE.version}</a>
+            <a href="#linh-kien" class="btn btn-shopee btn-lg">Mua linh kiện ~60K (Shopee)</a>
           </div>
 
           <div class="trust-row">
+            <span class="trust-item"><span class="trust-dot"></span>100% Miễn phí Tool &amp; Firmware</span>
+            <span class="trust-item"><span class="trust-dot"></span>Không cần Arduino IDE / biết code</span>
             <span class="trust-item"><span class="trust-dot"></span>Không tháo vỏ PC</span>
             <span class="trust-item"><span class="trust-dot"></span>Cúp điện có lại không tự bật</span>
-            <span class="trust-item"><span class="trust-dot"></span>Bảo hành 1 đổi 1 — 6 tháng</span>
-            <span class="trust-item"><span class="trust-dot"></span>Mã nguồn mở GitHub</span>
           </div>
         </div>
 
@@ -151,8 +155,8 @@ Bấm nút bên dưới để bật máy:</div>
         <span class="badge badge-info">Cơ chế hoạt động</span>
         <h2>3 bước cài đặt — Không cần Arduino IDE hay Python</h2>
         <p>
-          Khác với mạch trần trên mạng bắt khách tự cài thư viện code, ESP-WOL-Kit đi kèm sẵn
-          công cụ <strong>ESP-WOL-Flasher</strong> chạy thẳng 1 file <code>.exe</code> trên Windows.
+          Mua bất kỳ mạch ESP8266 4MB nào trên Shopee rồi cắm vào PC. Công cụ miễn phí
+          <strong>ESP-WOL-Flasher</strong> (<code>.exe</code>) tự nạp firmware, tự bắt MAC và cấu hình trong 3 bước.
         </p>
       </div>
 
@@ -235,7 +239,7 @@ Bấm nút bên dưới để bật máy:</div>
     <div class="container">
       <div class="section-head">
         <span class="badge badge-warn">So sánh thực tế</span>
-        <h2>Tại sao nên chọn ESP-WOL-Kit thay vì Card Tuya hay Ổ cắm WiFi?</h2>
+        <h2>Tại sao nên tự làm ESP-WOL-Kit thay vì Card Tuya hay Ổ cắm WiFi?</h2>
         <p>Đặt cạnh nhau để bạn thấy rõ độ an toàn, chi phí và độ ổn định khi dùng lâu dài.</p>
       </div>
 
@@ -251,8 +255,8 @@ Bấm nút bên dưới để bật máy:</div>
           </thead>
           <tbody>
             <tr>
-              <td>Giá tham khảo</td>
-              <td class="col-esp">149.000đ – 199.000đ</td>
+              <td>Chi phí dự kiến</td>
+              <td class="col-esp">~50.000đ – 80.000đ (DIY Shopee)</td>
               <td>150.000đ – 250.000đ</td>
               <td>100.000đ – 150.000đ</td>
             </tr>
@@ -287,10 +291,28 @@ Bấm nút bên dưới để bật máy:</div>
               <td>Không cần</td>
             </tr>
             <tr>
-              <td>Tool cài đặt Windows đi kèm</td>
-              <td class="col-esp"><span class="ok">Có sẵn .exe (tự sửa WOL Win)</span></td>
+              <td>Tool cài đặt Windows</td>
+              <td class="col-esp"><span class="ok">Miễn phí .exe (tự nạp &amp; sửa WOL)</span></td>
               <td>Không có</td>
               <td>Không có</td>
+            </tr>
+            <tr>
+              <td>Link tham khảo Shopee</td>
+              <td class="col-esp">
+                <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="esp8266">
+                  Mua ESP8266 ↗
+                </a>
+              </td>
+              <td>
+                <a href={AFFILIATE_BY_ID.tuyaPcie.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="tuyaPcie">
+                  Xem Card Tuya ↗
+                </a>
+              </td>
+              <td>
+                <a href={AFFILIATE_BY_ID.smartPlug.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="smartPlug">
+                  Xem Ổ Cắm WiFi ↗
+                </a>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -336,101 +358,117 @@ Bấm nút bên dưới để bật máy:</div>
     </div>
   </section>
 
-  <!-- Pricing -->
-  <section class="section" id="bang-gia">
+  <!-- Affiliate BOM -->
+  <section class="section" id="linh-kien">
     <div class="container">
       <div class="section-head">
-        <span class="badge badge-ok">Giá bán minh bạch</span>
-        <h2>Chọn gói phù hợp với nhu cầu của bạn</h2>
-        <p>Miễn phí ship toàn quốc khi đặt từ 2 bộ. Kiểm tra hàng trước khi thanh toán (COD).</p>
+        <span class="badge badge-ok">Danh sách linh kiện (BOM)</span>
+        <h2>Chuẩn bị linh kiện — Tổng chỉ ~60K – 100K</h2>
+        <p>
+          Toàn bộ firmware &amp; Tool Windows hoàn toàn miễn phí. Bạn chỉ cần đặt đúng mạch ESP8266 4MB
+          (và cáp data / củ sạc nếu chưa có sẵn ở nhà).
+        </p>
       </div>
 
       <div class="grid-3">
-        {PACKAGES.map((pkg) => (
-          <article class={`pricing-card ${pkg.featured ? "featured" : ""}`}>
+        {BOM_ITEMS.map((item) => (
+          <article class={`pricing-card ${item.featured ? "featured" : ""}`}>
             <div class="pricing-top">
-              <h3 class="pricing-name">{pkg.name}</h3>
-              {pkg.badge && (
-                <span class={`badge ${pkg.featured ? "badge-info" : "badge-ok"}`}>{pkg.badge}</span>
+              <h3 class="pricing-name">{item.name}</h3>
+              {item.badge && (
+                <span class={`badge badge-${item.badgeTone || "info"}`}>{item.badge}</span>
               )}
             </div>
-            <div class="pricing-price">{pkg.priceLabel}</div>
-            <p class="pricing-tagline">{pkg.tagline}</p>
+            <div class="pricing-price">{item.priceRange}</div>
+            <p class="pricing-tagline">{item.tagline}</p>
             <ul class="pricing-list">
-              {pkg.items.map((item) => (
-                <li>{item}</li>
+              {item.points.map((point) => (
+                <li>{point}</li>
               ))}
             </ul>
-            <button
-              type="button"
-              class={`btn btn-block ${pkg.featured ? "btn-primary" : "btn-secondary"} pick-pkg-btn`}
-              data-pkg={pkg.id}
+            {item.warning && (
+              <p class="bom-warn">
+                <strong>Lưu ý:</strong> {item.warning}
+              </p>
+            )}
+            <a
+              href={item.shopeeUrl}
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+              data-aff-id={item.id}
+              class={`btn btn-block ${item.featured ? "btn-shopee" : "btn-secondary"}`}
             >
-              {pkg.ctaLabel}
-            </button>
+              {item.ctaLabel}
+            </a>
           </article>
         ))}
       </div>
+
+      <div class="alt-aff-box">
+        <div class="alt-aff-head">
+          <h3>PC không cắm dây mạng LAN hoặc lười chỉnh BIOS?</h3>
+          <p>Hai giải pháp thay thế đáng cân nhắc nếu máy tính không hỗ trợ Wake-on-LAN:</p>
+        </div>
+
+        <div class="grid-2">
+          {ALT_AFFILIATE_ITEMS.map((item) => (
+            <article class="alt-aff-item">
+              <div class="pricing-top">
+                <h4 style="margin:0;font-size:17px">{item.name}</h4>
+                {item.badge && (
+                  <span class={`badge badge-${item.badgeTone || "info"}`}>{item.badge}</span>
+                )}
+              </div>
+              <div style="font-size:20px;font-weight:800;color:var(--accent);margin:2px 0 6px">
+                {item.priceRange}
+              </div>
+              <p class="pricing-tagline" style="margin-bottom:12px">{item.tagline}</p>
+              <ul class="pricing-list" style="margin-bottom:16px">
+                {item.points.map((point) => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+              <a
+                href={item.shopeeUrl}
+                target="_blank"
+                rel="sponsored noopener noreferrer"
+                data-aff-id={item.id}
+                class="btn btn-secondary btn-block"
+              >
+                {item.ctaLabel}
+              </a>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <p class="aff-disclosure">{AFFILIATE_DISCLOSURE}</p>
     </div>
   </section>
 
-  <!-- Quick Order Box -->
-  <section class="section section-alt" id="dat-hang">
+  <!-- DIY Quick Start -->
+  <section class="section section-alt" id="bat-dau">
     <div class="container">
-      <div class="section-head">
-        <span class="badge badge-info">Đặt hàng nhanh COD</span>
-        <h2>Tạo đơn gửi thẳng Zalo trong 10 giây</h2>
-        <p>Không cần đăng ký tài khoản, điền thông tin rồi copy gửi Zalo xác nhận hoặc mua qua Shopee.</p>
-      </div>
-
-      <div class="order-card">
-        <div class="form-grid">
-          <div class="field">
-            <label for="orderPkg">Chọn gói sản phẩm</label>
-            <select id="orderPkg">
-              {PACKAGES.map((pkg) => (
-                <option value={pkg.id} data-price={pkg.price} selected={pkg.id === "full"}>
-                  {pkg.name} — {pkg.priceLabel}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div class="field">
-            <label for="orderQty">Số lượng (từ 2 bộ Freeship)</label>
-            <input id="orderQty" type="number" min="1" max="20" value="1" />
-          </div>
-          <div class="field">
-            <label for="orderName">Họ tên người nhận</label>
-            <input id="orderName" type="text" placeholder="VD: Nguyễn Văn A" />
-          </div>
-          <div class="field">
-            <label for="orderPhone">Số điện thoại nhận hàng</label>
-            <input id="orderPhone" type="tel" placeholder="VD: 0912345678" />
-          </div>
-          <div class="field full">
-            <label for="orderAddr">Địa chỉ giao hàng (Tỉnh / Quận / Phường / Số nhà)</label>
-            <input id="orderAddr" type="text" placeholder="VD: 123 Cầu Giấy, Hà Nội" />
-          </div>
-        </div>
-
-        <div class="order-summary">
-          <div>
-            <div style="font-size:13px;color:var(--muted)" id="orderShipText">Tạm tính + phí ship 25.000đ</div>
-            <div style="font-size:12.5px;color:#4ade80">Thanh toán khi nhận hàng (COD) · Bảo hành 6 tháng</div>
-          </div>
-          <div class="order-total" id="orderTotalText">224.000đ</div>
-        </div>
-
-        <div class="order-actions">
-          <button type="button" class="btn btn-primary btn-lg" id="btnCopyOrder">
-            Copy đơn &amp; Mở Zalo đặt hàng
-          </button>
-          <a href={CONTACT.shopeeUrl} target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-lg">
-            Đặt qua Shopee
+      <div class="diy-start-card">
+        <span class="badge badge-info">Bắt đầu ngay</span>
+        <h2 style="margin:12px 0 0;font-size:clamp(24px,3.4vw,32px)">
+          Có mạch rồi? Bắt đầu nạp trong 15 giây
+        </h2>
+        <p>
+          Đặt mua ESP8266 4MB (~50K) → Tải công cụ Windows <strong>ESP-WOL-Flasher</strong> miễn phí →
+          Cắm cáp data nạp firmware và bật Wake-on-LAN trong BIOS là xong.
+        </p>
+        <div class="diy-start-actions">
+          <a href="/download" class="btn btn-primary btn-lg">
+            Tải ESP-WOL-Flasher v{SITE.version} (.exe)
+          </a>
+          <a href="/huong-dan/bat-wake-on-lan-bios" class="btn btn-secondary btn-lg">
+            Xem hướng dẫn bật BIOS
+          </a>
+          <a href={SITE.githubRepo} target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-lg">
+            Mã nguồn GitHub
           </a>
         </div>
-
-        <div class="order-feedback" id="orderFeedback" role="status"></div>
       </div>
     </div>
   </section>
@@ -441,7 +479,7 @@ Bấm nút bên dưới để bật máy:</div>
       <div class="section-head">
         <span class="badge badge-info">Hướng dẫn kỹ thuật</span>
         <h2>Tự bật Wake-on-LAN đúng chuẩn trong 5 phút</h2>
-        <p>Đọc trước khi mua để chắc chắn máy tính nhà bạn hỗ trợ và tránh lỗi thường gặp trên Windows.</p>
+        <p>Đọc nhanh trước khi đặt mạch để chắc chắn máy tính nhà bạn hỗ trợ Wake-on-LAN.</p>
       </div>
 
       <div class="grid-2">
@@ -465,7 +503,7 @@ Bấm nút bên dưới để bật máy:</div>
     <div class="container">
       <div class="section-head">
         <span class="badge badge-ok">Câu hỏi thường gặp</span>
-        <h2>Giải đáp nhanh trước khi xuống tiền</h2>
+        <h2>Giải đáp nhanh trước khi bắt đầu</h2>
       </div>
 
       <div class="faq-list">
@@ -479,7 +517,7 @@ Bấm nút bên dưới để bật máy:</div>
     </div>
   </section>
 
-  <script define:vars={{ zaloUrl: CONTACT.zaloUrl, zaloPhone: CONTACT.zaloPhone }}>
+  <script>
     // Interactive Telegram demo
     const demoChat = document.getElementById("demoChat");
     const demoStatus = document.getElementById("demoPcStatus");
@@ -487,7 +525,7 @@ Bấm nút bên dưới để bật máy:</div>
     const btnStatus = document.getElementById("btnDemoStatus");
     let demoBusy = false;
 
-    function addDemoMsg(text, cls = "") {
+    function addDemoMsg(text: string, cls = "") {
       if (!demoChat) return;
       const el = document.createElement("div");
       el.className = "tg-msg " + cls;
@@ -525,76 +563,5 @@ Bấm nút bên dưới để bật máy:</div>
         }, 350);
       });
     }
-
-    // Pricing package selector & Quick Order calculator
-    const pkgSelect = document.getElementById("orderPkg");
-    const qtyInput = document.getElementById("orderQty");
-    const totalText = document.getElementById("orderTotalText");
-    const shipText = document.getElementById("orderShipText");
-    const btnCopyOrder = document.getElementById("btnCopyOrder");
-    const orderFeedback = document.getElementById("orderFeedback");
-
-    function formatVnd(n) {
-      return n.toLocaleString("vi-VN") + "đ";
-    }
-
-    function updateOrderSummary() {
-      if (!pkgSelect || !qtyInput || !totalText || !shipText) return;
-      const opt = pkgSelect.options[pkgSelect.selectedIndex];
-      const price = Number(opt?.dataset.price || 199000);
-      const qty = Math.max(1, Math.min(20, Number(qtyInput.value || 1)));
-      const sub = price * qty;
-      const ship = qty >= 2 ? 0 : 25000;
-      totalText.textContent = formatVnd(sub + ship);
-      shipText.textContent =
-        ship === 0
-          ? `Tạm tính ${formatVnd(sub)} · Miễn phí ship (từ 2 bộ)`
-          : `Tạm tính ${formatVnd(sub)} + phí ship ${formatVnd(ship)}`;
-    }
-
-    document.querySelectorAll(".pick-pkg-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-pkg");
-        if (pkgSelect && id) {
-          pkgSelect.value = id;
-          updateOrderSummary();
-        }
-        document.getElementById("dat-hang")?.scrollIntoView({ behavior: "smooth" });
-      });
-    });
-
-    pkgSelect?.addEventListener("change", updateOrderSummary);
-    qtyInput?.addEventListener("input", updateOrderSummary);
-    updateOrderSummary();
-
-    btnCopyOrder?.addEventListener("click", async () => {
-      if (!pkgSelect || !qtyInput || !orderFeedback) return;
-      const opt = pkgSelect.options[pkgSelect.selectedIndex];
-      const pkgLabel = opt?.textContent?.trim() || "";
-      const qty = Math.max(1, Math.min(20, Number(qtyInput.value || 1)));
-      const name = document.getElementById("orderName")?.value?.trim() || "(Chưa nhập)";
-      const phone = document.getElementById("orderPhone")?.value?.trim() || "(Chưa nhập)";
-      const addr = document.getElementById("orderAddr")?.value?.trim() || "(Chưa nhập)";
-      const total = totalText?.textContent || "";
-
-      const summary = [
-        "ĐẶT MUA ESP-WOL-KIT",
-        `• Gói: ${pkgLabel}`,
-        `• Số lượng: ${qty}`,
-        `• Tổng dự kiến: ${total}`,
-        `• Người nhận: ${name}`,
-        `• SĐT: ${phone}`,
-        `• Địa chỉ: ${addr}`,
-      ].join("\n");
-
-      try {
-        await navigator.clipboard.writeText(summary);
-        orderFeedback.textContent = `Đã copy nội dung đơn hàng! Dán vào Zalo ${zaloPhone} để chốt đơn nhanh.`;
-      } catch {
-        orderFeedback.textContent = `Gửi thông tin đơn qua Zalo ${zaloPhone}: ${summary}`;
-      }
-      orderFeedback.classList.add("show");
-      window.open(zaloUrl, "_blank", "noopener,noreferrer");
-    });
   </script>
 </BaseLayout>

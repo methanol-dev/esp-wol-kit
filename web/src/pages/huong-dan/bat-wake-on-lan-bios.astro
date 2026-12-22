@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { SITE } from "../../config/site";
+import { AFFILIATE_BY_ID, SITE } from "../../config/site";
 
 const jsonLd = [
   {
@@ -147,9 +147,12 @@ const jsonLd = [
     <div class="cta-box">
       <div>
         <h3>Bật BIOS xong rồi — cần nút bấm Telegram để gọi PC dậy từ xa?</h3>
-        <p>ESP-WOL-Kit chỉ từ 149.000đ, cắm USB ngoài là chạy, tặng kèm Tool Windows tự sửa WOL.</p>
+        <p>Chỉ cần mạch ESP8266 (~50K) cắm USB ngoài + Tool Windows tự nạp firmware và tự bắt MAC miễn phí.</p>
       </div>
-      <a href="/#bang-gia" class="btn btn-primary btn-lg">Xem bảng giá</a>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" class="btn btn-shopee btn-lg">Mua ESP8266 trên Shopee ↗</a>
+        <a href="/download" class="btn btn-secondary btn-lg">Tải Tool Miễn Phí</a>
+      </div>
     </div>
   </article>
 

@@ -1,5 +1,5 @@
 ---
-import { CONTACT, GUIDES, SITE } from "../config/site";
+import { AFFILIATE_BY_ID, AFFILIATE_DISCLOSURE, GUIDES, SITE } from "../config/site";
 import "../styles/global.css";
 
 interface Props {
@@ -62,15 +62,15 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
           </a>
 
           <nav class="nav-links" aria-label="Điều hướng chính">
-            <a href="/#tinh-nang">Tính năng</a>
+            <a href="/#tinh-nang">Cách hoạt động</a>
+            <a href="/#linh-kien">Linh kiện ~60K</a>
             <a href="/#so-sanh">So sánh</a>
-            <a href="/#bang-gia">Bảng giá</a>
             <a href="/huong-dan">Hướng dẫn</a>
             <a href="/download">Tải Tool v{SITE.version}</a>
           </nav>
 
           <div class="nav-cta-wrap">
-            <a href="/#dat-hang" class="btn btn-primary btn-sm btn-nav-hide">Đặt mua 149K</a>
+            <a href="/#linh-kien" class="btn btn-shopee btn-sm btn-nav-hide">Linh kiện ~60K</a>
             <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileNav">
               Menu
             </button>
@@ -78,12 +78,13 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
         </div>
 
         <nav class="mobile-nav" id="mobileNav" aria-label="Menu di động">
-          <a href="/#tinh-nang">Tính năng</a>
+          <a href="/">Trang chủ</a>
+          <a href="/#tinh-nang">Cách hoạt động</a>
+          <a href="/#linh-kien">Linh kiện ~60K</a>
           <a href="/#so-sanh">So sánh</a>
-          <a href="/#bang-gia">Bảng giá</a>
           <a href="/huong-dan">Hướng dẫn BIOS &amp; WOL</a>
           <a href="/download">Tải Tool Windows v{SITE.version}</a>
-          <a href="/#dat-hang" class="btn btn-primary btn-sm">Đặt mua chỉ từ 149K</a>
+          <a href="/#linh-kien" class="btn btn-shopee btn-sm">Mua linh kiện ~60K</a>
         </nav>
       </div>
     </header>
@@ -101,10 +102,10 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
               <span>ESP-<span class="brand-accent">WOL</span>-Kit</span>
             </a>
             <p style="margin:8px 0 12px;max-width:340px">
-              Giải pháp bật máy tính từ xa qua Telegram dùng ESP8266 cắm ngoài USB.
-              Không tháo thùng máy, không mở port router, tặng kèm Tool Windows <code>.exe</code> tự bắt MAC.
+              Dự án DIY mã nguồn mở bật máy tính từ xa qua Telegram dùng mạch ESP8266 (~50K).
+              Miễn phí 100% Firmware &amp; Tool Windows <code>.exe</code> tự nạp, tự bắt MAC.
             </p>
-            <p style="margin:0;font-size:13px">{CONTACT.warrantyText}</p>
+            <p style="margin:0;font-size:12.5px;color:var(--muted)">{AFFILIATE_DISCLOSURE}</p>
           </div>
 
           <div>
@@ -118,13 +119,13 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
           </div>
 
           <div>
-            <h4>Mua hàng &amp; Hỗ trợ</h4>
+            <h4>Linh kiện &amp; Mã nguồn</h4>
             <ul class="footer-links">
-              <li><a href="/#bang-gia">Bảng giá (149K / 199K / 249K)</a></li>
-              <li><a href="/#dat-hang">Đặt hàng nhanh COD</a></li>
-              <li><a href={CONTACT.zaloUrl} target="_blank" rel="noopener noreferrer">Zalo: {CONTACT.zaloPhone}</a></li>
-              <li><a href={CONTACT.shopeeUrl} target="_blank" rel="noopener noreferrer">Gian hàng Shopee</a></li>
+              <li><a href="/#linh-kien">Danh sách linh kiện (~60K)</a></li>
+              <li><a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer">Mua mạch ESP8266 (Shopee)</a></li>
+              <li><a href={AFFILIATE_BY_ID.usbDataCable.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer">Mua cáp USB Data (Shopee)</a></li>
               <li><a href={SITE.githubRepo} target="_blank" rel="noopener noreferrer">Mã nguồn mở GitHub</a></li>
+              <li><a href={SITE.githubIssues} target="_blank" rel="noopener noreferrer">Báo lỗi / Góp ý (GitHub)</a></li>
             </ul>
           </div>
         </div>
