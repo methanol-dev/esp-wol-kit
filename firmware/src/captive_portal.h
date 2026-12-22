@@ -203,6 +203,8 @@ public:
             _server.sendHeader("Location", "http://192.168.4.1/", true);
             _server.send(302, "text/plain", "");
         });
+        const char* headerKeys[] = {"Origin"};
+        _server.collectHeaders(headerKeys, 1);
         _server.begin();
     }
 
@@ -249,23 +251,72 @@ private:
             else if (c == '<') out += F("&lt;");
             else if (c == '>') out += F("&gt;");
             else if (c == '"') out += F("&quot;");
+            else if (c == '\'') out += F("&#39;");
             else out += c;
+        }
+        return out;
+    }
+
+    String renderPortalPage() const {
+        const char* langVal = _cfg.isEnglish() ? "en" : "vi";
+        String ssidEsc = htmlEscape(_cfg.ssid);
+        String macEsc = htmlEscape(_cfg.mac);
+        String pcNameEsc = htmlEscape(_cfg.pc_name);
+        String chatIdEsc = htmlEscape(_cfg.chat_id);
+        String pcIpEsc = htmlEscape(_cfg.pc_ip);
+        String apiBaseEsc = htmlEscape(strlen(_cfg.api_base) >= 12 ? _cfg.api_base : AppConfig::DEFAULT_API_BASE);
+        const char* hasPassVal = strlen(_cfg.pass) > 0 ? "true" : "false";
+        const char* hasTokenVal = strlen(_cfg.bot_token) > 0 ? "true" : "false";
+
+        String src = FPSTR(PORTAL_HTML);
+        String out;
+        out.reserve(src.length() + 256);
+
+        int pos = 0;
+        const int total = src.length();
+        while (pos < total) {
+            int start = src.indexOf("__", pos);
+            if (start < 0) {
+                out += src.substring(pos);
+                break;
+            }
+            int end = src.indexOf("__", start + 2);
+            if (end < 0) {
+                out += src.substring(pos);
+                break;
+            }
+
+            out += src.substring(pos, start);
+            String token = src.substring(start, end + 2);
+            if (token == F("__LANG__")) {
+                out += langVal;
+            } else if (token == F("__SSID__")) {
+                out += ssidEsc;
+            } else if (token == F("__MAC__")) {
+                out += macEsc;
+            } else if (token == F("__PC_NAME__")) {
+                out += pcNameEsc;
+            } else if (token == F("__CHAT_ID__")) {
+                out += chatIdEsc;
+            } else if (token == F("__PC_IP__")) {
+                out += pcIpEsc;
+            } else if (token == F("__API_BASE__")) {
+                out += apiBaseEsc;
+            } else if (token == F("__HAS_PASS__")) {
+                out += hasPassVal;
+            } else if (token == F("__HAS_TOKEN__")) {
+                out += hasTokenVal;
+            } else {
+                out += token;
+            }
+            pos = end + 2;
         }
         return out;
     }
 
     void handleRoot() {
         _lastActivityMs = millis();
-        String page = FPSTR(PORTAL_HTML);
-        page.replace("__LANG__", _cfg.isEnglish() ? "en" : "vi");
-        page.replace("__SSID__", htmlEscape(_cfg.ssid));
-        page.replace("__MAC__", htmlEscape(_cfg.mac));
-        page.replace("__PC_NAME__", htmlEscape(_cfg.pc_name));
-        page.replace("__CHAT_ID__", htmlEscape(_cfg.chat_id));
-        page.replace("__PC_IP__", htmlEscape(_cfg.pc_ip));
-        page.replace("__API_BASE__", htmlEscape(strlen(_cfg.api_base) >= 10 ? _cfg.api_base : AppConfig::DEFAULT_API_BASE));
-        page.replace("__HAS_PASS__", strlen(_cfg.pass) > 0 ? "true" : "false");
-        page.replace("__HAS_TOKEN__", strlen(_cfg.bot_token) > 0 ? "true" : "false");
+        String page = renderPortalPage();
         _server.send(200, "text/html; charset=utf-8", page);
     }
 
@@ -289,6 +340,18 @@ private:
 
     void handleSave() {
         _lastActivityMs = millis();
+
+        String host = _server.hostHeader();
+        if (host.length() > 0 && host != F("192.168.4.1") && host != F("192.168.4.1:80")) {
+            _server.send(403, "text/plain; charset=utf-8", "Forbidden");
+            return;
+        }
+        String origin = _server.header("Origin");
+        if (origin.length() > 0 && origin != F("http://192.168.4.1")) {
+            _server.send(403, "text/plain; charset=utf-8", "Forbidden");
+            return;
+        }
+
         AppConfig next = _cfg;
         String ssid = _server.arg("ssid");
         String pass = _server.arg("pass");
@@ -319,6 +382,16 @@ private:
             return;
         }
 
+        if (!AppConfig::isValidChatId(chatId.c_str())) {
+            _server.send(400, "text/plain; charset=utf-8", en ? "Invalid Chat ID (numeric only)" : "Chat ID không hợp lệ (chỉ gồm chữ số)");
+            return;
+        }
+
+        if (token.length() > 0 && !AppConfig::isValidBotToken(token.c_str())) {
+            _server.send(400, "text/plain; charset=utf-8", en ? "Invalid Bot Token format" : "Định dạng Bot Token không hợp lệ");
+            return;
+        }
+
         uint8_t macBytes[6];
         char normMac[18];
         if (!ConfigStore::parseMac(mac.c_str(), macBytes, normMac, sizeof(normMac))) {
@@ -337,9 +410,25 @@ private:
         }
 
         if (apiBase.length() > 0) {
+            if (!apiBase.startsWith("https://")) {
+                _server.send(400, "text/plain; charset=utf-8", en ? "API Base URL must use https://" : "API Base URL phải dùng https://");
+                return;
+            }
             AppConfig::normalizeApiBase(apiBase.c_str(), next.api_base);
         } else {
             strlcpy(next.api_base, AppConfig::DEFAULT_API_BASE, sizeof(next.api_base));
+        }
+
+        if (_hasStoredConfig && token.length() == 0 &&
+            (strcmp(chatId.c_str(), _cfg.chat_id) != 0 || strcmp(next.api_base, _cfg.api_base) != 0)) {
+            _server.send(
+                400,
+                "text/plain; charset=utf-8",
+                en
+                    ? "Must re-enter Bot Token when changing Chat ID or API Base URL"
+                    : "Phải nhập lại Bot Token khi đổi Chat ID hoặc API Proxy"
+            );
+            return;
         }
 
         strlcpy(next.ssid, ssid.c_str(), sizeof(next.ssid));

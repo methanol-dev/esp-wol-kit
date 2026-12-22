@@ -21,10 +21,10 @@ Firmware stores configuration atomically in LittleFS at `/config.json` (written 
 - `mac`: Normalized uppercase colon-separated 6-byte MAC (`AA:BB:CC:DD:EE:FF`).
 - `pc_name`: Friendly name shown in Telegram inline keyboard (`1..32` chars, defaults to `"My PC"`).
 - `pc_ip`: Optional target PC LAN IPv4 address (`""` disables post-wake LAN TCP probe).
-- `api_base`: Optional Telegram Bot API base URL (defaults to `"https://api.telegram.org"`, allows custom Cloudflare Worker reverse proxy).
+- `api_base`: Optional Telegram Bot API base URL (defaults to `"https://api.telegram.org"`, HTTPS-only, verified via BearSSL Root CA trust anchors + NTP).
 - `lang`: Optional UI/bot language (`"vi"` or `"en"`, defaults to `"vi"` if omitted).
 - Marker file `/force_ap`: If present on boot, enters Captive Portal AP mode once without erasing `/config.json`, then deletes `/force_ap`.
-- SoftAP Security: Captive portal `ESP-WOL-Setup-XXXX` uses deterministic 8-character WPA2 password `WOL-XXXX` (last 4 hex digits of `ESP.getChipId()`).
+- SoftAP Security: Captive portal `ESP-WOL-Setup-XXXX` uses a random per-device 12-character WPA2 password (`WOL-XXXXXXXX`, 8 random chars from `ESP.random()`, persisted in `/ap_pass`, emitted in `EVT:ready`, rotated on `factory_reset`).
 - Magic Packet delivery: Sends 3 bursts to both subnet directed broadcast and `255.255.255.255` on **UDP ports `9` and `7`**.
 
 ---

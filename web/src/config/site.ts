@@ -6,6 +6,8 @@ export const SITE = {
   version: "1.1.0",
   githubRepo: "https://github.com/methanol-dev/esp-wol-kit",
   githubIssues: "https://github.com/methanol-dev/esp-wol-kit/issues",
+  zaloPhone: "0333786867",
+  zaloUrl: "https://zalo.me/0333786867",
 };
 
 export const DOWNLOADS = {

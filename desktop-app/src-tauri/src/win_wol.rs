@@ -24,6 +24,36 @@ pub struct WolFixResult {
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 #[cfg(target_os = "windows")]
+fn encode_powershell_utf16le_base64(script: &str) -> String {
+    const TABLE: &[u8; 64] =
+        b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut bytes = Vec::with_capacity(script.len() * 2);
+    for unit in script.encode_utf16() {
+        bytes.extend_from_slice(&unit.to_le_bytes());
+    }
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let b0 = chunk[0] as u32;
+        let b1 = if chunk.len() > 1 { chunk[1] as u32 } else { 0 };
+        let b2 = if chunk.len() > 2 { chunk[2] as u32 } else { 0 };
+        let n = (b0 << 16) | (b1 << 8) | b2;
+        out.push(TABLE[((n >> 18) & 0x3F) as usize] as char);
+        out.push(TABLE[((n >> 12) & 0x3F) as usize] as char);
+        if chunk.len() > 1 {
+            out.push(TABLE[((n >> 6) & 0x3F) as usize] as char);
+        } else {
+            out.push('=');
+        }
+        if chunk.len() > 2 {
+            out.push(TABLE[(n & 0x3F) as usize] as char);
+        } else {
+            out.push('=');
+        }
+    }
+    out
+}
+
+#[cfg(target_os = "windows")]
 fn sanitize_adapter_name(raw: &str, en: bool) -> Result<String, String> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
@@ -143,8 +173,25 @@ pub fn apply_windows_wol_elevated(adapter_name: &str, en: bool) -> Result<WolFix
     use windows_sys::Win32::UI::WindowsAndMessaging::SW_HIDE;
 
     let clean_adapter = sanitize_adapter_name(adapter_name, en)?;
-    let result_path = std::env::temp_dir().join("esp-wol-fix-result.json");
-    let _ = std::fs::remove_file(&result_path);
+    let nonce = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let result_path = std::env::temp_dir().join(format!(
+        "esp-wol-fix-{}-{nonce}.json",
+        std::process::id()
+    ));
+    if let Ok(meta) = std::fs::symlink_metadata(&result_path) {
+        if meta.file_type().is_symlink() {
+            return Err(t(
+                en,
+                "Phát hiện tệp tạm không an toàn",
+                "Unsafe temporary file detected",
+            )
+            .to_string());
+        }
+        let _ = std::fs::remove_file(&result_path);
+    }
     let safe_result = result_path.to_string_lossy().replace('\'', "''");
 
     let msg_fast_off = t(
@@ -173,18 +220,19 @@ pub fn apply_windows_wol_elevated(adapter_name: &str, en: bool) -> Result<WolFix
         "Applied Windows Wake-on-LAN settings",
     );
 
-    // Execute inline PowerShell commands directly without dropping temporary .ps1 scripts or bypassing ExecutionPolicy
-    let inline_cmd = format!(
-        "& {{ $details = @(); \
-         try {{ reg add 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power' /v HiberbootEnabled /t REG_DWORD /d 0 /f | Out-Null; $details += '{msg_fast_off}' }} catch {{ $details += '{msg_fast_err}' }}; \
-         $target = '{clean_adapter}'; \
-         if ($target) {{ try {{ Enable-NetAdapterPowerManagement -Name $target -WakeOnMagicPacket -ErrorAction SilentlyContinue; Set-NetAdapterAdvancedProperty -Name $target -RegistryKeyword '*WakeOnMagicPacket' -RegistryValue 1 -ErrorAction SilentlyContinue; Set-NetAdapterAdvancedProperty -Name $target -DisplayName 'Wake on Magic Packet' -DisplayValue 'Enabled' -ErrorAction SilentlyContinue; Set-NetAdapterAdvancedProperty -Name $target -DisplayName 'Shutdown Wake-On-Lan' -DisplayValue 'Enabled' -ErrorAction SilentlyContinue; $details += '{msg_nic_ok}: ' + $target }} catch {{ $details += '{msg_nic_err}: ' + $target }} }}; \
-         $out = @{{ ok = $true; message = '{msg_done}'; details = $details }} | ConvertTo-Json -Compress; \
-         [System.IO.File]::WriteAllText('{safe_result}', $out, [System.Text.UTF8Encoding]::new($false)) }}"
+    // Pass UTF-16LE Base64 script via -EncodedCommand to eliminate command-line quoting risks and avoid dropping .ps1 files
+    let ps_script = format!(
+        "$ErrorActionPreference = 'Continue'\n\
+$details = @()\n\
+try {{ reg add 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power' /v HiberbootEnabled /t REG_DWORD /d 0 /f | Out-Null; $details += '{msg_fast_off}' }} catch {{ $details += '{msg_fast_err}' }}\n\
+$target = '{clean_adapter}'\n\
+if ($target) {{ try {{ Enable-NetAdapterPowerManagement -Name $target -WakeOnMagicPacket -ErrorAction SilentlyContinue; Set-NetAdapterAdvancedProperty -Name $target -RegistryKeyword '*WakeOnMagicPacket' -RegistryValue 1 -ErrorAction SilentlyContinue; Set-NetAdapterAdvancedProperty -Name $target -DisplayName 'Wake on Magic Packet' -DisplayValue 'Enabled' -ErrorAction SilentlyContinue; Set-NetAdapterAdvancedProperty -Name $target -DisplayName 'Shutdown Wake-On-Lan' -DisplayValue 'Enabled' -ErrorAction SilentlyContinue; $details += '{msg_nic_ok}: ' + $target }} catch {{ $details += '{msg_nic_err}: ' + $target }} }}\n\
+$out = @{{ ok = $true; message = '{msg_done}'; details = $details }} | ConvertTo-Json -Compress\n\
+[System.IO.File]::WriteAllText('{safe_result}', $out, [System.Text.UTF8Encoding]::new($false))"
     );
 
-    let escaped_for_cli = inline_cmd.replace('"', "\\\"");
-    let params = format!("-NoProfile -NonInteractive -WindowStyle Hidden -Command \"{escaped_for_cli}\"");
+    let encoded_cmd = encode_powershell_utf16le_base64(&ps_script);
+    let params = format!("-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand {encoded_cmd}");
 
     let verb_w: Vec<u16> = OsStr::new("runas").encode_wide().chain(Some(0)).collect();
     let file_w: Vec<u16> = OsStr::new("powershell.exe")
@@ -263,5 +311,10 @@ mod tests {
         assert_eq!(sanitize_adapter_name("", false).unwrap(), "");
         assert!(sanitize_adapter_name("Ethernet; calc.exe", false).is_err());
         assert!(sanitize_adapter_name("Eth$(whoami)", false).is_err());
+    }
+
+    #[test]
+    fn encodes_powershell_utf16le_base64() {
+        assert_eq!(encode_powershell_utf16le_base64("abc"), "YQBiAGMA");
     }
 }

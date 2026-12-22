@@ -152,6 +152,22 @@ private:
             return;
         }
 
+        if (!AppConfig::isValidChatId(chatId)) {
+            sendError(
+                "VALIDATION_ERROR",
+                en ? "Invalid chat_id (numeric only)" : "chat_id không hợp lệ (chỉ gồm chữ số)"
+            );
+            return;
+        }
+
+        if (strlen(botToken) > 0 && !AppConfig::isValidBotToken(botToken)) {
+            sendError(
+                "VALIDATION_ERROR",
+                en ? "Invalid Bot Token format" : "Định dạng Bot Token không hợp lệ"
+            );
+            return;
+        }
+
         uint8_t macBytes[6];
         char normMac[18];
         if (!ConfigStore::parseMac(macRaw, macBytes, normMac, sizeof(normMac))) {
@@ -180,8 +196,21 @@ private:
 
         if (!req["api_base"].isNull()) {
             const char* apiBaseRaw = req["api_base"] | "";
-            AppConfig::normalizeApiBase(apiBaseRaw, next.api_base);
-        } else if (strlen(next.api_base) < 10) {
+            if (strlen(apiBaseRaw) == 0) {
+                strlcpy(next.api_base, AppConfig::DEFAULT_API_BASE, sizeof(next.api_base));
+            } else {
+                String baseStr(apiBaseRaw);
+                baseStr.trim();
+                if (!baseStr.startsWith("https://")) {
+                    sendError(
+                        "VALIDATION_ERROR",
+                        en ? "api_base must use https://" : "api_base bắt buộc phải dùng https://"
+                    );
+                    return;
+                }
+                AppConfig::normalizeApiBase(baseStr.c_str(), next.api_base);
+            }
+        } else if (strlen(next.api_base) < 12) {
             strlcpy(next.api_base, AppConfig::DEFAULT_API_BASE, sizeof(next.api_base));
         }
 

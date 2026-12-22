@@ -6,7 +6,9 @@
 #include <ESP8266HTTPClient.h>
 #include <ESP8266WiFi.h>
 #include <WiFiClientSecureBearSSL.h>
+#include <time.h>
 #include "config.h"
+#include "root_cas.h"
 #include "wol.h"
 
 class TelegramBotClient {
@@ -23,8 +25,11 @@ public:
         _client.stop();
         _client.setSession(&_tlsSession);
         _client.setBufferSizes(4096, 1024);
-        // Telegram root CAs rotate over time; insecure avoids bricking deployed devices
-        _client.setInsecure();
+        if (!_anchorsLoaded) {
+            _trustAnchors.append(ROOT_CAS_PEM);
+            _anchorsLoaded = true;
+        }
+        _client.setTrustAnchors(&_trustAnchors);
         _client.setTimeout(6000);
     }
 
@@ -33,6 +38,8 @@ public:
         outErrCode = "";
         outErrMsg = "";
         bool en = cfg.isEnglish();
+
+        ensureNtpTime(6000);
 
         if (!getMe(cfg, outBotUsername)) {
             outErrCode = "TG_TOKEN_INVALID";
@@ -107,6 +114,10 @@ public:
         }
         _lastPollMs = now;
 
+        if (!ensureNtpTime(3000)) {
+            return;
+        }
+
         if (!_offsetInitialized) {
             initOffset(cfg);
             return;
@@ -122,11 +133,30 @@ public:
 private:
     BearSSL::WiFiClientSecure _client;
     BearSSL::Session _tlsSession;
+    BearSSL::X509List _trustAnchors;
+    bool _anchorsLoaded = false;
+    bool _ntpConfigured = false;
     long long _lastUpdateId = 0;
     bool _offsetInitialized = false;
     unsigned long _lastPollMs = 0;
     uint8_t _consecutiveFailures = 0;
     unsigned long _pendingWakeCheckAt = 0;
+
+    bool ensureNtpTime(unsigned long maxWaitMs = 6000) {
+        if (time(nullptr) >= 1700000000L) {
+            return true;
+        }
+        if (!_ntpConfigured) {
+            configTime(0, 0, "pool.ntp.org", "time.cloudflare.com", "time.nist.gov");
+            _ntpConfigured = true;
+        }
+        unsigned long start = millis();
+        while (time(nullptr) < 1700000000L && (millis() - start < maxWaitMs)) {
+            delay(150);
+            yield();
+        }
+        return time(nullptr) >= 1700000000L;
+    }
 
     static String buildApiUrl(const AppConfig& cfg, const char* path) {
         String url;

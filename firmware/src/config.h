@@ -50,12 +50,49 @@ struct AppConfig {
         while (s.endsWith("/")) {
             s.remove(s.length() - 1);
         }
-        if (s.length() < 10 || s.length() >= 96 ||
-            (!s.startsWith("https://") && !s.startsWith("http://"))) {
+        if (s.length() < 12 || s.length() >= 96 || !s.startsWith("https://")) {
             strlcpy(out, DEFAULT_API_BASE, 96);
             return;
         }
+        for (size_t i = 0; i < s.length(); ++i) {
+            char c = s[i];
+            if (c <= ' ' || c == '@' || c == '?' || c == '#' || c == '"' || c == '\'' || c == '\\') {
+                strlcpy(out, DEFAULT_API_BASE, 96);
+                return;
+            }
+        }
         strlcpy(out, s.c_str(), 96);
+    }
+
+    static bool isValidChatId(const char* raw) {
+        if (!raw) return false;
+        size_t len = strlen(raw);
+        if (len == 0 || len > 22) return false;
+        size_t i = (raw[0] == '-') ? 1 : 0;
+        if (i >= len) return false;
+        for (; i < len; ++i) {
+            if (!isdigit(static_cast<unsigned char>(raw[i]))) return false;
+        }
+        return true;
+    }
+
+    static bool isValidBotToken(const char* raw) {
+        if (!raw) return false;
+        size_t len = strlen(raw);
+        if (len < 20 || len > 95) return false;
+        const char* colon = strchr(raw, ':');
+        if (!colon || strchr(colon + 1, ':') != nullptr) return false;
+        size_t idLen = static_cast<size_t>(colon - raw);
+        size_t secretLen = len - idLen - 1;
+        if (idLen == 0 || idLen > 16 || secretLen < 15 || secretLen > 75) return false;
+        for (size_t i = 0; i < idLen; ++i) {
+            if (!isdigit(static_cast<unsigned char>(raw[i]))) return false;
+        }
+        for (size_t i = idLen + 1; i < len; ++i) {
+            unsigned char c = static_cast<unsigned char>(raw[i]);
+            if (!isalnum(c) && c != '_' && c != '-') return false;
+        }
+        return true;
     }
 
     static bool isValidIpv4(const char* raw) {
@@ -88,7 +125,7 @@ struct AppConfig {
 
     bool isValid() const {
         return strlen(ssid) > 0 && strlen(mac) == 17 &&
-               strlen(bot_token) > 10 && strlen(chat_id) > 0;
+               isValidBotToken(bot_token) && isValidChatId(chat_id);
     }
 };
 
@@ -97,6 +134,7 @@ public:
     static constexpr const char* CONFIG_PATH = "/config.json";
     static constexpr const char* TEMP_PATH = "/config.tmp";
     static constexpr const char* FORCE_AP_PATH = "/force_ap";
+    static constexpr const char* AP_PASS_PATH = "/ap_pass";
 
     static bool begin() {
         if (LittleFS.begin()) {
@@ -109,7 +147,40 @@ public:
     }
 
     static void getApPassword(char out[16]) {
-        snprintf(out, 16, "WOL-%04X", static_cast<unsigned int>(ESP.getChipId() & 0xFFFF));
+        if (LittleFS.exists(AP_PASS_PATH)) {
+            File f = LittleFS.open(AP_PASS_PATH, "r");
+            if (f) {
+                char buf[16];
+                size_t n = f.readBytes(buf, 15);
+                f.close();
+                buf[n] = '\0';
+                while (n > 0 && (buf[n - 1] == '\r' || buf[n - 1] == '\n' || buf[n - 1] == ' ')) {
+                    buf[--n] = '\0';
+                }
+                if (n >= 8 && n <= 15) {
+                    strlcpy(out, buf, 16);
+                    return;
+                }
+            }
+        }
+
+        static constexpr const char ALPHABET[] = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        static constexpr size_t ALPHA_LEN = sizeof(ALPHABET) - 1;
+        out[0] = 'W';
+        out[1] = 'O';
+        out[2] = 'L';
+        out[3] = '-';
+        for (size_t i = 0; i < 8; ++i) {
+            out[4 + i] = ALPHABET[ESP.random() % ALPHA_LEN];
+        }
+        out[12] = '\0';
+
+        File f = LittleFS.open(AP_PASS_PATH, "w");
+        if (f) {
+            f.print(out);
+            f.flush();
+            f.close();
+        }
     }
 
     static bool parseMac(const char* input, uint8_t out[6], char* normalizedOut = nullptr, size_t normSize = 0) {
@@ -256,6 +327,9 @@ public:
         }
         if (LittleFS.exists(TEMP_PATH)) {
             LittleFS.remove(TEMP_PATH);
+        }
+        if (LittleFS.exists(AP_PASS_PATH)) {
+            LittleFS.remove(AP_PASS_PATH);
         }
         clearForceApFlag();
         return ok;
