@@ -20,3 +20,7 @@ release-artifacts/
 web/node_modules/
 web/dist/
 web/.astro/
+
+# Wrangler & Local Plans
+.wrangler/
+plan.md

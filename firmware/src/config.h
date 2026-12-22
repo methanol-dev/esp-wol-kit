@@ -16,11 +16,16 @@ struct AppConfig {
     char bot_token[96];
     char chat_id[24];
     char lang[4];
+    char api_base[96];
+    char pc_ip[16];
+
+    static constexpr const char* DEFAULT_API_BASE = "https://api.telegram.org";
 
     void clear() {
         memset(this, 0, sizeof(AppConfig));
         strlcpy(pc_name, "My PC", sizeof(pc_name));
         strlcpy(lang, "vi", sizeof(lang));
+        strlcpy(api_base, DEFAULT_API_BASE, sizeof(api_base));
     }
 
     bool isEnglish() const {
@@ -33,6 +38,52 @@ struct AppConfig {
         } else {
             strlcpy(out, "vi", 4);
         }
+    }
+
+    static void normalizeApiBase(const char* raw, char out[96]) {
+        if (!raw) {
+            strlcpy(out, DEFAULT_API_BASE, 96);
+            return;
+        }
+        String s(raw);
+        s.trim();
+        while (s.endsWith("/")) {
+            s.remove(s.length() - 1);
+        }
+        if (s.length() < 10 || s.length() >= 96 ||
+            (!s.startsWith("https://") && !s.startsWith("http://"))) {
+            strlcpy(out, DEFAULT_API_BASE, 96);
+            return;
+        }
+        strlcpy(out, s.c_str(), 96);
+    }
+
+    static bool isValidIpv4(const char* raw) {
+        if (!raw || strlen(raw) == 0 || strlen(raw) > 15) return false;
+        int octets = 0;
+        const char* p = raw;
+        while (*p != '\0') {
+            if (!isdigit(static_cast<unsigned char>(*p))) return false;
+            int val = 0;
+            int digits = 0;
+            if (*p == '0' && isdigit(static_cast<unsigned char>(*(p + 1)))) return false;
+            while (isdigit(static_cast<unsigned char>(*p))) {
+                val = val * 10 + (*p - '0');
+                if (val > 255) return false;
+                ++digits;
+                ++p;
+            }
+            if (digits == 0 || digits > 3) return false;
+            ++octets;
+            if (*p == '.') {
+                if (octets >= 4) return false;
+                ++p;
+                if (*p == '\0') return false;
+            } else if (*p != '\0') {
+                return false;
+            }
+        }
+        return octets == 4;
     }
 
     bool isValid() const {
@@ -55,6 +106,10 @@ public:
             return LittleFS.begin();
         }
         return false;
+    }
+
+    static void getApPassword(char out[16]) {
+        snprintf(out, 16, "WOL-%04X", static_cast<unsigned int>(ESP.getChipId() & 0xFFFF));
     }
 
     static bool parseMac(const char* input, uint8_t out[6], char* normalizedOut = nullptr, size_t normSize = 0) {
@@ -115,6 +170,14 @@ public:
         strlcpy(cfg.bot_token, doc["bot_token"] | "", sizeof(cfg.bot_token));
         strlcpy(cfg.chat_id, doc["chat_id"] | "", sizeof(cfg.chat_id));
         AppConfig::normalizeLang(doc["lang"] | "vi", cfg.lang);
+        AppConfig::normalizeApiBase(doc["api_base"] | AppConfig::DEFAULT_API_BASE, cfg.api_base);
+
+        const char* rawIp = doc["pc_ip"] | "";
+        if (AppConfig::isValidIpv4(rawIp)) {
+            strlcpy(cfg.pc_ip, rawIp, sizeof(cfg.pc_ip));
+        } else {
+            cfg.pc_ip[0] = '\0';
+        }
 
         const char* rawMac = doc["mac"] | "";
         uint8_t macBytes[6];
@@ -134,6 +197,16 @@ public:
         doc["bot_token"] = cfg.bot_token;
         doc["chat_id"] = cfg.chat_id;
         doc["lang"] = cfg.isEnglish() ? "en" : "vi";
+
+        char normBase[96];
+        AppConfig::normalizeApiBase(cfg.api_base, normBase);
+        doc["api_base"] = normBase;
+
+        if (AppConfig::isValidIpv4(cfg.pc_ip)) {
+            doc["pc_ip"] = cfg.pc_ip;
+        } else {
+            doc["pc_ip"] = "";
+        }
 
         if (LittleFS.exists(TEMP_PATH)) {
             LittleFS.remove(TEMP_PATH);

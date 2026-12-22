@@ -21,11 +21,13 @@ body{margin:0;background:#0f172a;color:#e2e8f0;padding:16px;display:flex;justify
 h1{font-size:19px;margin:0;color:#38bdf8}
 p.sub{font-size:13px;color:#94a3b8;margin:0 0 14px}
 .lang-sw{display:inline-flex;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:2px;gap:2px}
-.lang-sw button{width:auto;margin:0;padding:4px 9px;font-size:11.5px;border-radius:6px;background:transparent;color:#94a3b8;font-weight:700}
+.lang-sw button{width:auto;margin:0;padding:4px 9px;font-size:11.5px;border-radius:6px;background:transparent;color:#94a3b8;font-weight:700;border:0;cursor:pointer}
 .lang-sw button.act{background:#0284c7;color:#fff}
 label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px;color:#cbd5e1}
 input,select{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:14px}
 .warn{background:#451a03;border:1px solid #d97706;color:#fde68a;padding:8px 10px;border-radius:8px;font-size:12px;margin:10px 0}
+details{margin-top:14px;border:1px solid #334155;border-radius:10px;padding:8px 12px;background:#0f172a}
+summary{font-size:13px;font-weight:600;color:#38bdf8;cursor:pointer;user-select:none}
 button.submit{width:100%;margin-top:18px;padding:12px;border:0;border-radius:10px;background:#0284c7;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
 .row{display:flex;gap:8px;align-items:center}
 .btn-sm{width:auto;margin:0;padding:10px 12px;font-size:12px;background:#334155;color:#fff;border:0;border-radius:8px;white-space:nowrap;cursor:pointer}
@@ -60,6 +62,13 @@ button.submit{width:100%;margin-top:18px;padding:12px;border:0;border-radius:10p
 <input id="tokenInput" name="bot_token" maxlength="95" placeholder="">
 <label id="tChat"></label>
 <input name="chat_id" required maxlength="23" value="__CHAT_ID__" placeholder="123456789">
+<details>
+<summary id="tAdv"></summary>
+<label id="tPcIp"></label>
+<input name="pc_ip" maxlength="15" value="__PC_IP__" placeholder="192.168.1.100">
+<label id="tApiBase"></label>
+<input name="api_base" maxlength="95" value="__API_BASE__" placeholder="https://api.telegram.org">
+</details>
 <button type="submit" class="submit" id="tSave"></button>
 </form>
 </div>
@@ -83,6 +92,9 @@ const TXT={
     token:'Telegram Bot Token (@BotFather)',
     tokenKeep:'(Đã lưu - để trống nếu giữ nguyên)',
     chat:'Telegram Chat ID',
+    adv:'Cài đặt nâng cao (Tùy chọn)',
+    pcIp:'IP LAN của PC (để kiểm tra máy đã lên thật)',
+    apiBase:'Telegram API Proxy (mặc định https://api.telegram.org)',
     save:'Lưu & Khởi động lại'
   },
   en:{
@@ -101,6 +113,9 @@ const TXT={
     token:'Telegram Bot Token (@BotFather)',
     tokenKeep:'(Saved - leave blank to keep)',
     chat:'Telegram Chat ID',
+    adv:'Advanced Settings (Optional)',
+    pcIp:'Target PC LAN IP (verify PC online after wake)',
+    apiBase:'Telegram API Base URL (default https://api.telegram.org)',
     save:'Save & Reboot'
   }
 };
@@ -123,6 +138,9 @@ function setLang(l){
   document.getElementById('tToken').textContent=d.token;
   document.getElementById('tokenInput').placeholder=HAS_TOKEN?d.tokenKeep:'123456789:AAH...';
   document.getElementById('tChat').textContent=d.chat;
+  document.getElementById('tAdv').textContent=d.adv;
+  document.getElementById('tPcIp').textContent=d.pcIp;
+  document.getElementById('tApiBase').textContent=d.apiBase;
   document.getElementById('tSave').textContent=d.save;
 }
 async function scanWifi(){
@@ -155,6 +173,7 @@ public:
         _cfg = existingCfg;
         _hasStoredConfig = hasStoredConfig;
         _startedAtMs = millis();
+        _lastActivityMs = _startedAtMs;
         _rebootAtMs = 0;
 
         WiFi.mode(WIFI_AP_STA);
@@ -165,10 +184,14 @@ public:
         snprintf(apName, sizeof(apName), "ESP-WOL-Setup-%04X", static_cast<unsigned int>(ESP.getChipId() & 0xFFFF));
         _apName = apName;
 
+        char apPass[16];
+        ConfigStore::getApPassword(apPass);
+        _apPass = apPass;
+
         IPAddress apIp(192, 168, 4, 1);
         IPAddress netmask(255, 255, 255, 0);
         WiFi.softAPConfig(apIp, apIp, netmask);
-        WiFi.softAP(apName);
+        WiFi.softAP(apName, apPass);
 
         _dns.setErrorReplyCode(DNSReplyCode::NoError);
         _dns.start(53, "*", apIp);
@@ -187,18 +210,25 @@ public:
         _dns.processNextRequest();
         _server.handleClient();
 
-        if (_rebootAtMs > 0 && millis() >= _rebootAtMs) {
+        unsigned long now = millis();
+        if (_rebootAtMs > 0 && static_cast<long>(now - _rebootAtMs) >= 0) {
             delay(100);
             ESP.restart();
         }
 
         // Self-heal if valid config already exists and nobody connected for 5 minutes (e.g. router power outage)
-        if (_hasStoredConfig && _rebootAtMs == 0 && WiFi.softAPgetStationNum() == 0 && (millis() - _startedAtMs > 300000UL)) {
+        if (_hasStoredConfig && _rebootAtMs == 0 && WiFi.softAPgetStationNum() == 0 && (now - _startedAtMs > 300000UL)) {
+            ESP.restart();
+        }
+
+        // Hard inactivity cap (15 minutes) so an auto-joining phone never traps a configured device in AP mode forever
+        if (_hasStoredConfig && _rebootAtMs == 0 && (now - _lastActivityMs > 900000UL)) {
             ESP.restart();
         }
     }
 
     const String& apName() const { return _apName; }
+    const String& apPass() const { return _apPass; }
 
 private:
     DNSServer _dns;
@@ -206,8 +236,10 @@ private:
     AppConfig _cfg;
     bool _hasStoredConfig = false;
     unsigned long _startedAtMs = 0;
+    unsigned long _lastActivityMs = 0;
     unsigned long _rebootAtMs = 0;
     String _apName;
+    String _apPass;
 
     static String htmlEscape(const char* src) {
         String out;
@@ -223,18 +255,22 @@ private:
     }
 
     void handleRoot() {
+        _lastActivityMs = millis();
         String page = FPSTR(PORTAL_HTML);
         page.replace("__LANG__", _cfg.isEnglish() ? "en" : "vi");
         page.replace("__SSID__", htmlEscape(_cfg.ssid));
         page.replace("__MAC__", htmlEscape(_cfg.mac));
         page.replace("__PC_NAME__", htmlEscape(_cfg.pc_name));
         page.replace("__CHAT_ID__", htmlEscape(_cfg.chat_id));
+        page.replace("__PC_IP__", htmlEscape(_cfg.pc_ip));
+        page.replace("__API_BASE__", htmlEscape(strlen(_cfg.api_base) >= 10 ? _cfg.api_base : AppConfig::DEFAULT_API_BASE));
         page.replace("__HAS_PASS__", strlen(_cfg.pass) > 0 ? "true" : "false");
         page.replace("__HAS_TOKEN__", strlen(_cfg.bot_token) > 0 ? "true" : "false");
         _server.send(200, "text/html; charset=utf-8", page);
     }
 
     void handleScan() {
+        _lastActivityMs = millis();
         int n = WiFi.scanNetworks();
         JsonDocument doc;
         JsonArray arr = doc.to<JsonArray>();
@@ -252,6 +288,7 @@ private:
     }
 
     void handleSave() {
+        _lastActivityMs = millis();
         AppConfig next = _cfg;
         String ssid = _server.arg("ssid");
         String pass = _server.arg("pass");
@@ -260,6 +297,8 @@ private:
         String token = _server.arg("bot_token");
         String chatId = _server.arg("chat_id");
         String lang = _server.arg("lang");
+        String pcIp = _server.arg("pc_ip");
+        String apiBase = _server.arg("api_base");
 
         ssid.trim();
         mac.trim();
@@ -267,6 +306,8 @@ private:
         token.trim();
         chatId.trim();
         lang.trim();
+        pcIp.trim();
+        apiBase.trim();
 
         if (lang.length() > 0) {
             AppConfig::normalizeLang(lang.c_str(), next.lang);
@@ -283,6 +324,22 @@ private:
         if (!ConfigStore::parseMac(mac.c_str(), macBytes, normMac, sizeof(normMac))) {
             _server.send(400, "text/plain; charset=utf-8", en ? "Invalid MAC address (e.g. AA:BB:CC:DD:EE:FF)" : "MAC không hợp lệ (ví dụ AA:BB:CC:DD:EE:FF)");
             return;
+        }
+
+        if (pcIp.length() > 0) {
+            if (!AppConfig::isValidIpv4(pcIp.c_str())) {
+                _server.send(400, "text/plain; charset=utf-8", en ? "Invalid PC LAN IPv4 address" : "Địa chỉ IP LAN của PC không hợp lệ");
+                return;
+            }
+            strlcpy(next.pc_ip, pcIp.c_str(), sizeof(next.pc_ip));
+        } else {
+            next.pc_ip[0] = '\0';
+        }
+
+        if (apiBase.length() > 0) {
+            AppConfig::normalizeApiBase(apiBase.c_str(), next.api_base);
+        } else {
+            strlcpy(next.api_base, AppConfig::DEFAULT_API_BASE, sizeof(next.api_base));
         }
 
         strlcpy(next.ssid, ssid.c_str(), sizeof(next.ssid));

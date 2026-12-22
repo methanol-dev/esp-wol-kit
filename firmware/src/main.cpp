@@ -10,6 +10,8 @@
 namespace {
 constexpr uint8_t BTN_FLASH_PIN = 0; // GPIO0 FLASH button on NodeMCU / Wemos D1 Mini
 constexpr unsigned long FLASH_HOLD_MS = 5000;
+constexpr unsigned long BOOT_WIFI_TIMEOUT_MS = 60000;
+constexpr unsigned long WIFI_LOST_REBOOT_MS = 180000;
 
 AppConfig g_cfg;
 bool g_hasConfig = false;
@@ -23,6 +25,7 @@ bool g_btnWasLow = false;
 unsigned long g_lastLedToggle = 0;
 bool g_ledState = false;
 unsigned long g_lastWifiRetry = 0;
+unsigned long g_wifiLostAt = 0;
 
 void setLed(bool on) {
     // LED_BUILTIN is active-LOW on ESP8266
@@ -38,30 +41,6 @@ bool onWakeRequested(const AppConfig& cfg) {
     bool ok = WolSender::send(cfg.mac);
     setLed(false);
     return ok;
-}
-
-bool connectWifiBoot(const AppConfig& cfg, unsigned long timeoutMs) {
-    WiFi.mode(WIFI_STA);
-    WiFi.setAutoReconnect(true);
-    WiFi.persistent(false);
-    WiFi.begin(cfg.ssid, cfg.pass);
-
-    unsigned long start = millis();
-    while (WiFi.status() != WL_CONNECTED && millis() - start < timeoutMs) {
-        setLed(!g_ledState);
-        delay(250);
-        yield();
-        // Keep serial responsive even during boot WiFi attempt
-        g_serial.loop(g_cfg, g_hasConfig, false, g_tg);
-    }
-    setLed(false);
-    return WiFi.status() == WL_CONNECTED;
-}
-
-void enterApMode() {
-    g_apMode = true;
-    g_portal = new CaptivePortal();
-    g_portal->begin(g_cfg, g_hasConfig);
 }
 
 void handleFlashButton() {
@@ -81,6 +60,31 @@ void handleFlashButton() {
         }
         ESP.restart();
     }
+}
+
+bool connectWifiBoot(const AppConfig& cfg, unsigned long timeoutMs) {
+    WiFi.mode(WIFI_STA);
+    WiFi.setAutoReconnect(true);
+    WiFi.persistent(false);
+    WiFi.begin(cfg.ssid, cfg.pass);
+
+    unsigned long start = millis();
+    while (WiFi.status() != WL_CONNECTED && millis() - start < timeoutMs) {
+        handleFlashButton();
+        setLed(!g_ledState);
+        delay(250);
+        yield();
+        // Keep serial responsive even during boot WiFi attempt
+        g_serial.loop(g_cfg, g_hasConfig, false, g_tg);
+    }
+    setLed(false);
+    return WiFi.status() == WL_CONNECTED;
+}
+
+void enterApMode() {
+    g_apMode = true;
+    g_portal = new CaptivePortal();
+    g_portal->begin(g_cfg, g_hasConfig);
 }
 
 void updateStatusLed() {
@@ -126,12 +130,16 @@ void setup() {
     if (forceAp || !g_hasConfig) {
         enterApMode();
     } else {
-        if (!connectWifiBoot(g_cfg, 25000)) {
+        if (!connectWifiBoot(g_cfg, BOOT_WIFI_TIMEOUT_MS)) {
             enterApMode();
         }
     }
 
-    g_serial.emitReady(g_apMode, g_hasConfig);
+    if (g_apMode && g_portal) {
+        g_serial.emitReady(true, g_hasConfig, g_portal->apName().c_str(), g_portal->apPass().c_str());
+    } else {
+        g_serial.emitReady(false, g_hasConfig);
+    }
 }
 
 void loop() {
@@ -149,12 +157,25 @@ void loop() {
 
     if (WiFi.status() != WL_CONNECTED) {
         unsigned long now = millis();
+        if (g_wifiLostAt == 0) {
+            g_wifiLostAt = now;
+        } else if (now - g_wifiLostAt >= WIFI_LOST_REBOOT_MS) {
+            Serial.flush();
+            delay(50);
+            ESP.restart();
+        }
         if (now - g_lastWifiRetry >= 15000) {
             g_lastWifiRetry = now;
             WiFi.reconnect();
         }
         return;
     }
+    g_wifiLostAt = 0;
 
     g_tg.loop(g_cfg, onWakeRequested);
+    if (g_tg.needsRecoveryRestart()) {
+        Serial.flush();
+        delay(50);
+        ESP.restart();
+    }
 }

@@ -62,7 +62,7 @@ interface ProgressEvent {
 type PollStatusType = "" | "need_token" | "waiting" | "found" | "cancelled" | "error";
 
 const MAC_REGEX = /^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$/;
-const APP_VERSION = "1.1.0";
+const APP_VERSION = "1.2.0";
 
 const state = {
   lang: detectInitialLang() as Lang,

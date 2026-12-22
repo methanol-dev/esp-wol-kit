@@ -9,12 +9,16 @@
 
 class SerialProto {
 public:
-    void emitReady(bool isApMode, bool configured) {
+    void emitReady(bool isApMode, bool configured, const char* apSsid = nullptr, const char* apPass = nullptr) {
         JsonDocument doc;
         doc["event"] = "ready";
         doc["fw"] = FW_VERSION;
         doc["mode"] = isApMode ? "ap" : "normal";
         doc["configured"] = configured;
+        if (isApMode && apSsid && apPass) {
+            doc["ap_ssid"] = apSsid;
+            doc["ap_pass"] = apPass;
+        }
         sendFrame("EVT:", doc);
     }
 
@@ -33,7 +37,7 @@ public:
             }
         }
 
-        if (_pendingRestartAt > 0 && millis() >= _pendingRestartAt) {
+        if (_pendingRestartAt > 0 && static_cast<long>(millis() - _pendingRestartAt) >= 0) {
             Serial.flush();
             delay(50);
             ESP.restart();
@@ -41,7 +45,7 @@ public:
     }
 
 private:
-    char _buf[512];
+    char _buf[768];
     size_t _pos = 0;
     unsigned long _pendingRestartAt = 0;
 
@@ -96,7 +100,9 @@ private:
             resp["ssid"] = cfg.ssid;
             resp["mac"] = cfg.mac;
             resp["pc_name"] = cfg.pc_name;
+            resp["pc_ip"] = cfg.pc_ip;
             resp["chat_id"] = cfg.chat_id;
+            resp["api_base"] = strlen(cfg.api_base) >= 10 ? cfg.api_base : AppConfig::DEFAULT_API_BASE;
             resp["lang"] = cfg.isEnglish() ? "en" : "vi";
             resp["has_pass"] = strlen(cfg.pass) > 0;
             resp["has_token"] = strlen(cfg.bot_token) > 0;
@@ -154,6 +160,29 @@ private:
                 en ? "Invalid MAC address" : "Địa chỉ MAC không hợp lệ"
             );
             return;
+        }
+
+        if (!req["pc_ip"].isNull()) {
+            const char* pcIpRaw = req["pc_ip"] | "";
+            if (strlen(pcIpRaw) > 0) {
+                if (!AppConfig::isValidIpv4(pcIpRaw)) {
+                    sendError(
+                        "VALIDATION_ERROR",
+                        en ? "Invalid PC LAN IPv4 address" : "Địa chỉ IP LAN của PC không hợp lệ"
+                    );
+                    return;
+                }
+                strlcpy(next.pc_ip, pcIpRaw, sizeof(next.pc_ip));
+            } else {
+                next.pc_ip[0] = '\0';
+            }
+        }
+
+        if (!req["api_base"].isNull()) {
+            const char* apiBaseRaw = req["api_base"] | "";
+            AppConfig::normalizeApiBase(apiBaseRaw, next.api_base);
+        } else if (strlen(next.api_base) < 10) {
+            strlcpy(next.api_base, AppConfig::DEFAULT_API_BASE, sizeof(next.api_base));
         }
 
         strlcpy(next.ssid, ssid, sizeof(next.ssid));

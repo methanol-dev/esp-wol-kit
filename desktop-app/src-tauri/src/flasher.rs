@@ -34,6 +34,10 @@ pub struct ProvisionConfigInput {
     pub chat_id: String,
     #[serde(default = "default_lang")]
     pub lang: String,
+    #[serde(default)]
+    pub pc_ip: String,
+    #[serde(default)]
+    pub api_base: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -215,23 +219,28 @@ fn send_rom_command(
     ))
 }
 
-fn enter_bootloader(port: &mut dyn SerialPort, en: bool) -> Result<(), String> {
-    // Classic NodeMCU / Wemos D1 Mini DTR+RTS auto-reset circuit
+fn enter_bootloader(port: &mut dyn SerialPort, slow_profile: bool, en: bool) -> Result<(), String> {
+    // Classic NodeMCU / Wemos D1 Mini DTR+RTS auto-reset circuit (slow profile handles large reset caps)
+    let (d1, d2, d3) = if slow_profile {
+        (250, 120, 100)
+    } else {
+        (120, 60, 80)
+    };
     port.write_data_terminal_ready(false)
         .map_err(|e| format!("{}: {e}", t(en, "Không điều khiển được DTR", "Failed to control DTR")))?;
     port.write_request_to_send(true)
         .map_err(|e| format!("{}: {e}", t(en, "Không điều khiển được RTS", "Failed to control RTS")))?;
-    thread::sleep(Duration::from_millis(120));
+    thread::sleep(Duration::from_millis(d1));
 
     port.write_data_terminal_ready(true)
         .map_err(|e| format!("{}: {e}", t(en, "Không điều khiển được DTR", "Failed to control DTR")))?;
     port.write_request_to_send(false)
         .map_err(|e| format!("{}: {e}", t(en, "Không điều khiển được RTS", "Failed to control RTS")))?;
-    thread::sleep(Duration::from_millis(60));
+    thread::sleep(Duration::from_millis(d2));
 
     port.write_data_terminal_ready(false)
         .map_err(|e| format!("{}: {e}", t(en, "Không điều khiển được DTR", "Failed to control DTR")))?;
-    thread::sleep(Duration::from_millis(80));
+    thread::sleep(Duration::from_millis(d3));
     port.clear(serialport::ClearBuffer::All).ok();
     Ok(())
 }
@@ -294,10 +303,10 @@ where
         ),
     );
 
-    let baud_rates = [460_800u32, 230_400u32, 115_200u32];
+    let baud_rates = [115_200u32, 230_400u32];
     let mut connected_port: Option<Box<dyn SerialPort>> = None;
 
-    for &baud in &baud_rates {
+    'baud_loop: for &baud in &baud_rates {
         on_log(&if en {
             format!("Trying bootloader sync at {} baud...", baud)
         } else {
@@ -314,15 +323,17 @@ where
                 }
             })?;
 
-        enter_bootloader(port.as_mut(), en)?;
-        if sync_bootloader(port.as_mut(), en).is_ok() {
-            on_log(&if en {
-                format!("Bootloader synced successfully ({} baud).", baud)
-            } else {
-                format!("Đã đồng bộ bootloader thành công ({} baud).", baud)
-            });
-            connected_port = Some(port);
-            break;
+        for slow_profile in [false, true] {
+            enter_bootloader(port.as_mut(), slow_profile, en)?;
+            if sync_bootloader(port.as_mut(), en).is_ok() {
+                on_log(&if en {
+                    format!("Bootloader synced successfully ({} baud).", baud)
+                } else {
+                    format!("Đã đồng bộ bootloader thành công ({} baud).", baud)
+                });
+                connected_port = Some(port);
+                break 'baud_loop;
+            }
         }
     }
 
@@ -381,14 +392,38 @@ where
         data_pkt.extend_from_slice(&block);
 
         let csum = esp_checksum(&block);
-        send_rom_command(
-            port.as_mut(),
-            CMD_FLASH_DATA,
-            &data_pkt,
-            csum,
-            Duration::from_secs(5),
-            en,
-        )?;
+        let mut block_ok = false;
+        let mut last_err = String::new();
+        for attempt in 1..=3u8 {
+            match send_rom_command(
+                port.as_mut(),
+                CMD_FLASH_DATA,
+                &data_pkt,
+                csum,
+                Duration::from_secs(5),
+                en,
+            ) {
+                Ok(()) => {
+                    block_ok = true;
+                    break;
+                }
+                Err(e) => {
+                    last_err = e;
+                    if attempt < 3 {
+                        on_log(&if en {
+                            format!("Block {} retry {}/3...", seq + 1, attempt + 1)
+                        } else {
+                            format!("Gửi lại block {} (lần {}/3)...", seq + 1, attempt + 1)
+                        });
+                        port.clear(serialport::ClearBuffer::Input).ok();
+                        thread::sleep(Duration::from_millis(80));
+                    }
+                }
+            }
+        }
+        if !block_ok {
+            return Err(last_err);
+        }
 
         let pct = 10 + (((seq + 1) * 55) / (num_blocks as usize)) as u8;
         let msg = if en {
@@ -491,7 +526,7 @@ where
 
     let mut ready = false;
     let mut line_buf = String::new();
-    let ping_deadline = Instant::now() + Duration::from_secs(10);
+    let ping_deadline = Instant::now() + Duration::from_secs(15);
 
     while Instant::now() < ping_deadline {
         let _ = port.write_all(b"CFG:{\"cmd\":\"ping\"}\n");
@@ -552,16 +587,27 @@ where
     } else {
         "vi"
     };
-    let payload = serde_json::json!({
-        "cmd": "set",
-        "ssid": cfg.ssid.trim(),
-        "pass": cfg.pass,
-        "mac": cfg.mac.trim(),
-        "pc_name": if cfg.pc_name.trim().is_empty() { "My PC" } else { cfg.pc_name.trim() },
-        "bot_token": cfg.bot_token.trim(),
-        "chat_id": cfg.chat_id.trim(),
-        "lang": lang_val,
-    });
+    let mut payload_map = serde_json::Map::new();
+    payload_map.insert("cmd".into(), serde_json::Value::String("set".into()));
+    payload_map.insert("ssid".into(), serde_json::Value::String(cfg.ssid.trim().into()));
+    payload_map.insert("pass".into(), serde_json::Value::String(cfg.pass.clone()));
+    payload_map.insert("mac".into(), serde_json::Value::String(cfg.mac.trim().into()));
+    let pc_name_val = if cfg.pc_name.trim().is_empty() {
+        "My PC"
+    } else {
+        cfg.pc_name.trim()
+    };
+    payload_map.insert("pc_name".into(), serde_json::Value::String(pc_name_val.into()));
+    payload_map.insert("bot_token".into(), serde_json::Value::String(cfg.bot_token.trim().into()));
+    payload_map.insert("chat_id".into(), serde_json::Value::String(cfg.chat_id.trim().into()));
+    payload_map.insert("lang".into(), serde_json::Value::String(lang_val.into()));
+    if !cfg.pc_ip.trim().is_empty() {
+        payload_map.insert("pc_ip".into(), serde_json::Value::String(cfg.pc_ip.trim().into()));
+    }
+    if !cfg.api_base.trim().is_empty() {
+        payload_map.insert("api_base".into(), serde_json::Value::String(cfg.api_base.trim().into()));
+    }
+    let payload = serde_json::Value::Object(payload_map);
 
     let cmd_line = format!("CFG:{}\n", payload);
     port.write_all(cmd_line.as_bytes()).map_err(|e| {
@@ -576,7 +622,7 @@ where
     })?;
     port.flush().ok();
 
-    let ack_deadline = Instant::now() + Duration::from_secs(32);
+    let ack_deadline = Instant::now() + Duration::from_secs(38);
     line_buf.clear();
 
     while Instant::now() < ack_deadline {
@@ -723,6 +769,8 @@ mod tests {
         }"#;
         let parsed: ProvisionConfigInput = serde_json::from_str(legacy_json).expect("legacy");
         assert_eq!(parsed.lang, "vi");
+        assert!(parsed.pc_ip.is_empty());
+        assert!(parsed.api_base.is_empty());
 
         let en_json = r#"{
             "ssid": "Home",
@@ -731,9 +779,13 @@ mod tests {
             "pc_name": "PC",
             "bot_token": "123456:ABC",
             "chat_id": "999",
-            "lang": "en"
+            "lang": "en",
+            "pc_ip": "192.168.1.50",
+            "api_base": "https://tg-proxy.example.workers.dev"
         }"#;
         let parsed_en: ProvisionConfigInput = serde_json::from_str(en_json).expect("en");
         assert_eq!(parsed_en.lang, "en");
+        assert_eq!(parsed_en.pc_ip, "192.168.1.50");
+        assert_eq!(parsed_en.api_base, "https://tg-proxy.example.workers.dev");
     }
 }

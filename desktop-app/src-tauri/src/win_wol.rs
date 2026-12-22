@@ -24,6 +24,27 @@ pub struct WolFixResult {
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 #[cfg(target_os = "windows")]
+fn sanitize_adapter_name(raw: &str, en: bool) -> Result<String, String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return Ok(String::new());
+    }
+    if trimmed.len() > 128
+        || trimmed
+            .chars()
+            .any(|c| c.is_control() || matches!(c, '$' | '`' | ';' | '|' | '&' | '"' | '\''))
+    {
+        return Err(t(
+            en,
+            "Tên card mạng chứa ký tự không hợp lệ",
+            "Network adapter name contains invalid characters",
+        )
+        .to_string());
+    }
+    Ok(trimmed.to_string())
+}
+
+#[cfg(target_os = "windows")]
 pub fn check_windows_wol(adapter_name: &str, en: bool) -> WolCheckResult {
     let fast_startup_enabled = check_fast_startup();
     let (has_usb_serial_driver, driver_details) = check_usb_serial_drivers(en);
@@ -121,12 +142,9 @@ pub fn apply_windows_wol_elevated(adapter_name: &str, en: bool) -> Result<WolFix
     use windows_sys::Win32::UI::Shell::ShellExecuteW;
     use windows_sys::Win32::UI::WindowsAndMessaging::SW_HIDE;
 
-    let temp_dir = std::env::temp_dir();
-    let script_path = temp_dir.join("esp-wol-fix.ps1");
-    let result_path = temp_dir.join("esp-wol-fix-result.json");
+    let clean_adapter = sanitize_adapter_name(adapter_name, en)?;
+    let result_path = std::env::temp_dir().join("esp-wol-fix-result.json");
     let _ = std::fs::remove_file(&result_path);
-
-    let safe_adapter = adapter_name.replace('\'', "''");
     let safe_result = result_path.to_string_lossy().replace('\'', "''");
 
     let msg_fast_off = t(
@@ -155,63 +173,18 @@ pub fn apply_windows_wol_elevated(adapter_name: &str, en: bool) -> Result<WolFix
         "Applied Windows Wake-on-LAN settings",
     );
 
-    let script = format!(
-        r#"$ErrorActionPreference = 'Continue'
-$details = @()
-try {{
-    reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Power" /v HiberbootEnabled /t REG_DWORD /d 0 /f | Out-Null
-    $details += "{msg_fast_off}"
-}} catch {{
-    $details += "{msg_fast_err}: $($_.Exception.Message)"
-}}
-
-$target = '{safe_adapter}'
-if ($target) {{
-    try {{
-        Enable-NetAdapterPowerManagement -Name $target -WakeOnMagicPacket -ErrorAction SilentlyContinue
-        Set-NetAdapterAdvancedProperty -Name $target -RegistryKeyword "*WakeOnMagicPacket" -RegistryValue 1 -ErrorAction SilentlyContinue
-        Set-NetAdapterAdvancedProperty -Name $target -DisplayName "Wake on Magic Packet" -DisplayValue "Enabled" -ErrorAction SilentlyContinue
-        Set-NetAdapterAdvancedProperty -Name $target -DisplayName "Shutdown Wake-On-Lan" -DisplayValue "Enabled" -ErrorAction SilentlyContinue
-        $details += "{msg_nic_ok}: $target"
-    }} catch {{
-        $details += "{msg_nic_err} $target : $($_.Exception.Message)"
-    }}
-}}
-
-$out = @{{
-    ok = $true
-    message = "{msg_done}"
-    details = $details
-}} | ConvertTo-Json -Compress
-[System.IO.File]::WriteAllText('{safe_result}', $out, [System.Text.UTF8Encoding]::new($false))
-"#,
-        msg_fast_off = msg_fast_off,
-        msg_fast_err = msg_fast_err,
-        msg_nic_ok = msg_nic_ok,
-        msg_nic_err = msg_nic_err,
-        msg_done = msg_done,
-        safe_adapter = safe_adapter,
-        safe_result = safe_result
+    // Execute inline PowerShell commands directly without dropping temporary .ps1 scripts or bypassing ExecutionPolicy
+    let inline_cmd = format!(
+        "& {{ $details = @(); \
+         try {{ reg add 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power' /v HiberbootEnabled /t REG_DWORD /d 0 /f | Out-Null; $details += '{msg_fast_off}' }} catch {{ $details += '{msg_fast_err}' }}; \
+         $target = '{clean_adapter}'; \
+         if ($target) {{ try {{ Enable-NetAdapterPowerManagement -Name $target -WakeOnMagicPacket -ErrorAction SilentlyContinue; Set-NetAdapterAdvancedProperty -Name $target -RegistryKeyword '*WakeOnMagicPacket' -RegistryValue 1 -ErrorAction SilentlyContinue; Set-NetAdapterAdvancedProperty -Name $target -DisplayName 'Wake on Magic Packet' -DisplayValue 'Enabled' -ErrorAction SilentlyContinue; Set-NetAdapterAdvancedProperty -Name $target -DisplayName 'Shutdown Wake-On-Lan' -DisplayValue 'Enabled' -ErrorAction SilentlyContinue; $details += '{msg_nic_ok}: ' + $target }} catch {{ $details += '{msg_nic_err}: ' + $target }} }}; \
+         $out = @{{ ok = $true; message = '{msg_done}'; details = $details }} | ConvertTo-Json -Compress; \
+         [System.IO.File]::WriteAllText('{safe_result}', $out, [System.Text.UTF8Encoding]::new($false)) }}"
     );
 
-    // Write UTF-8 with BOM so Windows PowerShell 5.1 reads cleanly
-    let mut bom_content = vec![0xEF, 0xBB, 0xBF];
-    bom_content.extend_from_slice(script.as_bytes());
-    std::fs::write(&script_path, bom_content).map_err(|e| {
-        format!(
-            "{}: {e}",
-            t(
-                en,
-                "Không tạo được script tạm",
-                "Failed to create temporary script"
-            )
-        )
-    })?;
-
-    let params = format!(
-        "-NoProfile -ExecutionPolicy Bypass -File \"{}\"",
-        script_path.to_string_lossy()
-    );
+    let escaped_for_cli = inline_cmd.replace('"', "\\\"");
+    let params = format!("-NoProfile -NonInteractive -WindowStyle Hidden -Command \"{escaped_for_cli}\"");
 
     let verb_w: Vec<u16> = OsStr::new("runas").encode_wide().chain(Some(0)).collect();
     let file_w: Vec<u16> = OsStr::new("powershell.exe")
@@ -245,7 +218,6 @@ $out = @{{
         if result_path.exists() {
             if let Ok(raw) = std::fs::read_to_string(&result_path) {
                 if let Ok(parsed) = serde_json::from_str::<WolFixResult>(&raw) {
-                    let _ = std::fs::remove_file(&script_path);
                     let _ = std::fs::remove_file(&result_path);
                     return Ok(parsed);
                 }
@@ -279,4 +251,17 @@ pub fn apply_windows_wol_elevated(_adapter_name: &str, en: bool) -> Result<WolFi
         "This feature is only supported on Windows",
     )
     .to_string())
+}
+
+#[cfg(all(test, target_os = "windows"))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sanitize_adapter_accepts_valid_and_rejects_injection() {
+        assert_eq!(sanitize_adapter_name(" Ethernet 2 ", false).unwrap(), "Ethernet 2");
+        assert_eq!(sanitize_adapter_name("", false).unwrap(), "");
+        assert!(sanitize_adapter_name("Ethernet; calc.exe", false).is_err());
+        assert!(sanitize_adapter_name("Eth$(whoami)", false).is_err());
+    }
 }
