@@ -203,8 +203,7 @@ public:
             _server.sendHeader("Location", "http://192.168.4.1/", true);
             _server.send(302, "text/plain", "");
         });
-        const char* headerKeys[] = {"Origin"};
-        _server.collectHeaders(headerKeys, 1);
+        _server.collectHeaders("Origin");
         _server.begin();
     }
 
