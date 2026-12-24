@@ -21,7 +21,7 @@ const jsonLd = {
 
 <BaseLayout
   title={`Tải ESP-WOL-Flasher v${SITE.version} (Windows .exe) — Nạp Firmware ESP8266`}
-  description="Tải miễn phí công cụ ESP-WOL-Flasher v1.1.0 cho Windows x64: tự nạp firmware ESP8266, tự bắt MAC card mạng thật, tự bắt Chat ID Telegram và tự sửa lỗi Fast Startup."
+  description={`Tải miễn phí công cụ ESP-WOL-Flasher v${SITE.version} cho Windows x64: tự nạp firmware ESP8266, tự bắt MAC card mạng thật, xác thực PC online, tự bắt Chat ID Telegram và tự sửa lỗi Fast Startup.`}
   canonicalPath="/download/"
   jsonLd={jsonLd}
 >
@@ -49,7 +49,7 @@ const jsonLd = {
             <h2 style="margin:0;font-size:20px">Bản Portable (.exe)</h2>
             <span class="badge badge-info">Khuyên dùng</span>
           </div>
-          <p class="pricing-tagline">Chạy thẳng không cần cài đặt · ~5.1 MB · Windows 10/11 x64</p>
+          <p class="pricing-tagline">Chạy thẳng không cần cài đặt · ~5.2 MB · Windows 10/11 x64</p>
           <ul class="pricing-list">
             <li>Tích hợp sẵn <code>firmware.bin</code> v{SITE.version}</li>
             <li>Tự dò cổng COM (CH340, CP2102, FTDI)</li>
@@ -89,7 +89,7 @@ const jsonLd = {
             <li>Captive Portal song ngữ VI/EN (giữ nút FLASH 5s)</li>
           </ul>
           <a href={DOWNLOADS.firmwareBin} class="btn btn-secondary btn-block" rel="noopener noreferrer">
-            Tải firmware.bin (~490 KB)
+            Tải firmware.bin (~511 KB)
           </a>
         </article>
       </div>
@@ -97,8 +97,10 @@ const jsonLd = {
       <div class="alert alert-info" style="margin-top:24px">
         <strong>Minh bạch mã nguồn mở:</strong> Toàn bộ bản build được đóng gói tự động bằng GitHub Actions.
         Xem changelog và kiểm tra phát hành tại
-        <a href={DOWNLOADS.releasePage} target="_blank" rel="noopener noreferrer">GitHub Release v{SITE.version}</a>
-        hoặc kho mã nguồn
+        <a href={DOWNLOADS.releasePage} target="_blank" rel="noopener noreferrer">GitHub Release v{SITE.version}</a>,
+        đối chiếu checksum tại
+        <a href={DOWNLOADS.sha256Sums} target="_blank" rel="noopener noreferrer">SHA256SUMS.txt</a>
+        hoặc xem kho mã nguồn
         <a href={SITE.githubRepo} target="_blank" rel="noopener noreferrer">methanol-dev/esp-wol-kit</a>.
       </div>
 
