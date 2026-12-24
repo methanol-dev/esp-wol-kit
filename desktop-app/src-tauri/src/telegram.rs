@@ -34,7 +34,7 @@ fn build_http_client(en: bool) -> Result<reqwest::Client, String> {
         })
 }
 
-const DEFAULT_API_BASE = "https://api.telegram.org";
+const DEFAULT_API_BASE: &str = "https://api.telegram.org";
 
 pub fn normalize_api_base(raw: Option<&str>, en: bool) -> Result<String, String> {
     let trimmed = raw.unwrap_or("").trim().trim_end_matches('/');
