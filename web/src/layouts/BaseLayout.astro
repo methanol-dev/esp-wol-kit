@@ -7,6 +7,7 @@ interface Props {
   description: string;
   canonicalPath?: string;
   ogType?: "website" | "article";
+  noindex?: boolean;
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
@@ -15,11 +16,18 @@ const {
   description,
   canonicalPath = "/",
   ogType = "website",
+  noindex = false,
   jsonLd,
 } = Astro.props;
 
-const canonicalUrl = new URL(canonicalPath, SITE.url).toString();
-const ogImageUrl = new URL("/og-cover.svg", SITE.url).toString();
+const normalizedPath =
+  canonicalPath === "/"
+    ? "/"
+    : canonicalPath.endsWith("/")
+      ? canonicalPath
+      : `${canonicalPath}/`;
+const canonicalUrl = new URL(normalizedPath, SITE.url).toString();
+const ogImageUrl = new URL("/og-cover.png", SITE.url).toString();
 const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 
@@ -33,7 +41,7 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#0b1120" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
 
     <meta property="og:locale" content={SITE.locale} />
     <meta property="og:type" content={ogType} />
@@ -42,6 +50,9 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ESP-WOL-Kit — Tự làm bộ bật máy tính từ xa qua Telegram chỉ ~60K" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
@@ -65,8 +76,8 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
             <a href="/#tinh-nang">Cách hoạt động</a>
             <a href="/#linh-kien">Linh kiện ~60K</a>
             <a href="/#so-sanh">So sánh</a>
-            <a href="/huong-dan">Hướng dẫn</a>
-            <a href="/download">Tải Tool v{SITE.version}</a>
+            <a href="/huong-dan/">Hướng dẫn</a>
+            <a href="/download/">Tải Tool v{SITE.version}</a>
           </nav>
 
           <div class="nav-cta-wrap">
@@ -82,8 +93,8 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
           <a href="/#tinh-nang">Cách hoạt động</a>
           <a href="/#linh-kien">Linh kiện ~60K</a>
           <a href="/#so-sanh">So sánh</a>
-          <a href="/huong-dan">Hướng dẫn BIOS &amp; WOL</a>
-          <a href="/download">Tải Tool Windows v{SITE.version}</a>
+          <a href="/huong-dan/">Hướng dẫn BIOS &amp; WOL</a>
+          <a href="/download/">Tải Tool Windows v{SITE.version}</a>
           <a href="/#linh-kien" class="btn btn-shopee btn-sm">Mua linh kiện ~60K</a>
         </nav>
       </div>
@@ -114,7 +125,7 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
               {GUIDES.map((g) => (
                 <li><a href={g.slug}>{g.title}</a></li>
               ))}
-              <li><a href="/download">Tải Tool ESP-WOL-Flasher v{SITE.version}</a></li>
+              <li><a href="/download/">Tải Tool ESP-WOL-Flasher v{SITE.version}</a></li>
             </ul>
           </div>
 

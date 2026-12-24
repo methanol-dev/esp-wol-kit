@@ -8,12 +8,12 @@ const jsonLd = [
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Trang chủ", item: SITE.url },
-      { "@type": "ListItem", position: 2, name: "Hướng dẫn", item: `${SITE.url}/huong-dan` },
+      { "@type": "ListItem", position: 2, name: "Hướng dẫn", item: `${SITE.url}/huong-dan/` },
       {
         "@type": "ListItem",
         position: 3,
         name: "Bật Wake-on-LAN BIOS",
-        item: `${SITE.url}/huong-dan/bat-wake-on-lan-bios`,
+        item: `${SITE.url}/huong-dan/bat-wake-on-lan-bios/`,
       },
     ],
   },
@@ -52,14 +52,14 @@ const jsonLd = [
 <BaseLayout
   title="Hướng dẫn bật Wake-on-LAN trong BIOS ASUS, MSI, Gigabyte, ASRock"
   description="Đường dẫn chi tiết cách bật Wake-on-LAN (Power On By PCI-E) và tắt ErP Ready trong BIOS mainboard ASUS, MSI, Gigabyte, ASRock để bật PC từ xa ổn định."
-  canonicalPath="/huong-dan/bat-wake-on-lan-bios"
+  canonicalPath="/huong-dan/bat-wake-on-lan-bios/"
   ogType="article"
   jsonLd={jsonLd}
 >
   <article class="container article-wrap">
     <div class="breadcrumb">
       <a href="/">Trang chủ</a> <span>/</span>
-      <a href="/huong-dan">Hướng dẫn</a> <span>/</span>
+      <a href="/huong-dan/">Hướng dẫn</a> <span>/</span>
       <span>Bật Wake-on-LAN BIOS</span>
     </div>
 
@@ -73,13 +73,13 @@ const jsonLd = [
     </header>
 
     <div class="bios-tabs" role="tablist" aria-label="Chọn hãng mainboard">
-      <button type="button" class="bios-tab active" data-brand="asus" role="tab">ASUS</button>
-      <button type="button" class="bios-tab" data-brand="msi" role="tab">MSI</button>
-      <button type="button" class="bios-tab" data-brand="gigabyte" role="tab">Gigabyte</button>
-      <button type="button" class="bios-tab" data-brand="asrock" role="tab">ASRock</button>
+      <button type="button" class="bios-tab active" id="tab-asus" data-brand="asus" role="tab" aria-selected="true" aria-controls="panel-asus">ASUS</button>
+      <button type="button" class="bios-tab" id="tab-msi" data-brand="msi" role="tab" aria-selected="false" aria-controls="panel-msi">MSI</button>
+      <button type="button" class="bios-tab" id="tab-gigabyte" data-brand="gigabyte" role="tab" aria-selected="false" aria-controls="panel-gigabyte">Gigabyte</button>
+      <button type="button" class="bios-tab" id="tab-asrock" data-brand="asrock" role="tab" aria-selected="false" aria-controls="panel-asrock">ASRock</button>
     </div>
 
-    <div class="bios-panel active" id="panel-asus" role="tabpanel">
+    <div class="bios-panel active" id="panel-asus" role="tabpanel" aria-labelledby="tab-asus">
       <h3 style="margin-top:0">Mainboard ASUS (TUF, ROG, Prime)</h3>
       <ol>
         <li>Bấm <code>Del</code> hoặc <code>F2</code> liên tục lúc bật máy → bấm <code>F7</code> vào <strong>Advanced Mode</strong>.</li>
@@ -90,7 +90,7 @@ const jsonLd = [
       </ol>
     </div>
 
-    <div class="bios-panel" id="panel-msi" role="tabpanel">
+    <div class="bios-panel" id="panel-msi" role="tabpanel" aria-labelledby="tab-msi">
       <h3 style="margin-top:0">Mainboard MSI (MAG, MPG, PRO)</h3>
       <ol>
         <li>Bấm <code>Del</code> liên tục lúc bật máy → bấm <code>F7</code> vào <strong>Advanced Mode</strong>.</li>
@@ -102,7 +102,7 @@ const jsonLd = [
       </ol>
     </div>
 
-    <div class="bios-panel" id="panel-gigabyte" role="tabpanel">
+    <div class="bios-panel" id="panel-gigabyte" role="tabpanel" aria-labelledby="tab-gigabyte">
       <h3 style="margin-top:0">Mainboard Gigabyte (AORUS, Gaming, UD)</h3>
       <ol>
         <li>Bấm <code>Del</code> liên tục lúc bật máy → bấm <code>F2</code> vào <strong>Advanced Mode</strong>.</li>
@@ -113,7 +113,7 @@ const jsonLd = [
       </ol>
     </div>
 
-    <div class="bios-panel" id="panel-asrock" role="tabpanel">
+    <div class="bios-panel" id="panel-asrock" role="tabpanel" aria-labelledby="tab-asrock">
       <h3 style="margin-top:0">Mainboard ASRock (Steel Legend, Pro, Phantom)</h3>
       <ol>
         <li>Bấm <code>F2</code> hoặc <code>Del</code> liên tục lúc bật máy → bấm <code>F6</code> vào <strong>Advanced Mode</strong>.</li>
@@ -139,8 +139,8 @@ const jsonLd = [
       <p>
         Rất nhiều bạn bật đúng BIOS rồi nhưng Shutdown xong vẫn không kích máy lên được. Lý do là Windows 10/11
         bật sẵn <strong>Fast Startup</strong>. Xem tiếp bài
-        <a href="/huong-dan/sua-loi-wake-on-lan-windows-10-11">Sửa lỗi Wake-on-LAN trên Windows 10/11</a>
-        hoặc dùng nút sửa tự động trong <a href="/download">ESP-WOL-Flasher v{SITE.version}</a>.
+        <a href="/huong-dan/sua-loi-wake-on-lan-windows-10-11/">Sửa lỗi Wake-on-LAN trên Windows 10/11</a>
+        hoặc dùng nút sửa tự động trong <a href="/download/">ESP-WOL-Flasher v{SITE.version}</a>.
       </p>
     </div>
 
@@ -151,7 +151,7 @@ const jsonLd = [
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" class="btn btn-shopee btn-lg">Mua ESP8266 trên Shopee ↗</a>
-        <a href="/download" class="btn btn-secondary btn-lg">Tải Tool Miễn Phí</a>
+        <a href="/download/" class="btn btn-secondary btn-lg">Tải Tool Miễn Phí</a>
       </div>
     </div>
   </article>
@@ -162,9 +162,13 @@ const jsonLd = [
     tabs.forEach((tab) => {
       tab.addEventListener("click", () => {
         const brand = tab.getAttribute("data-brand");
-        tabs.forEach((t) => t.classList.remove("active"));
+        tabs.forEach((t) => {
+          t.classList.remove("active");
+          t.setAttribute("aria-selected", "false");
+        });
         panels.forEach((p) => p.classList.remove("active"));
         tab.classList.add("active");
+        tab.setAttribute("aria-selected", "true");
         document.getElementById(`panel-${brand}`)?.classList.add("active");
       });
     });

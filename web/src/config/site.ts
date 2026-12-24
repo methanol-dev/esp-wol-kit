@@ -169,7 +169,7 @@ export interface GuideItem {
 
 export const GUIDES: GuideItem[] = [
   {
-    slug: "/huong-dan/bat-may-tinh-tu-xa-qua-dien-thoai",
+    slug: "/huong-dan/bat-may-tinh-tu-xa-qua-dien-thoai/",
     title: "Cách bật máy tính từ xa bằng điện thoại 4G/WiFi không cần mở port",
     description:
       "Giải thích vì sao Wake-on-LAN qua Internet hay lỗi trên mạng nhà tại Việt Nam (CGNAT, xóa ARP) và cách dùng cầu nối ESP8266 + Telegram ổn định 100%.",
@@ -178,7 +178,7 @@ export const GUIDES: GuideItem[] = [
     updatedAt: "2026-12-20",
   },
   {
-    slug: "/huong-dan/bat-wake-on-lan-bios",
+    slug: "/huong-dan/bat-wake-on-lan-bios/",
     title: "Hướng dẫn bật Wake-on-LAN trong BIOS ASUS, MSI, Gigabyte, ASRock",
     description:
       "Đường dẫn chi tiết từng hãng mainboard để bật Power On By PCI-E và tắt ErP Ready để cổng LAN vẫn có điện khi shutdown PC.",
@@ -187,7 +187,7 @@ export const GUIDES: GuideItem[] = [
     updatedAt: "2026-12-20",
   },
   {
-    slug: "/huong-dan/sua-loi-wake-on-lan-windows-10-11",
+    slug: "/huong-dan/sua-loi-wake-on-lan-windows-10-11/",
     title: "Sửa lỗi Wake-on-LAN không hoạt động trên Windows 10/11 (Fast Startup)",
     description:
       "Checklist xử lý dứt điểm 90% lỗi PC không bật được sau khi Shutdown: tắt Fast Startup, bật Wake on Magic Packet và chỉnh Energy Efficient Ethernet.",
@@ -196,7 +196,7 @@ export const GUIDES: GuideItem[] = [
     updatedAt: "2026-12-20",
   },
   {
-    slug: "/huong-dan/so-sanh-cach-bat-pc-tu-xa",
+    slug: "/huong-dan/so-sanh-cach-bat-pc-tu-xa/",
     title: "So sánh 3 cách bật PC từ xa: ESP8266 Telegram vs Card PCIe Tuya vs Ổ cắm WiFi",
     description:
       "Phân tích ưu nhược điểm, chi phí thực tế, độ an toàn cho mainboard và rủi ro tự bật khi cúp điện của 3 giải pháp phổ biến nhất hiện nay.",

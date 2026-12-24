@@ -42,21 +42,26 @@ fn list_com_ports(lang: Option<String>) -> Result<Vec<ComPortInfo>, String> {
 }
 
 #[tauri::command]
-async fn verify_bot_token(token: String, lang: Option<String>) -> Result<BotVerifyResult, String> {
+async fn verify_bot_token(
+    token: String,
+    api_base: Option<String>,
+    lang: Option<String>,
+) -> Result<BotVerifyResult, String> {
     let en = i18n::is_en(lang.as_deref());
-    telegram::verify_bot_token(&token, en).await
+    telegram::verify_bot_token(&token, api_base.as_deref(), en).await
 }
 
 #[tauri::command]
 async fn start_poll_chat_id(
     token: String,
+    api_base: Option<String>,
     lang: Option<String>,
     state: State<'_, AppState>,
 ) -> Result<ChatIdResult, String> {
     let en = i18n::is_en(lang.as_deref());
     state.poll_cancel.store(false, Ordering::Relaxed);
     let flag = state.poll_cancel.clone();
-    telegram::poll_chat_id(&token, flag, en).await
+    telegram::poll_chat_id(&token, api_base.as_deref(), flag, en).await
 }
 
 #[tauri::command]

@@ -62,6 +62,7 @@ interface ProgressEvent {
 type PollStatusType = "" | "need_token" | "waiting" | "found" | "cancelled" | "error";
 
 const MAC_REGEX = /^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$/;
+const IPV4_REGEX = /^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/;
 const APP_VERSION = "1.2.0";
 
 const state = {
@@ -73,11 +74,13 @@ const state = {
   selectedAdapterName: "",
   manualMacMode: false,
   mac: "",
+  pcIp: "",
   pcName: "My PC",
   ssid: "",
   pass: "",
   showPass: false,
   botToken: "",
+  apiBase: "",
   botUsername: "",
   botVerifyError: "",
   verifyingBot: false,
@@ -120,11 +123,27 @@ function isStep1Valid(): boolean {
   return state.selectedPort.length > 0 && MAC_REGEX.test(state.mac.trim());
 }
 
+function isValidOptionalPcIp(): boolean {
+  const ip = state.pcIp.trim();
+  return ip.length === 0 || IPV4_REGEX.test(ip);
+}
+
+function isValidOptionalApiBase(): boolean {
+  const base = state.apiBase.trim().replace(/\/+$/, "");
+  if (base.length === 0) return true;
+  if (base.length < 12 || base.length >= 96 || !base.startsWith("https://")) {
+    return false;
+  }
+  return !/[\s@?#'"\\]/.test(base);
+}
+
 function isStep2Valid(): boolean {
   return (
     state.ssid.trim().length > 0 &&
     state.botToken.trim().length > 10 &&
-    state.chatId.trim().length > 0
+    state.chatId.trim().length > 0 &&
+    isValidOptionalPcIp() &&
+    isValidOptionalApiBase()
   );
 }
 
@@ -190,6 +209,7 @@ async function refreshHardware() {
       const picked = existing ?? adapters.find((a) => a.recommended) ?? adapters[0];
       state.selectedAdapterName = picked.name;
       state.mac = picked.mac;
+      state.pcIp = picked.ip || "";
     }
 
     if (!state.ssid && currentSsid) {
@@ -211,6 +231,7 @@ async function verifyToken() {
   try {
     const res = await invoke<BotVerifyResult>("verify_bot_token", {
       token,
+      apiBase: state.apiBase.trim() || null,
       lang: state.lang,
     });
     state.botUsername = `@${res.username}`;
@@ -238,6 +259,7 @@ async function startPollChatId() {
   try {
     const res = await invoke<ChatIdResult>("start_poll_chat_id", {
       token,
+      apiBase: state.apiBase.trim() || null,
       lang: state.lang,
     });
     state.chatId = res.chat_id;
@@ -277,8 +299,10 @@ async function runProvision(withFlash: boolean) {
       pass: state.pass,
       mac: normalizeMac(state.mac),
       pc_name: state.pcName.trim() || "My PC",
+      pc_ip: state.pcIp.trim(),
       bot_token: state.botToken.trim(),
       chat_id: state.chatId.trim(),
+      api_base: state.apiBase.trim(),
       lang: state.lang,
     },
   };
@@ -550,6 +574,36 @@ function renderStep2(): string {
       }
     </div>
 
+    <details ${state.apiBase.trim() || !isValidOptionalPcIp() || !isValidOptionalApiBase() ? "open" : ""}>
+      <summary>${escapeHtml(m.advancedSummary)}</summary>
+      <div class="field" style="margin-top:10px">
+        <label>
+          <span>${escapeHtml(m.pcIpLabel)}</span>
+          ${
+            !isValidOptionalPcIp()
+              ? `<span class="badge badge-err">${escapeHtml(m.pcIpInvalidBadge)}</span>`
+              : ""
+          }
+        </label>
+        <input id="pcIpInput" value="${escapeHtml(
+          state.pcIp
+        )}" maxlength="15" placeholder="${escapeHtml(m.pcIpPlaceholder)}" />
+      </div>
+      <div class="field" style="margin-bottom:2px">
+        <label>
+          <span>${escapeHtml(m.apiBaseLabel)}</span>
+          ${
+            !isValidOptionalApiBase()
+              ? `<span class="badge badge-err">${escapeHtml(m.apiBaseInvalidBadge)}</span>`
+              : ""
+          }
+        </label>
+        <input id="apiBaseInput" value="${escapeHtml(
+          state.apiBase
+        )}" maxlength="95" placeholder="${escapeHtml(m.apiBasePlaceholder)}" />
+      </div>
+    </details>
+
     <div class="footer-nav">
       <button class="btn-secondary" id="btnBack2">${escapeHtml(
         m.backBtn
@@ -574,12 +628,22 @@ function renderStep3(): string {
       <div class="summary-val">${escapeHtml(state.pcName)} (${escapeHtml(
     normalizeMac(state.mac)
   )})</div>
+      <div class="summary-key">${escapeHtml(m.summaryPcIp)}</div>
+      <div class="summary-val">${escapeHtml(
+        state.pcIp.trim() || m.disabledLabel
+      )}</div>
       <div class="summary-key">${escapeHtml(m.summaryWifi)}</div>
       <div class="summary-val">${escapeHtml(state.ssid)}</div>
       <div class="summary-key">${escapeHtml(m.summaryBot)}</div>
       <div class="summary-val">${escapeHtml(
         state.botUsername || m.botUnverified
       )} — Chat ID: ${escapeHtml(state.chatId)}</div>
+      ${
+        state.apiBase.trim()
+          ? `<div class="summary-key">${escapeHtml(m.summaryApiBase)}</div>
+             <div class="summary-val">${escapeHtml(state.apiBase.trim())}</div>`
+          : ""
+      }
     </div>
 
     <div class="row">
@@ -816,7 +880,10 @@ function bindEvents() {
       const name = (e.target as HTMLSelectElement).value;
       state.selectedAdapterName = name;
       const found = state.adapters.find((a) => a.name === name);
-      if (found) state.mac = found.mac;
+      if (found) {
+        state.mac = found.mac;
+        state.pcIp = found.ip || "";
+      }
       render();
     });
 
@@ -828,7 +895,10 @@ function bindEvents() {
         const found = state.adapters.find(
           (a) => a.name === state.selectedAdapterName
         );
-        if (found) state.mac = found.mac;
+        if (found) {
+          state.mac = found.mac;
+          state.pcIp = found.ip || "";
+        }
       }
       render();
     });
@@ -901,6 +971,24 @@ function bindEvents() {
     .querySelector<HTMLInputElement>("#chatIdInput")
     ?.addEventListener("input", (e) => {
       state.chatId = (e.target as HTMLInputElement).value;
+      const btn = document.querySelector<HTMLButtonElement>("#btnNext2");
+      if (btn) btn.disabled = !isStep2Valid();
+    });
+
+  document
+    .querySelector<HTMLInputElement>("#pcIpInput")
+    ?.addEventListener("input", (e) => {
+      state.pcIp = (e.target as HTMLInputElement).value;
+      const btn = document.querySelector<HTMLButtonElement>("#btnNext2");
+      if (btn) btn.disabled = !isStep2Valid();
+    });
+
+  document
+    .querySelector<HTMLInputElement>("#apiBaseInput")
+    ?.addEventListener("input", (e) => {
+      state.apiBase = (e.target as HTMLInputElement).value;
+      state.botUsername = "";
+      state.botVerifyError = "";
       const btn = document.querySelector<HTMLButtonElement>("#btnNext2");
       if (btn) btn.disabled = !isStep2Valid();
     });

@@ -16,19 +16,19 @@
   <text x="211" y="139" fill="#4ade80" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle">ESP-WOL-Kit v1.1.0</text>
   <text x="96" y="242" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="64" font-weight="800">Bật Máy Tính Từ Xa</text>
   <text x="96" y="320" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="64" font-weight="800">Qua Telegram</text>
-  <text x="96" y="392" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="500">Cắm USB ngoài · Không tháo thùng máy · Không mở port</text>
-  <text x="96" y="438" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="600">Miễn phí Tool Windows .exe tự bắt MAC &amp; tắt Fast Startup</text>
+  <text x="96" y="392" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="500">Cắm USB ngoài · Không tháo thùng máy · Không mở port</text>
+  <text x="96" y="438" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="600">Miễn phí Tool Windows .exe tự bắt MAC &amp; tắt Fast Startup</text>
   <rect x="96" y="490" width="300" height="58" rx="14" fill="#ee4d2d"/>
   <text x="246" y="528" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" text-anchor="middle">DIY ~60K · Tool Free</text>
-  <g transform="translate(860 155)">
-    <rect width="230" height="320" rx="26" fill="#111827" stroke="#38bdf8" stroke-width="3"/>
-    <rect x="24" y="36" width="182" height="106" rx="14" fill="#1e293b"/>
-    <text x="42" y="72" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">ESP WOL đã sẵn sàng</text>
-    <text x="42" y="100" fill="#94a3b8" font-family="Consolas, monospace" font-size="14">PC: PC Nhà</text>
-    <text x="42" y="122" fill="#4ade80" font-family="Consolas, monospace" font-size="14">WiFi: -54 dBm</text>
-    <rect x="24" y="164" width="182" height="52" rx="12" fill="#0284c7"/>
-    <text x="115" y="197" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle">⚡ Bật PC Nhà</text>
-    <rect x="24" y="232" width="182" height="46" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
-    <text x="115" y="262" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="middle">📡 Trạng thái ESP</text>
+  <g transform="translate(830 155)">
+    <rect width="276" height="320" rx="26" fill="#111827" stroke="#38bdf8" stroke-width="3"/>
+    <rect x="22" y="36" width="232" height="106" rx="14" fill="#1e293b"/>
+    <text x="40" y="72" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">ESP WOL đã sẵn sàng</text>
+    <text x="40" y="100" fill="#94a3b8" font-family="Consolas, monospace" font-size="14">PC: PC Nhà</text>
+    <text x="40" y="122" fill="#4ade80" font-family="Consolas, monospace" font-size="14">WiFi: -54 dBm</text>
+    <rect x="22" y="164" width="232" height="52" rx="12" fill="#0284c7"/>
+    <text x="138" y="197" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle">⚡ Bật PC Nhà</text>
+    <rect x="22" y="232" width="232" height="46" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+    <text x="138" y="262" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="middle">📡 Trạng thái ESP</text>
   </g>
 </svg>

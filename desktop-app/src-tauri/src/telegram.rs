@@ -34,7 +34,37 @@ fn build_http_client(en: bool) -> Result<reqwest::Client, String> {
         })
 }
 
-pub async fn verify_bot_token(token: &str, en: bool) -> Result<BotVerifyResult, String> {
+const DEFAULT_API_BASE = "https://api.telegram.org";
+
+pub fn normalize_api_base(raw: Option<&str>, en: bool) -> Result<String, String> {
+    let trimmed = raw.unwrap_or("").trim().trim_end_matches('/');
+    if trimmed.is_empty() {
+        return Ok(DEFAULT_API_BASE.to_string());
+    }
+    if trimmed.len() < 12
+        || trimmed.len() >= 96
+        || !trimmed.starts_with("https://")
+        || trimmed.chars().any(|c| {
+            c.is_control()
+                || c.is_whitespace()
+                || matches!(c, '@' | '?' | '#' | '"' | '\'' | '\\')
+        })
+    {
+        return Err(t(
+            en,
+            "API Proxy URL phải bắt đầu bằng https:// và không chứa ký tự đặc biệt",
+            "API Proxy URL must start with https:// and contain no invalid characters",
+        )
+        .to_string());
+    }
+    Ok(trimmed.to_string())
+}
+
+pub async fn verify_bot_token(
+    token: &str,
+    api_base: Option<&str>,
+    en: bool,
+) -> Result<BotVerifyResult, String> {
     let clean = token.trim();
     if !clean.contains(':') || clean.len() < 20 {
         return Err(t(
@@ -45,8 +75,9 @@ pub async fn verify_bot_token(token: &str, en: bool) -> Result<BotVerifyResult, 
         .to_string());
     }
 
+    let base = normalize_api_base(api_base, en)?;
     let client = build_http_client(en)?;
-    let url = format!("https://api.telegram.org/bot{}/getMe", clean);
+    let url = format!("{base}/bot{clean}/getMe");
     let resp = client.get(url).send().await.map_err(|e| {
         format!(
             "{}: {e}",
@@ -90,10 +121,12 @@ pub async fn verify_bot_token(token: &str, en: bool) -> Result<BotVerifyResult, 
 
 pub async fn poll_chat_id(
     token: &str,
+    api_base: Option<&str>,
     cancel_flag: Arc<AtomicBool>,
     en: bool,
 ) -> Result<ChatIdResult, String> {
     let clean = token.trim();
+    let base = normalize_api_base(api_base, en)?;
     let client = build_http_client(en)?;
     let mut offset: Option<i64> = None;
 
@@ -103,7 +136,7 @@ pub async fn poll_chat_id(
         .map(|d| d.as_secs() as i64)
         .unwrap_or(0);
 
-    let init_url = format!("https://api.telegram.org/bot{}/getUpdates?limit=10", clean);
+    let init_url = format!("{base}/bot{clean}/getUpdates?limit=10");
     if let Ok(resp) = client.get(&init_url).send().await {
         if let Ok(json) = resp.json::<serde_json::Value>().await {
             if json["ok"].as_bool() == Some(true) {
@@ -138,14 +171,8 @@ pub async fn poll_chat_id(
         }
 
         let url = match offset {
-            Some(off) => format!(
-                "https://api.telegram.org/bot{}/getUpdates?timeout=0&limit=5&offset={}",
-                clean, off
-            ),
-            None => format!(
-                "https://api.telegram.org/bot{}/getUpdates?timeout=0&limit=5",
-                clean
-            ),
+            Some(off) => format!("{base}/bot{clean}/getUpdates?timeout=0&limit=5&offset={off}"),
+            None => format!("{base}/bot{clean}/getUpdates?timeout=0&limit=5"),
         };
 
         if let Ok(resp) = client.get(&url).send().await {
@@ -198,4 +225,28 @@ fn extract_chat_from_message(
         username,
         first_name,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn validates_api_base_urls() {
+        assert_eq!(
+            normalize_api_base(None, true).unwrap(),
+            "https://api.telegram.org"
+        );
+        assert_eq!(
+            normalize_api_base(Some("   "), true).unwrap(),
+            "https://api.telegram.org"
+        );
+        assert_eq!(
+            normalize_api_base(Some("https://tg.example.workers.dev///"), true).unwrap(),
+            "https://tg.example.workers.dev"
+        );
+        assert!(normalize_api_base(Some("http://api.telegram.org"), true).is_err());
+        assert!(normalize_api_base(Some("https://user@evil.example"), true).is_err());
+        assert!(normalize_api_base(Some("https://evil.example/?x=1"), true).is_err());
+    }
 }

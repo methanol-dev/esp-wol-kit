@@ -68,13 +68,23 @@ export interface Messages {
   chatIdPlaceholder: string;
   cancelPollBtn: string;
   autoDetectChatIdBtn: string;
+  advancedSummary: string;
+  pcIpLabel: string;
+  pcIpPlaceholder: string;
+  pcIpInvalidBadge: string;
+  apiBaseLabel: string;
+  apiBasePlaceholder: string;
+  apiBaseInvalidBadge: string;
   backBtn: string;
   nextStep3Btn: string;
   step3Title: string;
   summaryCom: string;
   summaryPcMac: string;
+  summaryPcIp: string;
   summaryWifi: string;
   summaryBot: string;
+  summaryApiBase: string;
+  disabledLabel: string;
   botUnverified: string;
   flashAndConfigBtn: string;
   configOnlyBtn: string;
@@ -153,13 +163,23 @@ export const translations: Record<Lang, Messages> = {
     chatIdPlaceholder: "Bấm nút bên phải để tự bắt",
     cancelPollBtn: "Hủy chờ",
     autoDetectChatIdBtn: "Tự bắt Chat ID",
+    advancedSummary: "Cài đặt nâng cao v1.2.0 (Tùy chọn: Kiểm tra PC lên nguồn & Proxy Telegram)",
+    pcIpLabel: "IP LAN của PC (tự lấy để xác nhận PC đã lên nguồn sau khi bật)",
+    pcIpPlaceholder: "VD: 192.168.1.100 (để trống để tắt)",
+    pcIpInvalidBadge: "IPv4 không hợp lệ",
+    apiBaseLabel: "Telegram API Proxy HTTPS (chỉ dùng khi nhà mạng bóp api.telegram.org)",
+    apiBasePlaceholder: "https://api.telegram.org (mặc định)",
+    apiBaseInvalidBadge: "Phải bắt đầu bằng https://",
     backBtn: "← Quay lại",
     nextStep3Btn: "Tiếp theo: Nạp & Kiểm tra →",
     step3Title: "3. Nạp Firmware & Kiểm tra kết nối",
     summaryCom: "Cổng COM",
     summaryPcMac: "PC / MAC",
+    summaryPcIp: "IP LAN kiểm tra",
     summaryWifi: "WiFi 2.4GHz",
     summaryBot: "Telegram Bot",
+    summaryApiBase: "API Proxy",
+    disabledLabel: "(Đã tắt)",
     botUnverified: "(Chưa xác thực trước)",
     flashAndConfigBtn: "Nạp Firmware mới + Cấu hình",
     configOnlyBtn: "Chỉ cập nhật Cấu hình (2s)",
@@ -240,13 +260,23 @@ export const translations: Record<Lang, Messages> = {
     chatIdPlaceholder: "Click the button on the right to auto-detect",
     cancelPollBtn: "Cancel",
     autoDetectChatIdBtn: "Auto-detect Chat ID",
+    advancedSummary: "Advanced Settings v1.2.0 (Optional: PC Online Check & Telegram Proxy)",
+    pcIpLabel: "Target PC LAN IP (auto-filled to verify PC booted after wake)",
+    pcIpPlaceholder: "e.g. 192.168.1.100 (leave blank to disable)",
+    pcIpInvalidBadge: "Invalid IPv4",
+    apiBaseLabel: "Telegram API HTTPS Proxy (only if your ISP throttles api.telegram.org)",
+    apiBasePlaceholder: "https://api.telegram.org (default)",
+    apiBaseInvalidBadge: "Must start with https://",
     backBtn: "← Back",
     nextStep3Btn: "Next: Flash & Verify →",
     step3Title: "3. Flash Firmware & Verify Connection",
     summaryCom: "COM Port",
     summaryPcMac: "PC / MAC",
+    summaryPcIp: "PC Online Probe IP",
     summaryWifi: "2.4GHz WiFi",
     summaryBot: "Telegram Bot",
+    summaryApiBase: "API Proxy",
+    disabledLabel: "(Disabled)",
     botUnverified: "(Not pre-verified)",
     flashAndConfigBtn: "Flash New Firmware + Configure",
     configOnlyBtn: "Update Config Only (2s)",
