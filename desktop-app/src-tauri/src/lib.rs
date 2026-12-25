@@ -5,7 +5,7 @@ mod serial_com;
 mod telegram;
 mod win_wol;
 
-use flasher::{ProvisionConfigInput, ProvisionResult};
+use flasher::{DeviceConfigResult, ProvisionConfigInput, ProvisionResult};
 use mac::NetworkAdapterInfo;
 use serial_com::ComPortInfo;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -158,6 +158,25 @@ async fn configure_only(
 }
 
 #[tauri::command]
+async fn read_esp_config(
+    port_name: String,
+    lang: Option<String>,
+) -> Result<DeviceConfigResult, String> {
+    let en = i18n::is_en(lang.as_deref());
+    tokio::task::spawn_blocking(move || flasher::read_esp_config(&port_name, en))
+        .await
+        .map_err(|e| format!("{}: {e}", i18n::t(en, "Lỗi tác vụ nền", "Background task error")))?
+}
+
+#[tauri::command]
+async fn factory_reset_esp(port_name: String, lang: Option<String>) -> Result<(), String> {
+    let en = i18n::is_en(lang.as_deref());
+    tokio::task::spawn_blocking(move || flasher::factory_reset_esp(&port_name, en))
+        .await
+        .map_err(|e| format!("{}: {e}", i18n::t(en, "Lỗi tác vụ nền", "Background task error")))?
+}
+
+#[tauri::command]
 fn check_windows_wol(adapter_name: String, lang: Option<String>) -> WolCheckResult {
     let en = i18n::is_en(lang.as_deref());
     win_wol::check_windows_wol(&adapter_name, en)
@@ -189,6 +208,8 @@ pub fn run() {
             cancel_poll_chat_id,
             flash_and_configure,
             configure_only,
+            read_esp_config,
+            factory_reset_esp,
             check_windows_wol,
             apply_windows_wol_elevated,
         ])

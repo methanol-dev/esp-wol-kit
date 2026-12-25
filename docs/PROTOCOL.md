@@ -1,4 +1,4 @@
-# ESP-WOL-Kit Serial & Storage Protocol (v1.2.1)
+# ESP-WOL-Kit Serial & Storage Protocol (v1.3.0)
 
 ## 1. LittleFS Storage (`/config.json`)
 
@@ -20,7 +20,8 @@ Firmware stores configuration atomically in LittleFS at `/config.json` (written 
 
 - `mac`: Normalized uppercase colon-separated 6-byte unicast MAC (`AA:BB:CC:DD:EE:FF`; all-zero, multicast, and broadcast MACs are rejected).
 - `pc_name`: Friendly name shown in Telegram inline keyboard (`1..32` UTF-8 **bytes**, defaults to `"My PC"`).
-- `pc_ip`: Optional target PC LAN unicast IPv4 address (rejects `0.x.x.x`, `127.x.x.x`, `>=224.x.x.x`, and `255.255.255.255`; explicit `""` clears/disables post-wake LAN TCP probe; omitted/`null` preserves prior value).
+- `pc_ip`: Optional target PC LAN unicast IPv4 address (rejects `0.x.x.x`, `127.x.x.x`, `>=224.x.x.x`, and `255.255.255.255`; explicit `""` clears/disables post-wake LAN TCP probe & `/ping`; omitted/`null` preserves prior value).
+- TCP online probe ports: `445, 135, 3389, 22` (Windows SMB/RPC/RDP + Linux/macOS SSH), used both post-wake and on Telegram `/ping` (or inline `ping` button).
 - `api_base`: Optional Telegram Bot API base URL (defaults to `"https://api.telegram.org"`, HTTPS-only, length `12..95`, rejects control/whitespace/`@`/`?`/`#`/`"`/`'`/`\`/`..` and encoded `%40`/`%3f`/`%23`/`%2f`/`%5c`, verified via BearSSL TLS 1.2 Root CA trust anchors + NTP; explicit `""` resets to default; omitted/`null` preserves prior value).
 - `lang`: Optional UI/bot language (`"vi"` or `"en"`, defaults to `"vi"` if omitted).
 - Marker file `/force_ap`: If present on boot, enters Captive Portal AP mode once without erasing `/config.json`, then deletes `/force_ap`.
@@ -41,7 +42,7 @@ Because ESP8266 ROM bootloader emits raw bytes at `74880` baud during reset, eve
    ```
    Response:
    ```text
-   ACK:{"ok":true,"fw":"1.2.1","mode":"normal","configured":true,"ip":"192.168.1.50","mac":"AA:BB:CC:DD:EE:FF"}
+   ACK:{"ok":true,"fw":"1.3.0","mode":"normal","configured":true,"ip":"192.168.1.50","mac":"AA:BB:CC:DD:EE:FF"}
    ```
 
 2. **Get Non-Sensitive Config**
@@ -72,8 +73,8 @@ Because ESP8266 ROM bootloader emits raw bytes at `74880` baud during reset, eve
 
 ### ESP -> Host Async Events (`EVT:`)
 
-- `EVT:{"event":"ready","fw":"1.2.1","mode":"normal","configured":true}`
-- `EVT:{"event":"ready","fw":"1.2.1","mode":"ap","configured":false,"ap_ssid":"ESP-WOL-Setup-1A2B","ap_pass":"WOL-K7M9P2X4"}`
+- `EVT:{"event":"ready","fw":"1.3.0","mode":"normal","configured":true}`
+- `EVT:{"event":"ready","fw":"1.3.0","mode":"ap","configured":false,"ap_ssid":"ESP-WOL-Setup-1A2B","ap_pass":"WOL-K7M9P2X4"}`
 - `EVT:{"event":"wifi_connecting","ssid":"..."}`
 - `EVT:{"event":"wifi_ok","ip":"192.168.1.50","rssi":-54}`
 - `EVT:{"event":"tg_testing"}`

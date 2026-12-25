@@ -286,6 +286,11 @@ private:
         btnStatus["text"] = en ? "📡 ESP Status" : "📡 Trạng thái ESP";
         btnStatus["callback_data"] = "status";
 
+        JsonArray row2 = keyboard.add<JsonArray>();
+        JsonObject btnPing = row2.add<JsonObject>();
+        btnPing["text"] = en ? "🔍 Check PC Online" : "🔍 Kiểm tra PC";
+        btnPing["callback_data"] = "ping";
+
         String body;
         serializeJson(payload, body);
 
@@ -425,6 +430,43 @@ private:
         return s;
     }
 
+    void handlePingCommand(const AppConfig& cfg, const char* cqId) {
+        bool en = cfg.isEnglish();
+        if (strlen(cfg.pc_ip) == 0) {
+            if (cqId) {
+                answerCallback(cfg, cqId, en ? "PC IP not configured" : "Chưa cài IP PC");
+            }
+            sendControlMessage(
+                cfg,
+                en
+                    ? F("ℹ️ Target PC LAN IP is not set. Open ESP-WOL-Flasher (Advanced Settings) or Captive Portal to enter your PC's static LAN IP to use /ping.")
+                    : F("ℹ️ Chưa cấu hình IP LAN của PC. Mở Tool ESP-WOL-Flasher (Cài đặt nâng cao) hoặc Captive Portal để điền IP tĩnh LAN của PC để dùng /ping.")
+            );
+            return;
+        }
+
+        if (cqId) {
+            answerCallback(cfg, cqId, en ? "Checking PC..." : "Đang kiểm tra PC...");
+        }
+        bool online = WolSender::checkPcOnline(cfg.pc_ip);
+        String report;
+        report.reserve(220);
+        if (online) {
+            report += en ? F("✅ PC is ONLINE on LAN: ") : F("✅ PC đang ONLINE trong mạng LAN: ");
+            report += cfg.pc_name;
+            report += F(" (");
+            report += cfg.pc_ip;
+            report += F(")");
+        } else {
+            report += en
+                ? F("⭕ PC appears OFFLINE (no TCP 445/135/3389/22 reply from ")
+                : F("⭕ PC đang OFFLINE (không thấy phản hồi TCP 445/135/3389/22 từ ");
+            report += cfg.pc_ip;
+            report += F(").");
+        }
+        sendControlMessage(cfg, report);
+    }
+
     void triggerWakeWithReport(const AppConfig& cfg, WakeCallback onWake, const char* cqId) {
         bool en = cfg.isEnglish();
         bool sent = onWake ? onWake(cfg) : false;
@@ -522,6 +564,8 @@ private:
                 } else if (strcmp(data, "status") == 0) {
                     answerCallback(cfg, cqId, "OK");
                     sendControlMessage(cfg, buildStatusText(cfg));
+                } else if (strcmp(data, "ping") == 0) {
+                    handlePingCommand(cfg, cqId);
                 } else {
                     answerCallback(cfg, cqId, "");
                 }
@@ -540,6 +584,8 @@ private:
                     triggerWakeWithReport(cfg, onWake, nullptr);
                 } else if (matchCommand(text, "/status")) {
                     sendControlMessage(cfg, buildStatusText(cfg));
+                } else if (matchCommand(text, "/ping")) {
+                    handlePingCommand(cfg, nullptr);
                 } else if (matchCommand(text, "/start") || matchCommand(text, "/menu")) {
                     sendControlMessage(
                         cfg,

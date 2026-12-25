@@ -113,6 +113,21 @@ export interface Messages {
   pollFound: (chatId: string, who: string) => string;
   pollCancelled: string;
   scanHwError: (err: string) => string;
+  readConfigBtn: string;
+  readingConfigBtn: string;
+  readConfigOk: (hasToken: boolean) => string;
+  readConfigEmpty: string;
+  factoryResetBtn: string;
+  resetModalTitle: string;
+  resetModalDesc: string;
+  resetConfirmBtn: string;
+  resettingBtn: string;
+  resetDoneMsg: string;
+  tokenStoredPlaceholder: string;
+  passStoredPlaceholder: string;
+  tokenReentryNeededBadge: string;
+  summaryTokenKept: string;
+  summaryPassKept: string;
 }
 
 export const translations: Record<Lang, Messages> = {
@@ -212,6 +227,25 @@ export const translations: Record<Lang, Messages> = {
     pollFound: (chatId: string, who: string) => `Đã bắt được Chat ID: ${chatId} (${who})`,
     pollCancelled: "Đã dừng chờ Chat ID.",
     scanHwError: (err: string) => `[UI] Lỗi quét thiết bị: ${err}`,
+    readConfigBtn: "Đọc cấu hình từ ESP",
+    readingConfigBtn: "Đang đọc ESP...",
+    readConfigOk: (hasToken: boolean) =>
+      hasToken
+        ? "Đã đọc cấu hình lưu trên ESP (mật khẩu WiFi và Bot Token được giữ kín — để trống nếu không muốn đổi)."
+        : "Đã đọc cấu hình lưu trên ESP. Hãy nhập Bot Token mới trước khi cập nhật.",
+    readConfigEmpty: "Mạch ESP này chưa có cấu hình lưu sẵn.",
+    factoryResetBtn: "Factory Reset ESP",
+    resetModalTitle: "Xác nhận Factory Reset mạch ESP8266",
+    resetModalDesc:
+      "Thao tác này sẽ xóa toàn bộ cấu hình WiFi, MAC, Bot Token, Chat ID và mật khẩu SoftAP trên bộ nhớ LittleFS của mạch, rồi khởi động lại về chế độ cài đặt ban đầu.",
+    resetConfirmBtn: "Xác nhận xóa sạch cấu hình",
+    resettingBtn: "Đang reset ESP...",
+    resetDoneMsg: "Đã xóa sạch cấu hình trên ESP8266. Mạch đang khởi động lại vào chế độ cài đặt.",
+    tokenStoredPlaceholder: "Đã lưu sẵn trên ESP — bỏ trống để giữ nguyên",
+    passStoredPlaceholder: "Đã lưu sẵn trên ESP — bỏ trống để giữ nguyên",
+    tokenReentryNeededBadge: "Cần nhập lại Token",
+    summaryTokenKept: "(Giữ Bot Token đã lưu trên ESP)",
+    summaryPassKept: "(Giữ mật khẩu WiFi đã lưu trên ESP)",
   },
   en: {
     windowTitle: "ESP8266 WOL Flasher & Setup",
@@ -309,5 +343,24 @@ export const translations: Record<Lang, Messages> = {
     pollFound: (chatId: string, who: string) => `Detected Chat ID: ${chatId} (${who})`,
     pollCancelled: "Stopped waiting for Chat ID.",
     scanHwError: (err: string) => `[UI] Hardware scan failed: ${err}`,
+    readConfigBtn: "Read Config from ESP",
+    readingConfigBtn: "Reading ESP...",
+    readConfigOk: (hasToken: boolean) =>
+      hasToken
+        ? "Loaded config from ESP (WiFi password and Bot Token are masked — leave blank to keep existing values)."
+        : "Loaded config from ESP. Enter a Bot Token before updating.",
+    readConfigEmpty: "This ESP board has no saved configuration yet.",
+    factoryResetBtn: "Factory Reset ESP",
+    resetModalTitle: "Confirm ESP8266 Factory Reset",
+    resetModalDesc:
+      "This erases all saved WiFi, MAC, Bot Token, Chat ID, and SoftAP password data from LittleFS and reboots the board into setup mode.",
+    resetConfirmBtn: "Erase Config & Reset",
+    resettingBtn: "Resetting ESP...",
+    resetDoneMsg: "ESP8266 configuration erased. Board is rebooting into setup mode.",
+    tokenStoredPlaceholder: "Saved on ESP — leave blank to keep",
+    passStoredPlaceholder: "Saved on ESP — leave blank to keep",
+    tokenReentryNeededBadge: "Token re-entry required",
+    summaryTokenKept: "(Keep stored Bot Token on ESP)",
+    summaryPassKept: "(Keep stored WiFi password on ESP)",
   },
 };

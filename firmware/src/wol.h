@@ -72,7 +72,7 @@ public:
             return false;
         }
 
-        const uint16_t probePorts[3] = {445, 135, 3389};
+        const uint16_t probePorts[4] = {445, 135, 3389, 22};
         WiFiClient probe;
         probe.setTimeout(600);
 

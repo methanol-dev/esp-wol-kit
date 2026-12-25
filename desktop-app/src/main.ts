@@ -41,6 +41,18 @@ interface ProvisionResult {
   mac: string;
 }
 
+interface DeviceConfigResult {
+  ssid: string;
+  mac: string;
+  pc_name: string;
+  pc_ip: string;
+  chat_id: string;
+  api_base: string;
+  lang: string;
+  has_pass: boolean;
+  has_token: boolean;
+}
+
 interface WolCheckResult {
   fast_startup_enabled: boolean | null;
   has_usb_serial_driver: boolean;
@@ -65,7 +77,8 @@ const MAC_REGEX = /^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$/;
 const IPV4_REGEX = /^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/;
 const BOT_TOKEN_REGEX = /^\d{1,16}:[A-Za-z0-9_-]{15,75}$/;
 const CHAT_ID_REGEX = /^-?[1-9]\d{0,21}$/;
-const APP_VERSION = "1.2.1";
+const APP_VERSION = "1.3.0";
+const DEFAULT_API_BASE = "https://api.telegram.org";
 
 let verifyGeneration = 0;
 let pollGeneration = 0;
@@ -106,6 +119,17 @@ const state = {
   wolFixResult: null as WolFixResult | null,
   wolFixError: "",
   applyingWolFix: false,
+  deviceHasPass: false,
+  deviceHasToken: false,
+  loadedChatId: "",
+  loadedApiBase: DEFAULT_API_BASE,
+  readingConfig: false,
+  readConfigMsg: "",
+  readConfigError: "",
+  showResetModal: false,
+  resettingDevice: false,
+  resetError: "",
+  resetSuccess: "",
 };
 
 function t() {
@@ -146,10 +170,24 @@ function isValidOptionalApiBase(): boolean {
   return !/[\s@?#'"\\]/.test(base);
 }
 
+function normalizeApiBase(raw: string): string {
+  const cleaned = raw.trim().replace(/\/+$/, "");
+  return cleaned.length > 0 ? cleaned : DEFAULT_API_BASE;
+}
+
+function needsBotTokenReentry(): boolean {
+  if (!state.deviceHasToken) return true;
+  if (state.chatId.trim() !== state.loadedChatId.trim()) return true;
+  return normalizeApiBase(state.apiBase) !== normalizeApiBase(state.loadedApiBase);
+}
+
 function isStep2Valid(): boolean {
+  const token = state.botToken.trim();
+  const tokenOk =
+    token.length > 0 ? BOT_TOKEN_REGEX.test(token) : !needsBotTokenReentry();
   return (
     state.ssid.trim().length > 0 &&
-    BOT_TOKEN_REGEX.test(state.botToken.trim()) &&
+    tokenOk &&
     CHAT_ID_REGEX.test(state.chatId.trim()) &&
     isValidOptionalPcIp() &&
     isValidOptionalApiBase()
@@ -410,6 +448,96 @@ async function applyWolFix() {
   }
 }
 
+async function readConfigFromEsp() {
+  if (!state.selectedPort) return;
+  state.readingConfig = true;
+  state.readConfigMsg = "";
+  state.readConfigError = "";
+  state.resetSuccess = "";
+  render();
+  try {
+    const res = await invoke<DeviceConfigResult>("read_esp_config", {
+      portName: state.selectedPort,
+      lang: state.lang,
+    });
+    const hasSaved = Boolean(res.ssid || res.mac || res.chat_id);
+    if (!hasSaved) {
+      state.deviceHasPass = false;
+      state.deviceHasToken = false;
+      state.loadedChatId = "";
+      state.loadedApiBase = DEFAULT_API_BASE;
+      state.readConfigMsg = t().readConfigEmpty;
+    } else {
+      state.ssid = res.ssid;
+      state.pcName = res.pc_name || "My PC";
+      state.pcIp = res.pc_ip || "";
+      state.pcIpEdited = true;
+      state.chatId = res.chat_id;
+      const normApi = normalizeApiBase(res.api_base);
+      state.apiBase = normApi === DEFAULT_API_BASE ? "" : normApi;
+      state.pass = "";
+      state.botToken = "";
+      verifyGeneration++;
+      state.verifyingBot = false;
+      state.botUsername = "";
+      state.botVerifyError = "";
+      state.deviceHasPass = res.has_pass;
+      state.deviceHasToken = res.has_token;
+      state.loadedChatId = res.chat_id;
+      state.loadedApiBase = normApi;
+
+      if (res.mac) {
+        const normMac = normalizeMac(res.mac);
+        const match = state.adapters.find(
+          (a) => normalizeMac(a.mac) === normMac
+        );
+        if (match) {
+          state.manualMacMode = false;
+          state.selectedAdapterName = match.name;
+          state.mac = match.mac;
+        } else {
+          state.manualMacMode = true;
+          state.mac = normMac;
+        }
+      }
+      state.readConfigMsg = t().readConfigOk(res.has_token);
+    }
+  } catch (err) {
+    state.readConfigError = String(err);
+  } finally {
+    state.readingConfig = false;
+    render();
+  }
+}
+
+async function confirmFactoryReset() {
+  if (!state.selectedPort) return;
+  state.resettingDevice = true;
+  state.resetError = "";
+  render();
+  try {
+    await invoke("factory_reset_esp", {
+      portName: state.selectedPort,
+      lang: state.lang,
+    });
+    state.deviceHasPass = false;
+    state.deviceHasToken = false;
+    state.loadedChatId = "";
+    state.loadedApiBase = DEFAULT_API_BASE;
+    state.pass = "";
+    state.botToken = "";
+    state.readConfigMsg = "";
+    state.readConfigError = "";
+    state.showResetModal = false;
+    state.resetSuccess = t().resetDoneMsg;
+  } catch (err) {
+    state.resetError = String(err);
+  } finally {
+    state.resettingDevice = false;
+    render();
+  }
+}
+
 function renderStep1(): string {
   const m = t();
   const hasEsp = state.ports.some((p) => p.is_esp_likely);
@@ -452,6 +580,43 @@ function renderStep1(): string {
         )}</button>
       </div>
     </div>
+
+    <div class="device-tools-row">
+      <button type="button" class="btn-secondary btn-sm" id="btnReadEspConfig" ${
+        !state.selectedPort ||
+        state.readingConfig ||
+        state.resettingDevice ||
+        state.flashing
+          ? "disabled"
+          : ""
+      }>${escapeHtml(
+        state.readingConfig ? m.readingConfigBtn : m.readConfigBtn
+      )}</button>
+      <button type="button" class="btn-ghost btn-sm" id="btnOpenResetModal" ${
+        !state.selectedPort ||
+        state.readingConfig ||
+        state.resettingDevice ||
+        state.flashing
+          ? "disabled"
+          : ""
+      }>${escapeHtml(m.factoryResetBtn)}</button>
+    </div>
+
+    ${
+      state.readConfigMsg
+        ? `<div class="alert alert-info">${escapeHtml(state.readConfigMsg)}</div>`
+        : ""
+    }
+    ${
+      state.readConfigError
+        ? `<div class="alert alert-danger">${escapeHtml(state.readConfigError)}</div>`
+        : ""
+    }
+    ${
+      state.resetSuccess
+        ? `<div class="alert alert-success">${escapeHtml(state.resetSuccess)}</div>`
+        : ""
+    }
 
     ${
       state.ports.length === 0
@@ -546,7 +711,7 @@ function renderStep2(): string {
         <input id="passInput" type="${
           state.showPass ? "text" : "password"
         }" autocomplete="off" value="${escapeHtml(state.pass)}" maxlength="64" placeholder="${escapeHtml(
-    m.wifiPassPlaceholder
+    state.deviceHasPass ? m.passStoredPlaceholder : m.wifiPassPlaceholder
   )}" />
         <button class="btn-secondary btn-sm" id="btnTogglePass">${escapeHtml(
           state.showPass ? m.hidePass : m.showPass
@@ -556,7 +721,7 @@ function renderStep2(): string {
 
     <details>
       <summary>${escapeHtml(m.botGuideSummary)}</summary>
-      <ol style="margin:8px 0 0;padding-left:18px;line-height:1.6;color:#cbd5e1">
+      <ol class="guide-steps">
         ${m.botGuideStepsHtml}
       </ol>
     </details>
@@ -573,20 +738,28 @@ function renderStep2(): string {
             ? `<span class="badge badge-err">${escapeHtml(
                 m.tokenErrorBadge
               )}</span>`
+            : state.deviceHasToken && !state.botToken.trim() && needsBotTokenReentry()
+            ? `<span class="badge badge-warn">${escapeHtml(
+                m.tokenReentryNeededBadge
+              )}</span>`
             : ""
         }
       </label>
       <div class="row">
         <input id="tokenInput" autocomplete="off" value="${escapeHtml(
           state.botToken
-        )}" maxlength="95" placeholder="123456789:AAH..." />
+        )}" maxlength="95" placeholder="${escapeHtml(
+          state.deviceHasToken
+            ? m.tokenStoredPlaceholder
+            : "123456789:AAH..."
+        )}" />
         <button class="btn-secondary btn-sm" id="btnVerifyToken" ${
           state.verifyingBot ? "disabled" : ""
         }>${escapeHtml(state.verifyingBot ? m.checkingBtn : m.verifyBtn)}</button>
       </div>
       ${
         state.botVerifyError
-          ? `<div style="color:#f87171;font-size:12px;margin-top:4px">${escapeHtml(
+          ? `<div class="field-error">${escapeHtml(
               state.botVerifyError
             )}</div>`
           : ""
@@ -681,10 +854,15 @@ function renderStep3(): string {
         state.pcIp.trim() || m.disabledLabel
       )}</div>
       <div class="summary-key">${escapeHtml(m.summaryWifi)}</div>
-      <div class="summary-val">${escapeHtml(state.ssid)}</div>
+      <div class="summary-val">${escapeHtml(state.ssid)}${
+        !state.pass && state.deviceHasPass ? ` ${escapeHtml(m.summaryPassKept)}` : ""
+      }</div>
       <div class="summary-key">${escapeHtml(m.summaryBot)}</div>
       <div class="summary-val">${escapeHtml(
-        state.botUsername || m.botUnverified
+        state.botUsername ||
+          (!state.botToken.trim() && state.deviceHasToken
+            ? m.summaryTokenKept
+            : m.botUnverified)
       )} — Chat ID: ${escapeHtml(state.chatId)}</div>
       ${
         state.apiBase.trim()
@@ -762,8 +940,8 @@ function renderWolModal(): string {
   return `
     <div class="modal-backdrop">
       <div class="modal-card">
-        <h3 style="margin:0 0 8px">${escapeHtml(m.wolModalTitle)}</h3>
-        <p style="margin:0 0 12px;font-size:12.5px;color:#94a3b8">
+        <h3>${escapeHtml(m.wolModalTitle)}</h3>
+        <p class="modal-desc">
           ${escapeHtml(m.wolModalDesc)}
         </p>
 
@@ -830,6 +1008,37 @@ function renderWolModal(): string {
   `;
 }
 
+function renderResetModal(): string {
+  if (!state.showResetModal) return "";
+  const m = t();
+  return `
+    <div class="modal-backdrop">
+      <div class="modal-card">
+        <h3>${escapeHtml(m.resetModalTitle)}</h3>
+        <p class="modal-desc">${escapeHtml(m.resetModalDesc)}</p>
+        <div class="alert alert-warn">
+          <b>COM:</b> <code>${escapeHtml(state.selectedPort)}</code>
+        </div>
+        ${
+          state.resetError
+            ? `<div class="alert alert-danger">${escapeHtml(state.resetError)}</div>`
+            : ""
+        }
+        <div class="row" style="justify-content:flex-end;margin-top:14px">
+          <button type="button" class="btn-secondary" id="btnCloseResetModal" ${
+            state.resettingDevice ? "disabled" : ""
+          }>${escapeHtml(m.closeBtn)}</button>
+          <button type="button" class="btn-danger" id="btnConfirmReset" ${
+            state.resettingDevice ? "disabled" : ""
+          }>${escapeHtml(
+            state.resettingDevice ? m.resettingBtn : m.resetConfirmBtn
+          )}</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function render() {
   const m = t();
   document.title = m.windowTitle;
@@ -886,6 +1095,7 @@ function render() {
       </div>
     </div>
     ${renderWolModal()}
+    ${renderResetModal()}
   `;
 
   bindEvents();
@@ -921,6 +1131,29 @@ function bindEvents() {
   document
     .querySelector("#btnRefreshHw")
     ?.addEventListener("click", refreshHardware);
+
+  document
+    .querySelector("#btnReadEspConfig")
+    ?.addEventListener("click", readConfigFromEsp);
+
+  document
+    .querySelector("#btnOpenResetModal")
+    ?.addEventListener("click", () => {
+      state.resetError = "";
+      state.showResetModal = true;
+      render();
+    });
+
+  document
+    .querySelector("#btnCloseResetModal")
+    ?.addEventListener("click", () => {
+      state.showResetModal = false;
+      render();
+    });
+
+  document
+    .querySelector("#btnConfirmReset")
+    ?.addEventListener("click", confirmFactoryReset);
 
   document
     .querySelector<HTMLSelectElement>("#adapterSelect")

@@ -65,6 +65,19 @@ pub struct ProvisionResult {
     pub mac: String,
 }
 
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct DeviceConfigResult {
+    pub ssid: String,
+    pub mac: String,
+    pub pc_name: String,
+    pub pc_ip: String,
+    pub chat_id: String,
+    pub api_base: String,
+    pub lang: String,
+    pub has_pass: bool,
+    pub has_token: bool,
+}
+
 pub fn slip_encode(payload: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(payload.len() + 8);
     out.push(SLIP_END);
@@ -525,25 +538,11 @@ fn map_esp_ack_error(code: &str, raw_msg: &str, en: bool) -> String {
     }
 }
 
-pub fn provision_config<F, L>(
+fn open_and_ping_esp<L: FnMut(&str)>(
     port_name: &str,
-    cfg: &ProvisionConfigInput,
     en: bool,
-    mut on_progress: F,
-    mut on_log: L,
-) -> Result<ProvisionResult, String>
-where
-    F: FnMut(u8, &str),
-    L: FnMut(&str),
-{
-    on_progress(
-        70,
-        t(
-            en,
-            "Đang kết nối giao thức cấu hình ESP...",
-            "Connecting to ESP configuration protocol...",
-        ),
-    );
+    on_log: &mut L,
+) -> Result<Box<dyn SerialPort>, String> {
     let mut port = serialport::new(port_name, 115_200)
         .timeout(Duration::from_millis(200))
         .open()
@@ -633,6 +632,142 @@ where
         )
         .to_string());
     }
+
+    Ok(port)
+}
+
+fn read_next_ack(port: &mut dyn SerialPort, timeout: Duration, en: bool) -> Result<String, String> {
+    let deadline = Instant::now() + timeout;
+    let mut raw_buf: Vec<u8> = Vec::with_capacity(256);
+
+    while Instant::now() < deadline {
+        let mut tmp = [0u8; 256];
+        match port.read(&mut tmp) {
+            Ok(n) if n > 0 => {
+                for line in push_serial_bytes(&mut raw_buf, &tmp[..n]) {
+                    if let Some(ack_json) = line.strip_prefix("ACK:") {
+                        return Ok(ack_json.to_string());
+                    }
+                }
+            }
+            Ok(_) => {}
+            Err(ref e)
+                if e.kind() == std::io::ErrorKind::TimedOut
+                    || e.kind() == std::io::ErrorKind::WouldBlock => {}
+            Err(e) => {
+                return Err(format!(
+                    "{}: {e}",
+                    t(
+                        en,
+                        "Mất kết nối Serial khi chờ phản hồi ESP",
+                        "Serial connection lost while waiting for ESP reply"
+                    )
+                ));
+            }
+        }
+    }
+
+    Err(t(
+        en,
+        "Hết thời gian chờ phản hồi ACK từ ESP8266",
+        "Timed out waiting for ACK from ESP8266",
+    )
+    .to_string())
+}
+
+pub fn parse_device_config_ack(ack_json: &str, en: bool) -> Result<DeviceConfigResult, String> {
+    let v: serde_json::Value = serde_json::from_str(ack_json).map_err(|e| {
+        format!(
+            "{}: {e}",
+            t(en, "Phản hồi ACK lỗi JSON", "Malformed ACK JSON")
+        )
+    })?;
+    if v["ok"].as_bool() != Some(true) {
+        let code = v["code"].as_str().unwrap_or("");
+        let raw_msg = v["msg"].as_str().unwrap_or("");
+        return Err(map_esp_ack_error(code, raw_msg, en));
+    }
+    Ok(DeviceConfigResult {
+        ssid: v["ssid"].as_str().unwrap_or("").to_string(),
+        mac: v["mac"].as_str().unwrap_or("").to_string(),
+        pc_name: v["pc_name"].as_str().unwrap_or("My PC").to_string(),
+        pc_ip: v["pc_ip"].as_str().unwrap_or("").to_string(),
+        chat_id: v["chat_id"].as_str().unwrap_or("").to_string(),
+        api_base: v["api_base"].as_str().unwrap_or("").to_string(),
+        lang: v["lang"].as_str().unwrap_or("vi").to_string(),
+        has_pass: v["has_pass"].as_bool().unwrap_or(false),
+        has_token: v["has_token"].as_bool().unwrap_or(false),
+    })
+}
+
+pub fn read_esp_config(port_name: &str, en: bool) -> Result<DeviceConfigResult, String> {
+    let mut noop = |_line: &str| {};
+    let mut port = open_and_ping_esp(port_name, en, &mut noop)?;
+    port.clear(serialport::ClearBuffer::Input).ok();
+    port.write_all(b"CFG:{\"cmd\":\"get\"}\n").map_err(|e| {
+        format!(
+            "{}: {e}",
+            t(en, "Lỗi gửi lệnh đọc cấu hình", "Failed to send get command")
+        )
+    })?;
+    port.flush().ok();
+    let ack_json = read_next_ack(port.as_mut(), Duration::from_secs(6), en)?;
+    parse_device_config_ack(&ack_json, en)
+}
+
+pub fn factory_reset_esp(port_name: &str, en: bool) -> Result<(), String> {
+    let mut noop = |_line: &str| {};
+    let mut port = open_and_ping_esp(port_name, en, &mut noop)?;
+    port.clear(serialport::ClearBuffer::Input).ok();
+    port.write_all(b"CFG:{\"cmd\":\"factory_reset\"}\n")
+        .map_err(|e| {
+            format!(
+                "{}: {e}",
+                t(
+                    en,
+                    "Lỗi gửi lệnh Factory Reset",
+                    "Failed to send factory_reset command"
+                )
+            )
+        })?;
+    port.flush().ok();
+    let ack_json = read_next_ack(port.as_mut(), Duration::from_secs(6), en)?;
+    let v: serde_json::Value = serde_json::from_str(&ack_json).map_err(|e| {
+        format!(
+            "{}: {e}",
+            t(en, "Phản hồi ACK lỗi JSON", "Malformed ACK JSON")
+        )
+    })?;
+    if v["ok"].as_bool() == Some(true) {
+        Ok(())
+    } else {
+        let code = v["code"].as_str().unwrap_or("");
+        let raw_msg = v["msg"].as_str().unwrap_or("");
+        Err(map_esp_ack_error(code, raw_msg, en))
+    }
+}
+
+pub fn provision_config<F, L>(
+    port_name: &str,
+    cfg: &ProvisionConfigInput,
+    en: bool,
+    mut on_progress: F,
+    mut on_log: L,
+) -> Result<ProvisionResult, String>
+where
+    F: FnMut(u8, &str),
+    L: FnMut(&str),
+{
+    on_progress(
+        70,
+        t(
+            en,
+            "Đang kết nối giao thức cấu hình ESP...",
+            "Connecting to ESP configuration protocol...",
+        ),
+    );
+    let mut port = open_and_ping_esp(port_name, en, &mut on_log)?;
+    let mut raw_buf: Vec<u8> = Vec::with_capacity(256);
 
     on_progress(
         78,
@@ -858,5 +993,40 @@ mod tests {
         let lines = push_serial_bytes(&mut buf, &sample[14..]);
         assert_eq!(lines, vec!["ACK:{\"msg\":\"Đã lưu\"}"]);
         assert!(buf.is_empty());
+    }
+
+    #[test]
+    fn parses_populated_and_empty_device_config_ack() {
+        let populated = r#"{
+            "ok": true,
+            "ssid": "Home24G",
+            "mac": "AA:BB:CC:DD:EE:FF",
+            "pc_name": "PC Nha",
+            "pc_ip": "192.168.1.100",
+            "chat_id": "987654321",
+            "api_base": "https://api.telegram.org",
+            "lang": "vi",
+            "has_pass": true,
+            "has_token": true
+        }"#;
+        let parsed = parse_device_config_ack(populated, false).expect("populated");
+        assert_eq!(parsed.ssid, "Home24G");
+        assert_eq!(parsed.mac, "AA:BB:CC:DD:EE:FF");
+        assert_eq!(parsed.pc_name, "PC Nha");
+        assert_eq!(parsed.pc_ip, "192.168.1.100");
+        assert_eq!(parsed.chat_id, "987654321");
+        assert_eq!(parsed.api_base, "https://api.telegram.org");
+        assert_eq!(parsed.lang, "vi");
+        assert!(parsed.has_pass);
+        assert!(parsed.has_token);
+
+        let empty = r#"{"ok":true,"ssid":"","mac":"","pc_name":"My PC","pc_ip":"","chat_id":"","api_base":"https://api.telegram.org","lang":"en","has_pass":false,"has_token":false}"#;
+        let parsed_empty = parse_device_config_ack(empty, true).expect("empty");
+        assert!(parsed_empty.ssid.is_empty());
+        assert!(!parsed_empty.has_pass);
+        assert!(!parsed_empty.has_token);
+
+        let err = r#"{"ok":false,"code":"BAD_JSON","msg":"bad"}"#;
+        assert!(parse_device_config_ack(err, true).is_err());
     }
 }
