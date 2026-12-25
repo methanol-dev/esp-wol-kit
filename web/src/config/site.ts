@@ -3,7 +3,7 @@ export const SITE = {
   title: "ESP-WOL-Kit — Tự Làm Bộ Bật Máy Tính Từ Xa Qua Telegram",
   url: (import.meta.env.PUBLIC_SITE_URL || "https://wol.methanol.io.vn").replace(/\/$/, ""),
   locale: "vi_VN",
-  version: "1.2.1",
+  version: "1.3.0",
   githubRepo: "https://github.com/methanol-dev/esp-wol-kit",
   githubIssues: "https://github.com/methanol-dev/esp-wol-kit/issues",
   zaloPhone: "0333786867",
@@ -13,15 +13,15 @@ export const SITE = {
 
 export const DOWNLOADS = {
   portableExe:
-    "https://github.com/methanol-dev/esp-wol-kit/releases/download/v1.2.1/ESP-WOL-Flasher-Portable-x64.exe",
+    "https://github.com/methanol-dev/esp-wol-kit/releases/download/v1.3.0/ESP-WOL-Flasher-Portable-x64.exe",
   installerExe:
-    "https://github.com/methanol-dev/esp-wol-kit/releases/download/v1.2.1/ESP.WOL.Flasher_1.2.1_x64-setup.exe",
+    "https://github.com/methanol-dev/esp-wol-kit/releases/download/v1.3.0/ESP.WOL.Flasher_1.3.0_x64-setup.exe",
   firmwareBin:
-    "https://github.com/methanol-dev/esp-wol-kit/releases/download/v1.2.1/esp8266-wol-firmware.bin",
+    "https://github.com/methanol-dev/esp-wol-kit/releases/download/v1.3.0/esp8266-wol-firmware.bin",
   sha256Sums:
-    "https://github.com/methanol-dev/esp-wol-kit/releases/download/v1.2.1/SHA256SUMS.txt",
+    "https://github.com/methanol-dev/esp-wol-kit/releases/download/v1.3.0/SHA256SUMS.txt",
   releasePage:
-    "https://github.com/methanol-dev/esp-wol-kit/releases/tag/v1.2.1",
+    "https://github.com/methanol-dev/esp-wol-kit/releases/tag/v1.3.0",
 };
 
 export const AFFILIATE_DISCLOSURE =
