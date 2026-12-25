@@ -42,6 +42,15 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#0b1120" />
     <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
+    <meta name="google-adsense-account" content={SITE.adsenseClient} />
+    {!noindex && (
+      <script
+        is:inline
+        async
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsenseClient}`}
+        crossorigin="anonymous"
+      ></script>
+    )}
 
     <meta property="og:locale" content={SITE.locale} />
     <meta property="og:type" content={ogType} />
