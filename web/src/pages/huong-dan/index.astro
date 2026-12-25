@@ -24,20 +24,19 @@ const jsonLd = {
         <a href="/">Trang chủ</a> <span>/</span> <span>Hướng dẫn</span>
       </div>
 
-      <div class="section-head" style="text-align:left;max-width:740px;margin:0 0 32px">
-        <span class="badge badge-info">Tài liệu kỹ thuật miễn phí</span>
-        <h1 style="font-size:clamp(28px,4vw,38px);margin:12px 0 10px">
-          Hướng dẫn Wake-on-LAN &amp; Bật PC Từ Xa
-        </h1>
-        <p>
+      <header class="page-header">
+        <p class="sec-kicker">TÀI LIỆU KỸ THUẬT // 04 BÀI VIẾT</p>
+        <h1>Hướng dẫn Wake-on-LAN &amp; Bật PC Từ Xa</h1>
+        <p class="sec-lead">
           Làm đúng checklist BIOS và Windows bên dưới để đảm bảo 100% máy tính bật lên ngay lần đầu bấm nút Telegram.
         </p>
-      </div>
+      </header>
 
       <div class="grid-2">
-        {GUIDES.map((g) => (
+        {GUIDES.map((g, i) => (
           <a href={g.slug} class="guide-card">
             <div class="guide-meta">
+              <span class="guide-code">{`DOC-${String(i + 1).padStart(2, "0")}`}</span>
               <span class="badge badge-info">{g.category}</span>
               <span>{g.readingTime}</span>
             </div>

@@ -42,7 +42,13 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#0b1120" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    />
+    <meta name="theme-color" content="#f4f1ea" />
     <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
     <meta name="google-adsense-account" content={SITE.adsenseClient} />
     {!noindex && (
@@ -81,16 +87,17 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       <div class="container">
         <div class="nav-inner">
           <a href="/" class="brand">
-            <img src="/favicon.svg" alt="ESP-WOL-Kit" class="brand-mark" width="32" height="32" />
+            <img src="/favicon.svg" alt="ESP-WOL-Kit" class="brand-mark" width="30" height="30" />
             <span>ESP-<span class="brand-accent">WOL</span>-Kit</span>
+            <span class="brand-ver">v{SITE.version}</span>
           </a>
 
           <nav class="nav-links" aria-label="Điều hướng chính">
-            <a href="/#tinh-nang">Cách hoạt động</a>
-            <a href="/#linh-kien">Linh kiện ~60K</a>
+            <a href="/#tinh-nang">Cơ chế</a>
             <a href="/#so-sanh">So sánh</a>
+            <a href="/#linh-kien">Linh kiện</a>
             <a href="/huong-dan/">Hướng dẫn</a>
-            <a href="/download/">Tải Tool v{SITE.version}</a>
+            <a href="/download/">Tải Tool</a>
           </nav>
 
           <div class="nav-cta-wrap">
@@ -103,12 +110,12 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 
         <nav class="mobile-nav" id="mobileNav" aria-label="Menu di động">
           <a href="/">Trang chủ</a>
-          <a href="/#tinh-nang">Cách hoạt động</a>
+          <a href="/#tinh-nang">Cơ chế &amp; Cài đặt</a>
+          <a href="/#so-sanh">So sánh phần cứng</a>
           <a href="/#linh-kien">Linh kiện ~60K</a>
-          <a href="/#so-sanh">So sánh</a>
           <a href="/huong-dan/">Hướng dẫn BIOS &amp; WOL</a>
           <a href="/download/">Tải Tool Windows v{SITE.version}</a>
-          <a href="/#linh-kien" class="btn btn-shopee btn-sm">Mua linh kiện ~60K</a>
+          <a href="/#linh-kien" class="btn btn-shopee btn-sm">Linh kiện ~60K</a>
         </nav>
       </div>
     </header>
@@ -124,12 +131,13 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
             <a href="/" class="brand" style="margin-bottom:10px">
               <img src="/favicon.svg" alt="ESP-WOL-Kit" class="brand-mark" width="28" height="28" />
               <span>ESP-<span class="brand-accent">WOL</span>-Kit</span>
+              <span class="brand-ver">v{SITE.version}</span>
             </a>
-            <p style="margin:8px 0 12px;max-width:340px">
+            <p style="margin:8px 0 12px;max-width:360px;color:var(--ink-soft)">
               Dự án DIY mã nguồn mở bật máy tính từ xa qua Telegram dùng mạch ESP8266 (~50K).
               Miễn phí 100% Firmware &amp; Tool Windows <code>.exe</code> tự nạp, tự bắt MAC.
             </p>
-            <p style="margin:0;font-size:12.5px;color:var(--muted)">{AFFILIATE_DISCLOSURE}</p>
+            <p style="margin:0;font-size:12.5px;color:var(--muted);max-width:380px">{AFFILIATE_DISCLOSURE}</p>
           </div>
 
           <div>
@@ -157,8 +165,8 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
         </div>
 
         <div class="footer-bottom">
-          <span>© 2026 {SITE.name}. Phát hành Firmware &amp; Tool v{SITE.version}.</span>
-          <span>Không lưu trữ mật khẩu WiFi trên cloud · Kết nối trực tiếp Telegram Bot API</span>
+          <span>© 2026 {SITE.name} · v{SITE.version} · OPEN SOURCE</span>
+          <span>Không lưu mật khẩu WiFi lên cloud · Telegram Bot API trực tiếp</span>
         </div>
       </div>
     </footer>

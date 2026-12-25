@@ -76,7 +76,7 @@ const jsonLd = [
     </div>
 
     <header class="article-header">
-      <span class="badge badge-info">Khắc phục lỗi · 5 phút đọc</span>
+      <p class="sec-kicker">DOC-03 // KHẮC PHỤC LỖI · 5 PHÚT ĐỌC</p>
       <h1>Sửa lỗi Wake-on-LAN không hoạt động trên Windows 10/11</h1>
       <p class="article-lead">
         90% trường hợp PC đánh thức được từ chế độ <em>Sleep</em> nhưng <strong>Shutdown xong thì im re</strong>
@@ -106,7 +106,7 @@ const jsonLd = [
         Hoặc chạy nhanh bằng PowerShell quyền Admin:
       </p>
       <p>
-        <code>reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Power" /v HiberbootEnabled /t REG_DWORD /d 0 /f</code>
+        <code style="overflow-wrap:anywhere">reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Power" /v HiberbootEnabled /t REG_DWORD /d 0 /f</code>
       </p>
 
       <h2>Bước 2: Bật quyền đánh thức trong Device Manager</h2>

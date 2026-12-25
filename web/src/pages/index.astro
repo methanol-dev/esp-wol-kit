@@ -90,7 +90,9 @@ const jsonLd = [
     <div class="container">
       <div class="hero-grid">
         <div>
-          <span class="badge badge-ok">Mã nguồn mở · Firmware &amp; Tool v{SITE.version} Miễn Phí · VI / EN</span>
+          <div class="hero-kicker">
+            MÃ NGUỒN MỞ // FIRMWARE &amp; TOOL v{SITE.version} MIỄN PHÍ // VI &amp; EN
+          </div>
           <h1 class="hero-title">
             Tự Làm Bộ Bật PC Từ Xa Qua <span class="hl">Telegram</span> — Chỉ ~60K, Không Tháo Thùng Máy
           </h1>
@@ -101,30 +103,48 @@ const jsonLd = [
           </p>
 
           <div class="hero-actions">
-            <a href="/download/" class="btn btn-primary btn-lg">Tải Tool Miễn Phí v{SITE.version}</a>
-            <a href="#linh-kien" class="btn btn-shopee btn-lg">Mua linh kiện ~60K (Shopee)</a>
+            <a href="/download/" class="btn btn-primary btn-lg">
+              Tải Tool Miễn Phí v{SITE.version}
+            </a>
+            <a href="#linh-kien" class="btn btn-shopee btn-lg">
+              Mua linh kiện ~60K (Shopee)
+            </a>
           </div>
 
-          <div class="trust-row">
-            <span class="trust-item"><span class="trust-dot"></span>100% Miễn phí Tool &amp; Firmware</span>
-            <span class="trust-item"><span class="trust-dot"></span>Không cần Arduino IDE / biết code</span>
-            <span class="trust-item"><span class="trust-dot"></span>Không tháo vỏ PC</span>
-            <span class="trust-item"><span class="trust-dot"></span>Cúp điện có lại không tự bật</span>
+          <div class="spec-strip" aria-label="Thông số nổi bật">
+            <div class="spec-strip-item">
+              <div class="spec-strip-k">Chi phí</div>
+              <div class="spec-strip-v">~60K</div>
+            </div>
+            <div class="spec-strip-item">
+              <div class="spec-strip-k">Điện chờ</div>
+              <div class="spec-strip-v">&lt; 0.5W</div>
+            </div>
+            <div class="spec-strip-item">
+              <div class="spec-strip-k">Tháo máy</div>
+              <div class="spec-strip-v">Không</div>
+            </div>
+            <div class="spec-strip-item">
+              <div class="spec-strip-k">Cúp điện</div>
+              <div class="spec-strip-v">An toàn</div>
+            </div>
           </div>
         </div>
 
-        <!-- Interactive Telegram Demo -->
+        <!-- Interactive Telegram Hardware Console -->
         <div>
-          <div class="tg-phone" aria-label="Mô phỏng điều khiển bật PC qua Telegram">
+          <div class="tg-console" aria-label="Mô phỏng điều khiển bật PC qua Telegram">
             <div class="tg-topbar">
               <div class="tg-bot-id">
-                <div class="tg-avatar">⚡</div>
+                <span class="tg-led" id="demoLed" aria-hidden="true"></span>
                 <div>
                   <div class="tg-bot-name">MyHomeWOL_bot</div>
                   <div class="tg-bot-sub">ESP8266 online · -54 dBm</div>
                 </div>
               </div>
-              <span class="pc-status-pill" id="demoPcStatus" aria-live="polite">PC: Đang tắt</span>
+              <span class="pc-status-pill" id="demoPcStatus" aria-live="polite">
+                PC: Đang tắt
+              </span>
             </div>
 
             <div class="tg-chat" id="demoChat" aria-live="polite">
@@ -134,15 +154,48 @@ MAC: AA:BB:CC:DD:EE:FF
 IP ESP: 192.168.1.50
 WiFi: -54 dBm
 
-Bấm nút bên dưới để bật máy:</div>
+Chọn lệnh điều khiển bên dưới:</div>
             </div>
 
             <div class="tg-kb">
-              <button type="button" class="tg-btn" id="btnDemoWake">⚡ Bật PC Nhà</button>
-              <button type="button" class="tg-btn secondary" id="btnDemoStatus">📡 Trạng thái ESP</button>
+              <button type="button" class="tg-btn" id="btnDemoWake">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="square"
+                  stroke-linejoin="miter"
+                  aria-hidden="true"
+                >
+                  <path d="M12 2v10" />
+                  <path d="M18.36 6.64a9 9 0 1 1-12.72 0" />
+                </svg>
+                <span>Bật PC Nhà</span>
+              </button>
+              <button type="button" class="tg-btn secondary" id="btnDemoStatus">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="square"
+                  stroke-linejoin="miter"
+                  aria-hidden="true"
+                >
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
+                <span>Trạng thái ESP</span>
+              </button>
             </div>
           </div>
-          <p class="tg-demo-hint">Bấm thử trực tiếp 2 nút Telegram phía trên để xem phản hồi mô phỏng.</p>
+          <p class="tg-demo-hint">
+            Bấm thử trực tiếp 2 nút lệnh phía trên để xem phản hồi mô phỏng từ thiết bị.
+          </p>
         </div>
       </div>
     </div>
@@ -151,18 +204,18 @@ Bấm nút bên dưới để bật máy:</div>
   <!-- Features & Architecture -->
   <section class="section section-alt" id="tinh-nang">
     <div class="container">
-      <div class="section-head">
-        <span class="badge badge-info">Cơ chế hoạt động</span>
+      <div class="sec-head">
+        <div class="sec-kicker">01 // CƠ CHẾ &amp; CÀI ĐẶT</div>
         <h2>3 bước cài đặt — Không cần Arduino IDE hay Python</h2>
-        <p>
+        <p class="sec-lead">
           Mua bất kỳ mạch ESP8266 4MB nào trên Shopee rồi cắm vào PC. Công cụ miễn phí
           <strong>ESP-WOL-Flasher</strong> (<code>.exe</code>) tự nạp firmware, tự bắt MAC và cấu hình trong 3 bước.
         </p>
       </div>
 
-      <div class="grid-3">
-        <article class="card">
-          <div class="step-badge">1</div>
+      <div class="step-ledger">
+        <article class="step-cell">
+          <div class="step-idx">01</div>
           <h3>Cắm USB &amp; Tự bắt MAC</h3>
           <p>
             Cắm ESP vào PC. Tool tự nhận cổng COM (CH340/CP2102/FTDI) và lọc sạch card mạng ảo
@@ -170,8 +223,8 @@ Bấm nút bên dưới để bật máy:</div>
           </p>
         </article>
 
-        <article class="card">
-          <div class="step-badge">2</div>
+        <article class="step-cell">
+          <div class="step-idx">02</div>
           <h3>Nhập WiFi 2.4GHz &amp; Telegram</h3>
           <p>
             Dán Bot Token từ <code>@BotFather</code>, bấm <strong>Tự bắt Chat ID</strong> rồi
@@ -179,57 +232,179 @@ Bấm nút bên dưới để bật máy:</div>
           </p>
         </article>
 
-        <article class="card">
-          <div class="step-badge">3</div>
+        <article class="step-cell">
+          <div class="step-idx">03</div>
           <h3>Nạp &amp; Nhận nút bấm Telegram</h3>
           <p>
             Bấm nạp trong 15 giây. ESP tự kết nối WiFi, xác thực BearSSL TLS và nhắn tin kèm nút
-            <strong>⚡ Bật PC</strong> về thẳng điện thoại của bạn.
+            <strong>Bật PC</strong> về thẳng điện thoại của bạn.
           </p>
         </article>
       </div>
 
       <div class="diagram-card" aria-label="Sơ đồ luồng tín hiệu bật PC từ xa">
-        <svg viewBox="0 0 980 150" width="980" height="150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Điện thoại 4G gửi lệnh qua Telegram tới ESP8266 2.4GHz, sau đó Router gửi Magic Packet qua dây LAN để bật PC">
-          <g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle">
-            <rect x="14" y="28" width="166" height="92" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-            <text x="97" y="64" fill="#f1f5f9" font-size="16" font-weight="700">Điện thoại</text>
-            <text x="97" y="88" fill="#94a3b8" font-size="13">4G / 5G / WiFi</text>
-            <text x="97" y="106" fill="#38bdf8" font-size="11.5" font-weight="600">Bấm nút Telegram</text>
+        <div class="diagram-head">
+          <span>FIG. 01 // LUỒNG TÍN HIỆU WAKE-ON-LAN QUA TELEGRAM</span>
+          <span>TLS 1.2 · UDP:9 · KHÔNG MỞ PORT</span>
+        </div>
+        <div class="diagram-body">
+          <svg
+            viewBox="0 0 980 180"
+            width="980"
+            height="180"
+            xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-label="Điện thoại 4G/5G gửi lệnh qua HTTPS TLS tới Telegram API và ESP8266 2.4GHz, sau đó phát UDP port 9 broadcast Magic Packet qua router để bật PC"
+          >
+            <!-- Drafting border ticks -->
+            <line x1="16" y1="18" x2="964" y2="18" stroke="#d5cfc3" stroke-width="1" />
+            <line x1="16" y1="162" x2="964" y2="162" stroke="#d5cfc3" stroke-width="1" />
+            <line x1="16" y1="14" x2="16" y2="22" stroke="#171715" stroke-width="1.2" />
+            <line x1="964" y1="14" x2="964" y2="22" stroke="#171715" stroke-width="1.2" />
+            <line x1="16" y1="158" x2="16" y2="166" stroke="#171715" stroke-width="1.2" />
+            <line x1="964" y1="158" x2="964" y2="166" stroke="#171715" stroke-width="1.2" />
 
-            <path d="M184 74h42" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 4"/>
-            <polygon points="234,74 224,68 224,80" fill="#38bdf8"/>
+            <!-- Station ticks -->
+            <line x1="87" y1="158" x2="87" y2="166" stroke="#656159" stroke-width="1" />
+            <line x1="287" y1="158" x2="287" y2="166" stroke="#656159" stroke-width="1" />
+            <line x1="521" y1="158" x2="521" y2="166" stroke="#0f6b48" stroke-width="1.5" />
+            <line x1="753" y1="158" x2="753" y2="166" stroke="#656159" stroke-width="1" />
+            <line x1="918" y1="158" x2="918" y2="166" stroke="#d13b15" stroke-width="1.5" />
 
-            <rect x="238" y="28" width="166" height="92" rx="14" fill="#1e293b" stroke="#0284c7" stroke-width="2"/>
-            <text x="321" y="64" fill="#f1f5f9" font-size="16" font-weight="700">Telegram API</text>
-            <text x="321" y="88" fill="#94a3b8" font-size="13">HTTPS / TLS</text>
-            <text x="321" y="106" fill="#4ade80" font-size="11.5" font-weight="600">Không cần mở port</text>
+            <!-- Top scale text -->
+            <text
+              x="16"
+              y="13"
+              fill="#656159"
+              font-family="'JetBrains Mono', Consolas, monospace"
+              font-size="9.5"
+              letter-spacing="0.06em"
+            >
+              WAN / INTERNET
+            </text>
+            <line x1="416" y1="18" x2="416" y2="162" stroke="#d5cfc3" stroke-width="1" stroke-dasharray="3 4" />
+            <text
+              x="426"
+              y="13"
+              fill="#0f6b48"
+              font-family="'JetBrains Mono', Consolas, monospace"
+              font-size="9.5"
+              font-weight="700"
+              letter-spacing="0.06em"
+            >
+              MẠNG LAN NỘI BỘ (KHÔNG CẦN MỞ PORT / DDNS)
+            </text>
 
-            <path d="M408 74h42" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 4"/>
-            <polygon points="458,74 448,68 448,80" fill="#38bdf8"/>
+            <!-- Node 1: Phone -->
+            <rect x="16" y="42" width="142" height="92" rx="2" fill="#fbfaf7" stroke="#171715" stroke-width="1.5" />
+            <rect x="16" y="42" width="142" height="4" fill="#171715" />
+            <text x="87" y="74" text-anchor="middle" fill="#171715" font-family="'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700">
+              Điện thoại
+            </text>
+            <text x="87" y="96" text-anchor="middle" fill="#656159" font-family="'JetBrains Mono', Consolas, monospace" font-size="11">
+              4G / 5G / WiFi
+            </text>
+            <text x="87" y="118" text-anchor="middle" fill="#0f6b48" font-family="'JetBrains Mono', Consolas, monospace" font-size="9.5" font-weight="700">
+              BẤM LỆNH BOT
+            </text>
 
-            <rect x="462" y="22" width="182" height="104" rx="14" fill="#0f2538" stroke="#38bdf8" stroke-width="2.5"/>
-            <text x="553" y="58" fill="#38bdf8" font-size="16" font-weight="800">ESP-WOL-Kit</text>
-            <text x="553" y="81" fill="#e2e8f0" font-size="13">ESP8266 (WiFi 2.4GHz)</text>
-            <text x="553" y="100" fill="#4ade80" font-size="11.5" font-weight="600">Kiểm tra Chat ID</text>
-            <text x="553" y="116" fill="#94a3b8" font-size="11">Nguồn USB &lt; 0.5W</text>
+            <!-- Signal 1 -> 2 -->
+            <line x1="158" y1="88" x2="207" y2="88" stroke="#171715" stroke-width="1.5" stroke-dasharray="5 3" />
+            <polygon points="216,88 206,83.5 206,92.5" fill="#171715" />
+            <text x="187" y="77" text-anchor="middle" fill="#171715" font-family="'JetBrains Mono', Consolas, monospace" font-size="9.5" font-weight="700">
+              4G/5G
+            </text>
 
-            <path d="M648 74h42" stroke="#22c55e" stroke-width="2.5"/>
-            <polygon points="698,74 688,68 688,80" fill="#22c55e"/>
-            <text x="670" y="62" fill="#4ade80" font-size="10.5" font-weight="700">UDP 9</text>
+            <!-- Node 2: Telegram API -->
+            <rect x="216" y="42" width="142" height="92" rx="2" fill="#fbfaf7" stroke="#171715" stroke-width="1.5" />
+            <rect x="216" y="42" width="142" height="4" fill="#656159" />
+            <text x="287" y="74" text-anchor="middle" fill="#171715" font-family="'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700">
+              Telegram API
+            </text>
+            <text x="287" y="96" text-anchor="middle" fill="#656159" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5">
+              api.telegram.org
+            </text>
+            <text x="287" y="118" text-anchor="middle" fill="#656159" font-family="'JetBrains Mono', Consolas, monospace" font-size="9.5" font-weight="600">
+              POLLING DỊCH VỤ
+            </text>
 
-            <rect x="702" y="28" width="120" height="92" rx="14" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
-            <text x="762" y="66" fill="#f1f5f9" font-size="15.5" font-weight="700">Router</text>
-            <text x="762" y="90" fill="#94a3b8" font-size="12.5">LAN Broadcast</text>
+            <!-- Signal 2 -> 3 -->
+            <line x1="358" y1="88" x2="425" y2="88" stroke="#0f6b48" stroke-width="1.5" stroke-dasharray="5 3" />
+            <polygon points="434,88 424,83.5 424,92.5" fill="#0f6b48" />
+            <text x="396" y="77" text-anchor="middle" fill="#0f6b48" font-family="'JetBrains Mono', Consolas, monospace" font-size="9.5" font-weight="700">
+              HTTPS TLS
+            </text>
 
-            <path d="M826 74h34" stroke="#22c55e" stroke-width="2.5"/>
-            <polygon points="868,74 858,68 858,80" fill="#22c55e"/>
+            <!-- Node 3: ESP-WOL-Kit -->
+            <rect x="434" y="34" width="174" height="108" rx="2" fill="#e2f1ea" stroke="#0f6b48" stroke-width="2" />
+            <rect x="434" y="34" width="174" height="5" fill="#0f6b48" />
+            <text x="521" y="64" text-anchor="middle" fill="#0a5237" font-family="'JetBrains Mono', Consolas, monospace" font-size="13.5" font-weight="700">
+              ESP-WOL-KIT
+            </text>
+            <text x="521" y="86" text-anchor="middle" fill="#171715" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="600">
+              ESP8266 2.4GHz
+            </text>
+            <text x="521" y="106" text-anchor="middle" fill="#3c3a35" font-family="'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif" font-size="11">
+              Khóa Chat ID cục bộ
+            </text>
+            <text x="521" y="126" text-anchor="middle" fill="#0f6b48" font-family="'JetBrains Mono', Consolas, monospace" font-size="9.5" font-weight="700">
+              USB 5V · &lt; 0.5W
+            </text>
 
-            <rect x="872" y="28" width="94" height="92" rx="14" fill="#052e16" stroke="#22c55e" stroke-width="2"/>
-            <text x="919" y="66" fill="#f1f5f9" font-size="16" font-weight="800">PC</text>
-            <text x="919" y="90" fill="#4ade80" font-size="12" font-weight="700">BẬT LÊN!</text>
-          </g>
-        </svg>
+            <!-- Signal 3 -> 4 -->
+            <line x1="608" y1="88" x2="687" y2="88" stroke="#0f6b48" stroke-width="2" />
+            <polygon points="696,88 686,83 686,93" fill="#0f6b48" />
+            <text x="652" y="77" text-anchor="middle" fill="#0f6b48" font-family="'JetBrains Mono', Consolas, monospace" font-size="9.5" font-weight="700">
+              UDP:9
+            </text>
+            <text x="652" y="104" text-anchor="middle" fill="#656159" font-family="'JetBrains Mono', Consolas, monospace" font-size="9">
+              BROADCAST
+            </text>
+
+            <!-- Node 4: Router -->
+            <rect x="696" y="42" width="114" height="92" rx="2" fill="#fbfaf7" stroke="#171715" stroke-width="1.5" />
+            <rect x="696" y="42" width="114" height="4" fill="#656159" />
+            <text x="753" y="74" text-anchor="middle" fill="#171715" font-family="'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700">
+              Router
+            </text>
+            <text x="753" y="96" text-anchor="middle" fill="#656159" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5">
+              Dây LAN
+            </text>
+            <text x="753" y="118" text-anchor="middle" fill="#656159" font-family="'JetBrains Mono', Consolas, monospace" font-size="9.5" font-weight="600">
+              SWITCH L2
+            </text>
+
+            <!-- Signal 4 -> 5 -->
+            <line x1="810" y1="88" x2="863" y2="88" stroke="#d13b15" stroke-width="2" />
+            <polygon points="872,88 862,83 862,93" fill="#d13b15" />
+            <text x="841" y="77" text-anchor="middle" fill="#d13b15" font-family="'JetBrains Mono', Consolas, monospace" font-size="9.5" font-weight="700">
+              MAGIC
+            </text>
+            <text x="841" y="104" text-anchor="middle" fill="#d13b15" font-family="'JetBrains Mono', Consolas, monospace" font-size="9.5" font-weight="700">
+              PACKET
+            </text>
+
+            <!-- Node 5: PC -->
+            <rect x="872" y="42" width="92" height="92" rx="2" fill="#fbeae4" stroke="#d13b15" stroke-width="2" />
+            <rect x="872" y="42" width="92" height="4" fill="#d13b15" />
+            <text x="918" y="76" text-anchor="middle" fill="#171715" font-family="'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif" font-size="15" font-weight="800">
+              PC
+            </text>
+            <text x="918" y="98" text-anchor="middle" fill="#656159" font-family="'JetBrains Mono', Consolas, monospace" font-size="9.5">
+              Cổng Ethernet
+            </text>
+            <text x="918" y="119" text-anchor="middle" fill="#d13b15" font-family="'JetBrains Mono', Consolas, monospace" font-size="10" font-weight="700">
+              PC WAKE
+            </text>
+
+            <!-- Bottom station labels -->
+            <text x="87" y="176" text-anchor="middle" fill="#656159" font-family="'JetBrains Mono', Consolas, monospace" font-size="8.5">NODE A: CLIENT</text>
+            <text x="287" y="176" text-anchor="middle" fill="#656159" font-family="'JetBrains Mono', Consolas, monospace" font-size="8.5">NODE B: CLOUD API</text>
+            <text x="521" y="176" text-anchor="middle" fill="#0f6b48" font-family="'JetBrains Mono', Consolas, monospace" font-size="8.5" font-weight="700">NODE C: BRIDGE</text>
+            <text x="753" y="176" text-anchor="middle" fill="#656159" font-family="'JetBrains Mono', Consolas, monospace" font-size="8.5">NODE D: SWITCH</text>
+            <text x="918" y="176" text-anchor="middle" fill="#d13b15" font-family="'JetBrains Mono', Consolas, monospace" font-size="8.5" font-weight="700">NODE E: HOST</text>
+          </svg>
+        </div>
       </div>
     </div>
   </section>
@@ -237,10 +412,12 @@ Bấm nút bên dưới để bật máy:</div>
   <!-- Comparison Table -->
   <section class="section" id="so-sanh">
     <div class="container">
-      <div class="section-head">
-        <span class="badge badge-warn">So sánh thực tế</span>
+      <div class="sec-head">
+        <div class="sec-kicker">02 // SO SÁNH PHẦN CỨNG</div>
         <h2>Tại sao nên tự làm ESP-WOL-Kit thay vì Card Tuya hay Ổ cắm WiFi?</h2>
-        <p>Đặt cạnh nhau để bạn thấy rõ độ an toàn, chi phí và độ ổn định khi dùng lâu dài.</p>
+        <p class="sec-lead">
+          Đặt cạnh nhau để bạn thấy rõ độ an toàn, chi phí và độ ổn định khi dùng lâu dài.
+        </p>
       </div>
 
       <div class="table-wrap">
@@ -299,17 +476,32 @@ Bấm nút bên dưới để bật máy:</div>
             <tr>
               <td>Link tham khảo Shopee</td>
               <td class="col-esp">
-                <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="esp8266">
+                <a
+                  href={AFFILIATE_BY_ID.esp8266.shopeeUrl}
+                  target="_blank"
+                  rel="sponsored noopener noreferrer"
+                  data-aff-id="esp8266"
+                >
                   Mua ESP8266 ↗
                 </a>
               </td>
               <td>
-                <a href={AFFILIATE_BY_ID.tuyaPcie.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="tuyaPcie">
+                <a
+                  href={AFFILIATE_BY_ID.tuyaPcie.shopeeUrl}
+                  target="_blank"
+                  rel="sponsored noopener noreferrer"
+                  data-aff-id="tuyaPcie"
+                >
                   Xem Card Tuya ↗
                 </a>
               </td>
               <td>
-                <a href={AFFILIATE_BY_ID.smartPlug.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="smartPlug">
+                <a
+                  href={AFFILIATE_BY_ID.smartPlug.shopeeUrl}
+                  target="_blank"
+                  rel="sponsored noopener noreferrer"
+                  data-aff-id="smartPlug"
+                >
                   Xem Ổ Cắm WiFi ↗
                 </a>
               </td>
@@ -323,10 +515,10 @@ Bấm nút bên dưới để bật máy:</div>
   <!-- Specs -->
   <section class="section section-alt">
     <div class="container">
-      <div class="section-head">
-        <span class="badge badge-info">Thông số kỹ thuật</span>
+      <div class="sec-head">
+        <div class="sec-kicker">03 // THÔNG SỐ KỸ THUẬT</div>
         <h2>Tối ưu RAM, tự phục hồi khi mất WiFi</h2>
-        <p>Thiết kế chạy bền bỉ 24/7, tiêu thụ chưa tới 1kWh điện mỗi năm.</p>
+        <p class="sec-lead">Thiết kế chạy bền bỉ 24/7, tiêu thụ chưa tới 1kWh điện mỗi năm.</p>
       </div>
 
       <div class="spec-grid">
@@ -361,27 +553,30 @@ Bấm nút bên dưới để bật máy:</div>
   <!-- Affiliate BOM -->
   <section class="section" id="linh-kien">
     <div class="container">
-      <div class="section-head">
-        <span class="badge badge-ok">Danh sách linh kiện (BOM)</span>
+      <div class="sec-head">
+        <div class="sec-kicker">04 // DANH SÁCH LINH KIỆN (BOM)</div>
         <h2>Chuẩn bị linh kiện — Tổng chỉ ~60K – 100K</h2>
-        <p>
+        <p class="sec-lead">
           Toàn bộ firmware &amp; Tool Windows hoàn toàn miễn phí. Bạn chỉ cần đặt đúng mạch ESP8266 4MB
           (và cáp data / củ sạc nếu chưa có sẵn ở nhà).
         </p>
       </div>
 
-      <div class="grid-3">
-        {BOM_ITEMS.map((item) => (
-          <article class={`pricing-card ${item.featured ? "featured" : ""}`}>
-            <div class="pricing-top">
-              <h3 class="pricing-name">{item.name}</h3>
+      <div class="bom-grid">
+        {BOM_ITEMS.map((item, idx) => (
+          <article class={`bom-card ${item.featured ? "featured" : ""}`}>
+            <div class="bom-head">
+              <div>
+                <div class="bom-code">BOM-0{idx + 1}</div>
+                <h3 class="bom-name">{item.name}</h3>
+              </div>
               {item.badge && (
                 <span class={`badge badge-${item.badgeTone || "info"}`}>{item.badge}</span>
               )}
             </div>
-            <div class="pricing-price">{item.priceRange}</div>
-            <p class="pricing-tagline">{item.tagline}</p>
-            <ul class="pricing-list">
+            <div class="bom-price">{item.priceRange}</div>
+            <p class="bom-tagline">{item.tagline}</p>
+            <ul class="bom-list">
               {item.points.map((point) => (
                 <li>{point}</li>
               ))}
@@ -411,19 +606,20 @@ Bấm nút bên dưới để bật máy:</div>
         </div>
 
         <div class="grid-2">
-          {ALT_AFFILIATE_ITEMS.map((item) => (
+          {ALT_AFFILIATE_ITEMS.map((item, idx) => (
             <article class="alt-aff-item">
-              <div class="pricing-top">
-                <h3 style="margin:0;font-size:17px">{item.name}</h3>
+              <div class="bom-head">
+                <div>
+                  <div class="bom-code">ALT-0{idx + 1}</div>
+                  <h3 class="bom-name">{item.name}</h3>
+                </div>
                 {item.badge && (
                   <span class={`badge badge-${item.badgeTone || "info"}`}>{item.badge}</span>
                 )}
               </div>
-              <div style="font-size:20px;font-weight:800;color:var(--accent);margin:2px 0 6px">
-                {item.priceRange}
-              </div>
-              <p class="pricing-tagline" style="margin-bottom:12px">{item.tagline}</p>
-              <ul class="pricing-list" style="margin-bottom:16px">
+              <div class="bom-price">{item.priceRange}</div>
+              <p class="bom-tagline">{item.tagline}</p>
+              <ul class="bom-list">
                 {item.points.map((point) => (
                   <li>{point}</li>
                 ))}
@@ -449,11 +645,9 @@ Bấm nút bên dưới để bật máy:</div>
   <!-- DIY Quick Start -->
   <section class="section section-alt" id="bat-dau">
     <div class="container">
-      <div class="diy-start-card">
-        <span class="badge badge-info">Bắt đầu ngay</span>
-        <h2 style="margin:12px 0 0;font-size:clamp(24px,3.4vw,32px)">
-          Có mạch rồi? Bắt đầu nạp trong 15 giây
-        </h2>
+      <div class="cta-band">
+        <div class="sec-kicker">TRIỂN KHAI // 15 GIÂY</div>
+        <h2>Có mạch rồi? Bắt đầu nạp trong 15 giây</h2>
         <p>
           Đặt mua ESP8266 4MB (~50K) → Tải công cụ Windows <strong>ESP-WOL-Flasher</strong> miễn phí →
           Cắm cáp data nạp firmware và bật Wake-on-LAN trong BIOS là xong.
@@ -465,7 +659,12 @@ Bấm nút bên dưới để bật máy:</div>
           <a href="/huong-dan/bat-wake-on-lan-bios/" class="btn btn-secondary btn-lg">
             Xem hướng dẫn bật BIOS
           </a>
-          <a href={SITE.githubRepo} target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-lg">
+          <a
+            href={SITE.githubRepo}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-ghost btn-lg"
+          >
             Mã nguồn GitHub
           </a>
         </div>
@@ -476,22 +675,25 @@ Bấm nút bên dưới để bật máy:</div>
   <!-- SEO Guides -->
   <section class="section">
     <div class="container">
-      <div class="section-head">
-        <span class="badge badge-info">Hướng dẫn kỹ thuật</span>
+      <div class="sec-head">
+        <div class="sec-kicker">05 // HƯỚNG DẪN KỸ THUẬT</div>
         <h2>Tự bật Wake-on-LAN đúng chuẩn trong 5 phút</h2>
-        <p>Đọc nhanh trước khi đặt mạch để chắc chắn máy tính nhà bạn hỗ trợ Wake-on-LAN.</p>
+        <p class="sec-lead">
+          Đọc nhanh trước khi đặt mạch để chắc chắn máy tính nhà bạn hỗ trợ Wake-on-LAN.
+        </p>
       </div>
 
       <div class="grid-2">
-        {GUIDES.map((g) => (
+        {GUIDES.map((g, idx) => (
           <a href={g.slug} class="guide-card">
             <div class="guide-meta">
+              <span class="guide-code">DOC-0{idx + 1}</span>
               <span class="badge badge-info">{g.category}</span>
               <span>{g.readingTime}</span>
             </div>
             <h3>{g.title}</h3>
             <p>{g.description}</p>
-            <span class="guide-more">Xem hướng dẫn →</span>
+            <span class="guide-more">Đọc tài liệu →</span>
           </a>
         ))}
       </div>
@@ -501,8 +703,8 @@ Bấm nút bên dưới để bật máy:</div>
   <!-- FAQ -->
   <section class="section section-alt" id="faq">
     <div class="container">
-      <div class="section-head">
-        <span class="badge badge-ok">Câu hỏi thường gặp</span>
+      <div class="sec-head">
+        <div class="sec-kicker">06 // CÂU HỎI THƯỜNG GẶP</div>
         <h2>Giải đáp nhanh trước khi bắt đầu</h2>
       </div>
 
@@ -518,9 +720,10 @@ Bấm nút bên dưới để bật máy:</div>
   </section>
 
   <script>
-    // Interactive Telegram demo
+    // Interactive Telegram hardware console demo
     const demoChat = document.getElementById("demoChat");
     const demoStatus = document.getElementById("demoPcStatus");
+    const demoLed = document.getElementById("demoLed");
     const btnWake = document.getElementById("btnDemoWake");
     const btnStatus = document.getElementById("btnDemoStatus");
     let demoBusy = false;
@@ -538,15 +741,17 @@ Bấm nút bên dưới để bật máy:</div>
       btnWake.addEventListener("click", () => {
         if (demoBusy) return;
         demoBusy = true;
-        addDemoMsg("⚡ Bật PC Nhà", "user");
+        addDemoMsg("Bật PC Nhà", "user");
         demoStatus.textContent = "PC: Đang khởi động...";
         demoStatus.className = "pc-status-pill waking";
+        if (demoLed) demoLed.className = "tg-led waking";
         setTimeout(() => {
-          addDemoMsg("⚡ Đã gửi lệnh bật PC Nhà (AA:BB:CC:DD:EE:FF).");
+          addDemoMsg("Đã gửi Magic Packet tới PC Nhà (AA:BB:CC:DD:EE:FF).");
         }, 450);
         setTimeout(() => {
-          demoStatus.textContent = "PC: Đã online ✓";
+          demoStatus.textContent = "PC: Đã online";
           demoStatus.className = "pc-status-pill online";
+          if (demoLed) demoLed.className = "tg-led online";
           demoBusy = false;
         }, 2100);
       });
@@ -554,10 +759,10 @@ Bấm nút bên dưới để bật máy:</div>
 
     if (btnStatus) {
       btnStatus.addEventListener("click", () => {
-        addDemoMsg("📡 Trạng thái ESP", "user");
+        addDemoMsg("Trạng thái ESP", "user");
         setTimeout(() => {
           addDemoMsg(
-            "📡 Trạng thái ESP8266\nPC mục tiêu: PC Nhà\nMAC: AA:BB:CC:DD:EE:FF\nIP ESP: 192.168.1.50\nWiFi RSSI: -54 dBm\nUptime: 14d 6h 22m\nFirmware: 1.2.1",
+            "Trạng thái ESP8266\nPC mục tiêu: PC Nhà\nMAC: AA:BB:CC:DD:EE:FF\nIP ESP: 192.168.1.50\nWiFi RSSI: -54 dBm\nUptime: 14d 6h 22m\nFirmware: 1.2.1",
             "mono"
           );
         }, 350);

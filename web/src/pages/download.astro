@@ -46,26 +46,25 @@ const jsonLd = [
         <a href="/">Trang chủ</a> <span>/</span> <span>Tải Tool Windows</span>
       </div>
 
-      <div class="section-head" style="text-align:left;max-width:780px;margin:0 0 32px">
-        <span class="badge badge-ok">Bản phát hành mới nhất · v{SITE.version}</span>
-        <h1 style="font-size:clamp(28px,4vw,40px);margin:12px 0 10px">
-          Tải ESP-WOL-Flasher cho Windows
-        </h1>
-        <p>
+      <header class="page-header">
+        <p class="sec-kicker">BẢN PHÁT HÀNH // v{SITE.version}</p>
+        <h1>Tải ESP-WOL-Flasher cho Windows</h1>
+        <p class="sec-lead">
           1 file <code>.exe</code> gọn nhẹ chạy ngay không cần cài Arduino IDE hay Python.
           Hỗ trợ giao diện song ngữ <strong>Tiếng Việt có dấu &amp; English</strong>, tích hợp sẵn
           firmware ESP8266 mới nhất.
         </p>
-      </div>
+      </header>
 
       <div class="grid-3">
-        <article class="pricing-card featured">
-          <div class="pricing-top">
-            <h2 style="margin:0;font-size:20px">Bản Portable (.exe)</h2>
+        <article class="release-card featured">
+          <div class="bom-head">
+            <span class="bom-code">REL-01</span>
             <span class="badge badge-info">Khuyên dùng</span>
           </div>
-          <p class="pricing-tagline">Chạy thẳng không cần cài đặt · ~5.2 MB · Windows 10/11 x64</p>
-          <ul class="pricing-list">
+          <h2 style="margin:0 0 6px;font-size:20px">Bản Portable (.exe)</h2>
+          <p class="release-meta">PE32+ EXE · ~5.2 MB · Windows 10/11 x64</p>
+          <ul class="bom-list">
             <li>Tích hợp sẵn <code>firmware.bin</code> v{SITE.version}</li>
             <li>Tự dò cổng COM (CH340, CP2102, FTDI)</li>
             <li>Tự bắt MAC vật lý &amp; Chat ID Telegram</li>
@@ -76,14 +75,15 @@ const jsonLd = [
           </a>
         </article>
 
-        <article class="pricing-card">
-          <div class="pricing-top">
-            <h2 style="margin:0;font-size:20px">Bản Cài Đặt (Setup)</h2>
+        <article class="release-card">
+          <div class="bom-head">
+            <span class="bom-code">REL-02</span>
             <span class="badge badge-ok">NSIS</span>
           </div>
-          <p class="pricing-tagline">Tạo shortcut Desktop &amp; Start Menu · ~2.2 MB · Windows x64</p>
-          <ul class="pricing-list">
-            <li>Cài đặt chuẩn Windows, dễ gỡ bỏ</li>
+          <h2 style="margin:0 0 6px;font-size:20px">Bản Cài Đặt (Setup)</h2>
+          <p class="release-meta">NSIS Installer · ~2.2 MB · Windows 10/11 x64</p>
+          <ul class="bom-list">
+            <li>Cài đặt chuẩn Windows, tạo shortcut Desktop &amp; Start Menu</li>
             <li>Đầy đủ tính năng giống bản Portable</li>
             <li>Phù hợp kỹ thuật viên hay cấu hình nhiều mạch</li>
           </ul>
@@ -92,13 +92,14 @@ const jsonLd = [
           </a>
         </article>
 
-        <article class="pricing-card">
-          <div class="pricing-top">
-            <h2 style="margin:0;font-size:20px">Firmware (.bin)</h2>
+        <article class="release-card">
+          <div class="bom-head">
+            <span class="bom-code">REL-03</span>
             <span class="badge badge-warn">Nâng cao</span>
           </div>
-          <p class="pricing-tagline">Dành cho NodeMCU / Wemos D1 Mini (ESP8266 4MB Flash)</p>
-          <ul class="pricing-list">
+          <h2 style="margin:0 0 6px;font-size:20px">Firmware (.bin)</h2>
+          <p class="release-meta">ESP8266 Binary · ~513 KB · Flash 4MB</p>
+          <ul class="bom-list">
             <li>Chế độ Flash <code>DOUT</code>, phân vùng LittleFS 1MB</li>
             <li>BearSSL TLS tối ưu RAM cho Telegram API</li>
             <li>Captive Portal song ngữ VI/EN (giữ nút FLASH 5s)</li>
@@ -119,7 +120,8 @@ const jsonLd = [
         <a href={SITE.githubRepo} target="_blank" rel="noopener noreferrer">methanol-dev/esp-wol-kit</a>.
       </div>
 
-      <h2 style="margin:36px 0 14px;font-size:22px">Xử lý nhanh 3 lỗi thường gặp khi nạp</h2>
+      <p class="sec-kicker" style="margin:40px 0 6px">CHẨN ĐOÁN NHANH // 03 LỖI PHỔ BIẾN</p>
+      <h2 style="margin:0 0 14px;font-size:24px">Xử lý nhanh 3 lỗi thường gặp khi nạp</h2>
       <div class="table-wrap">
         <table class="compare">
           <thead>
