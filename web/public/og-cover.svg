@@ -13,7 +13,7 @@
   <rect width="1200" height="630" fill="url(#glow)"/>
   <rect x="48" y="48" width="1104" height="534" rx="28" stroke="#334155" stroke-width="2"/>
   <rect x="96" y="110" width="230" height="44" rx="22" fill="#052e16" stroke="#16a34a" stroke-width="2"/>
-  <text x="211" y="139" fill="#4ade80" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle">ESP-WOL-Kit v1.2.0</text>
+  <text x="211" y="139" fill="#4ade80" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle">ESP-WOL-Kit v1.2.1</text>
   <text x="96" y="242" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="64" font-weight="800">Bật Máy Tính Từ Xa</text>
   <text x="96" y="320" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="64" font-weight="800">Qua Telegram</text>
   <text x="96" y="392" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="500">Cắm USB ngoài · Không tháo thùng máy · Không mở port</text>
