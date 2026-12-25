@@ -65,7 +65,7 @@ const MAC_REGEX = /^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$/;
 const IPV4_REGEX = /^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/;
 const BOT_TOKEN_REGEX = /^\d{1,16}:[A-Za-z0-9_-]{15,75}$/;
 const CHAT_ID_REGEX = /^-?[1-9]\d{0,21}$/;
-const APP_VERSION = "1.2.0";
+const APP_VERSION = "1.2.1";
 
 let verifyGeneration = 0;
 let pollGeneration = 0;

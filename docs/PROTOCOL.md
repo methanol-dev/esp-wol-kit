@@ -1,4 +1,4 @@
-# ESP-WOL-Kit Serial & Storage Protocol (v1.2.0)
+# ESP-WOL-Kit Serial & Storage Protocol (v1.2.1)
 
 ## 1. LittleFS Storage (`/config.json`)
 
@@ -41,7 +41,7 @@ Because ESP8266 ROM bootloader emits raw bytes at `74880` baud during reset, eve
    ```
    Response:
    ```text
-   ACK:{"ok":true,"fw":"1.2.0","mode":"normal","configured":true,"ip":"192.168.1.50","mac":"AA:BB:CC:DD:EE:FF"}
+   ACK:{"ok":true,"fw":"1.2.1","mode":"normal","configured":true,"ip":"192.168.1.50","mac":"AA:BB:CC:DD:EE:FF"}
    ```
 
 2. **Get Non-Sensitive Config**
@@ -72,8 +72,8 @@ Because ESP8266 ROM bootloader emits raw bytes at `74880` baud during reset, eve
 
 ### ESP -> Host Async Events (`EVT:`)
 
-- `EVT:{"event":"ready","fw":"1.2.0","mode":"normal","configured":true}`
-- `EVT:{"event":"ready","fw":"1.2.0","mode":"ap","configured":false,"ap_ssid":"ESP-WOL-Setup-1A2B","ap_pass":"WOL-K7M9P2X4"}`
+- `EVT:{"event":"ready","fw":"1.2.1","mode":"normal","configured":true}`
+- `EVT:{"event":"ready","fw":"1.2.1","mode":"ap","configured":false,"ap_ssid":"ESP-WOL-Setup-1A2B","ap_pass":"WOL-K7M9P2X4"}`
 - `EVT:{"event":"wifi_connecting","ssid":"..."}`
 - `EVT:{"event":"wifi_ok","ip":"192.168.1.50","rssi":-54}`
 - `EVT:{"event":"tg_testing"}`
