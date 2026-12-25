@@ -1,0 +1,210 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { AFFILIATE_BY_ID, SITE } from "../../config/site";
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Trang chủ", item: `${SITE.url}/` },
+      { "@type": "ListItem", position: 2, name: "Hướng dẫn", item: `${SITE.url}/huong-dan/` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "Cài driver CH340 / CP2102 ESP8266",
+        item: `${SITE.url}/huong-dan/cai-driver-ch340-cp2102-esp8266-windows/`,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "Cài driver CH340 / CP2102 cho ESP8266 trên Windows 10/11 & sửa lỗi không nhận cổng COM",
+    description:
+      "Phân biệt chip nạp CH340 vs CP2102 trên Wemos D1 Mini/NodeMCU, cách cài driver chuẩn trên Windows 10/11 và xử lý lỗi cắm USB không hiện cổng COM.",
+    inLanguage: "vi-VN",
+    datePublished: "2026-12-25",
+    dateModified: "2026-12-25",
+    image: `${SITE.url}/og-cover.png`,
+    author: { "@type": "Organization", name: SITE.name },
+    publisher: { "@type": "Organization", name: SITE.name },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${SITE.url}/huong-dan/cai-driver-ch340-cp2102-esp8266-windows/`,
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: "Cách cài driver CH340 hoặc CP2102 cho ESP8266 trên Windows 10/11",
+    description:
+      "Xác định đúng chip USB-UART trên mạch ESP8266 và cài driver chính hãng để Windows nhận cổng COM.",
+    step: [
+      {
+        "@type": "HowToStep",
+        name: "Kiểm tra chip nạp trên bo mạch",
+        text: "Quan sát con chip gần cổng USB: hình chữ nhật 16 chân là CH340G/CH340C, hình vuông nhỏ 28 chân là CP2102.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Mở Device Manager kiểm tra nhận thiết bị",
+        text: "Cắm cáp USB truyền dữ liệu, mở Device Manager xem mục Ports (COM & LPT) hoặc Other devices có dấu chấm than vàng.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Cài đúng driver chính hãng WCH hoặc Silicon Labs",
+        text: "Tải CH341SER cho chip CH340 hoặc CP210x Universal Windows Driver cho chip CP2102 rồi giải nén cài đặt.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Quét lại cổng COM trên ESP-WOL-Flasher",
+        text: "Mở Tool ESP-WOL-Flasher và bấm Quét lại để xác nhận cổng COM hiển thị bình thường.",
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Cài driver CH340 / CP2102 ESP8266 Win 10/11 | ESP-WOL-Kit"
+  description="Phân biệt chip CH340 và CP2102 trên Wemos D1 Mini/NodeMCU, cách cài driver Windows 10/11 và sửa dứt điểm lỗi không nhận cổng COM."
+  canonicalPath="/huong-dan/cai-driver-ch340-cp2102-esp8266-windows/"
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article class="container article-wrap">
+    <div class="breadcrumb">
+      <a href="/">Trang chủ</a> <span>/</span>
+      <a href="/huong-dan/">Hướng dẫn</a> <span>/</span>
+      <span>Driver CH340 / CP2102</span>
+    </div>
+
+    <header class="article-header">
+      <p class="sec-kicker">DOC-06 // PHẦN CỨNG &amp; DRIVER · 5 PHÚT ĐỌC</p>
+      <h1>Cài driver CH340 / CP2102 cho ESP8266 trên Windows 10/11 &amp; sửa lỗi không nhận cổng COM</h1>
+      <p class="article-lead">
+        Cắm mạch Wemos D1 Mini hoặc NodeMCU vào máy tính nhưng Tool báo <em>"Chưa thấy cổng COM"</em>?
+        95% trường hợp chỉ nằm ở đúng 2 nguyên nhân: dùng nhầm cáp sạc thuần không có dây data, hoặc thiếu driver chip USB-UART.
+      </p>
+    </header>
+
+    <div class="prose">
+      <h2>Bước 1: Phân biệt chip CH340 và CP2102 ngay trên bo mạch</h2>
+      <p>Lật mặt sau hoặc soi con IC nằm sát cổng MicroUSB / Type-C trên mạch ESP8266:</p>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th>Đặc điểm</th>
+              <th class="col-esp">CH340 (CH340G / CH340C)</th>
+              <th>CP2102 (Silicon Labs)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Hình dáng IC</td>
+              <td class="col-esp">Chữ nhật dài (16 chân SOP-16)</td>
+              <td>Vuông nhỏ (28 chân QFN-28)</td>
+            </tr>
+            <tr>
+              <td>Mã USB VID:PID</td>
+              <td class="col-esp"><code>1A86:7523</code> (hoặc <code>1A86:55D4</code> CH9102)</td>
+              <td><code>10C4:EA60</code></td>
+            </tr>
+            <tr>
+              <td>Thường gặp trên</td>
+              <td class="col-esp">Wemos D1 Mini, NodeMCU V3 (bản giá rẻ)</td>
+              <td>NodeMCU V2 (Amica), bản cao hơn</td>
+            </tr>
+            <tr>
+              <td>Tên driver chính hãng</td>
+              <td class="col-esp">WCH <code>CH341SER</code></td>
+              <td>Silicon Labs <code>CP210x Universal</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Bước 2: Kiểm tra trong Device Manager</h2>
+      <ol>
+        <li>Cắm mạch vào cổng USB phía sau mainboard PC (tránh hub USB không nguồn phụ).</li>
+        <li>Nhấn chuột phải nút Start → chọn <strong>Device Manager</strong>.</li>
+        <li>Mở rộng <strong>Ports (COM &amp; LPT)</strong> và <strong>Other devices</strong>:
+          <ul>
+            <li><span class="ok">Thấy <code>USB-SERIAL CH340 (COMx)</code> hoặc <code>Silicon Labs CP210x (COMx)</code>:</span> Driver đã xong, mở thẳng <a href="/download/">ESP-WOL-Flasher</a> chọn đúng COM đó.</li>
+            <li><span class="warn-txt">Thấy dấu chấm than vàng (<code>USB2.0-Serial</code> / <code>CP2102 USB to UART Bridge</code>):</span> Windows đã thấy mạch nhưng chưa có driver — làm Bước 3.</li>
+            <li><span class="bad">Không thấy gì thay đổi khi cắm/rút:</span> Cáp USB đang dùng chỉ là <strong>cáp sạc thuần</strong> (2 lõi nguồn, thiếu 2 lõi D+/D- truyền dữ liệu).</li>
+          </ul>
+        </li>
+      </ol>
+
+      <h2>Bước 3: Cài đúng driver chính hãng trên Windows 10/11</h2>
+      <ul>
+        <li>
+          <strong>Với mạch CH340 / CH9102:</strong> Tải bộ cài <code>CH341SER.EXE</code> trực tiếp từ trang chủ hãng WCH
+          (<code>wch-ic.com</code>) → chạy file cài → bấm nút <strong>INSTALL</strong> → đợi thông báo <em>Driver install success!</em>.
+        </li>
+        <li>
+          <strong>Với mạch CP2102:</strong> Tải <em>CP210x Universal Windows Driver</em> từ trang chủ Silicon Labs
+          (<code>silabs.com</code>) → giải nén file <code>.zip</code> → chuột phải file <code>silabser.inf</code> → chọn <strong>Install</strong>.
+        </li>
+        <li>
+          <strong>Mẹo Windows 11:</strong> Có thể vào <strong>Settings → Windows Update → Advanced options → Optional updates → Driver updates</strong> để Windows tự kéo bản driver đã ký số WHQL.
+        </li>
+      </ul>
+
+      <h2>Bảng xử lý nhanh 4 lỗi cổng COM thường gặp</h2>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th>Hiện tượng</th>
+              <th>Nguyên nhân</th>
+              <th>Cách xử lý</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Cắm vào đèn mạch sáng nhưng Device Manager im re</td>
+              <td>Cáp USB sạc thuần (quạt mini, tai nghe, đèn bàn)</td>
+              <td>Đổi sang dây sạc zin điện thoại hoặc <a href={AFFILIATE_BY_ID.usbDataCable.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="usbDataCable">mua cáp USB truyền dữ liệu 4 lõi trên Shopee ↗</a></td>
+            </tr>
+            <tr>
+              <td>Nạp firmware giữa chừng báo timeout / disconnect</td>
+              <td>Cổng USB mặt trước case hoặc hub sụt áp</td>
+              <td>Cắm thẳng cổng USB 2.0 phía sau thùng máy</td>
+            </tr>
+            <tr>
+              <td>Tool báo không mở được cổng COM (Access Denied)</td>
+              <td>Phần mềm khác đang giữ cổng (Arduino IDE, PuTTY, Cura)</td>
+              <td>Đóng hoàn toàn các app serial monitor khác rồi bấm Quét lại</td>
+            </tr>
+            <tr>
+              <td>Driver CH340 lỗi sau bản cập nhật Windows 11</td>
+              <td>Bản driver cũ xung đột chip CH340C mới</td>
+              <td>Gỡ thiết bị cũ (tích Delete driver software) rồi cài bản CH341SER mới nhất từ WCH</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="alert alert-info">
+        <strong>Mẹo kiểm tra nhanh:</strong> Trong Tool <a href="/download/">ESP-WOL-Flasher v{SITE.version}</a>,
+        bấm nút <strong>Kiểm tra WOL &amp; Driver</strong> ở Bước 1 để quét tự động tình trạng driver USB Serial trên máy Windows của bạn.
+        Sau khi nhận COM, xem tiếp <a href="/huong-dan/tao-bot-telegram-botfather-lay-chat-id/">cách tạo Bot Telegram &amp; lấy Chat ID</a>.
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h3>Nhận cổng COM rồi? Nạp firmware ngay trong 15 giây</h3>
+        <p>Tải ESP-WOL-Flasher v{SITE.version} miễn phí — tự lọc chip CH340/CP2102 và tự bắt địa chỉ MAC thật.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href="/download/" class="btn btn-primary btn-lg">Tải Tool v{SITE.version}</a>
+        <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="esp8266" class="btn btn-shopee btn-lg">Mua ESP8266 trên Shopee ↗</a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

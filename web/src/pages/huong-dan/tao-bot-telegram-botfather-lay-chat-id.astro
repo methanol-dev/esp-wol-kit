@@ -1,0 +1,150 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { AFFILIATE_BY_ID, SITE } from "../../config/site";
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Trang chủ", item: `${SITE.url}/` },
+      { "@type": "ListItem", position: 2, name: "Hướng dẫn", item: `${SITE.url}/huong-dan/` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "Tạo Bot Telegram bằng @BotFather",
+        item: `${SITE.url}/huong-dan/tao-bot-telegram-botfather-lay-chat-id/`,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "Cách tạo Bot Telegram bằng @BotFather và lấy Chat ID cá nhân trong 60 giây",
+    description:
+      "Hướng dẫn từng bước tạo Bot Token trên @BotFather, lấy đúng Chat ID số nguyên và cách bảo mật Token khi dùng cho thiết bị ESP8266.",
+    inLanguage: "vi-VN",
+    datePublished: "2026-12-25",
+    dateModified: "2026-12-25",
+    image: `${SITE.url}/og-cover.png`,
+    author: { "@type": "Organization", name: SITE.name },
+    publisher: { "@type": "Organization", name: SITE.name },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${SITE.url}/huong-dan/tao-bot-telegram-botfather-lay-chat-id/`,
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: "Cách tạo Bot Telegram và lấy Chat ID cá nhân",
+    description: "Quy trình 4 bước tạo bot qua @BotFather và khóa quyền truy cập bằng Chat ID.",
+    step: [
+      {
+        "@type": "HowToStep",
+        name: "Mở @BotFather có tick xanh",
+        text: "Tìm đúng tài khoản @BotFather chính thức trên Telegram và gửi lệnh /newbot.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Đặt tên và lấy Bot Token",
+        text: "Nhập tên hiển thị và username kết thúc bằng 'bot', sau đó sao chép chuỗi HTTP API Token.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Bắt buộc bấm Start trên bot vừa tạo",
+        text: "Mở link t.me/<username> vừa nhận và bấm Start để cấp phép cho bot gửi tin nhắn.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Lấy Chat ID cá nhân",
+        text: "Dùng nút Tự bắt Chat ID trong ESP-WOL-Flasher hoặc tra trực tiếp qua @userinfobot / getUpdates.",
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Tạo Bot Telegram (@BotFather) & lấy Chat ID | ESP-WOL-Kit"
+  description="Hướng dẫn tạo Bot Token trên @BotFather, bấm /start đúng cách và lấy Chat ID cá nhân để điều khiển ESP8266 bật PC từ xa."
+  canonicalPath="/huong-dan/tao-bot-telegram-botfather-lay-chat-id/"
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article class="container article-wrap">
+    <div class="breadcrumb">
+      <a href="/">Trang chủ</a> <span>/</span>
+      <a href="/huong-dan/">Hướng dẫn</a> <span>/</span>
+      <span>Tạo Bot Telegram &amp; Chat ID</span>
+    </div>
+
+    <header class="article-header">
+      <p class="sec-kicker">DOC-07 // CÀI ĐẶT TELEGRAM · 4 PHÚT ĐỌC</p>
+      <h1>Cách tạo Bot Telegram bằng @BotFather và lấy Chat ID cá nhân trong 60 giây</h1>
+      <p class="article-lead">
+        Bạn không cần thuê server hay lập tài khoản cloud hãng khác để bật máy tính từ xa.
+        Chỉ cần 1 con bot riêng trên Telegram (miễn phí trọn đời) kèm đúng <code>Chat ID</code> cá nhân là đủ dùng với ESP-WOL-Kit.
+      </p>
+    </header>
+
+    <div class="prose">
+      <h2>Bước 1: Tạo bot mới qua @BotFather</h2>
+      <ol>
+        <li>Mở ứng dụng Telegram, gõ vào ô tìm kiếm <code>@BotFather</code> — chọn đúng tài khoản có <strong>tick xanh chính chủ</strong>.</li>
+        <li>Bấm <strong>Start</strong> rồi gửi lệnh: <code>/newbot</code></li>
+        <li>Nhập <strong>tên hiển thị</strong> cho bot (tùy ý, có thể gõ tiếng Việt, ví dụ: <code>PC Nhà</code>).</li>
+        <li>Nhập <strong>username</strong> cho bot (không dấu, không khoảng trắng, <strong>bắt buộc kết thúc bằng chữ <code>bot</code></strong>, ví dụ: <code>pc_nha_wol_99_bot</code>).</li>
+        <li><code>@BotFather</code> trả về chuỗi <strong>HTTP API Token</strong> dạng <code>123456789:AAHxxxxxxxxxxxxxxxxxxxxxxxxx</code> — copy giữ lại.</li>
+      </ol>
+
+      <h2>Bước 2: Mở bot vừa tạo và bấm Start (rất hay quên!)</h2>
+      <p>
+        Trong tin nhắn phản hồi của <code>@BotFather</code> có đường link dạng <code>t.me/ten_bot_cua_ban</code>.
+        Hãy bấm vào đó và nhấn nút <strong>Start</strong> (gửi lệnh <code>/start</code>).
+      </p>
+      <div class="alert alert-warn">
+        <strong>Lưu ý lỗi <code>TG_SEND_FAILED</code>:</strong> Telegram chặn mọi bot chủ động nhắn tin cho tài khoản
+        chưa từng bấm <strong>Start</strong>. Nếu bỏ qua bước này, mạch ESP8266 sẽ không thể gửi tin chào mừng hay nút bật PC về điện thoại bạn.
+      </div>
+
+      <h2>Bước 3: Lấy Chat ID số nguyên cá nhân</h2>
+      <p>Bạn có thể chọn 1 trong 2 cách sau:</p>
+      <ul>
+        <li>
+          <strong>Cách nhanh nhất (khuyên dùng):</strong> Mở <a href="/download/">ESP-WOL-Flasher v{SITE.version}</a>,
+          ở Bước 2 dán Bot Token → bấm nút <strong>Tự bắt Chat ID</strong> → quay sang Telegram nhắn chữ <code>hi</code>
+          hoặc bấm <code>/start</code> vào bot vừa tạo. Tool tự điền chính xác số ID trong 1 giây.
+        </li>
+        <li>
+          <strong>Cách thủ công qua trình duyệt:</strong> Sau khi đã gửi 1 tin nhắn cho bot, mở URL sau (thay <code>&lt;TOKEN&gt;</code> bằng Token thật):<br />
+          <code style="overflow-wrap:anywhere">https://api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</code><br />
+          Tìm trường <code>"chat":&#123;"id":987654321</code> — dãy số <code>987654321</code> (hoặc có dấu <code>-</code> nếu là group) chính là Chat ID.
+        </li>
+      </ul>
+
+      <h2>Bước 4: Bảo mật Bot Token &amp; thu hồi nếu lỡ lộ</h2>
+      <ul>
+        <li>Tuyệt đối không chụp màn hình rõ Bot Token gửi lên group/mạng xã hội hay push lên repository GitHub công khai.</li>
+        <li>Nếu nghi ngờ lộ Token: quay lại <code>@BotFather</code> → gửi lệnh <code>/revoke</code> → chọn bot → Telegram lập tức hủy Token cũ và cấp Token mới, sau đó cắm ESP vào Tool cập nhật lại là xong.</li>
+        <li>Trên ESP-WOL-Kit, firmware luôn <strong>khóa cứng duy nhất 1 Chat ID</strong> trong bộ nhớ LittleFS. Kể cả ai đó vô tình tìm ra username bot của bạn cũng sẽ bị từ chối ngay tại thiết bị.</li>
+      </ul>
+
+      <div class="alert alert-info">
+        Đã có Token + Chat ID? Cắm mạch ESP8266 vào PC chạy <a href="/download/">ESP-WOL-Flasher v{SITE.version}</a>.
+        Nếu máy không nhận cổng COM, xem <a href="/huong-dan/cai-driver-ch340-cp2102-esp8266-windows/">hướng dẫn cài driver CH340/CP2102</a>.
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h3>Đủ Token &amp; Chat ID rồi? Nạp ngay vào ESP8266</h3>
+        <p>Tool miễn phí tự xác thực Token, tự bắt Chat ID và nạp firmware trong 15 giây.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href="/download/" class="btn btn-primary btn-lg">Tải Tool v{SITE.version}</a>
+        <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="esp8266" class="btn btn-shopee btn-lg">Mua ESP8266 trên Shopee ↗</a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

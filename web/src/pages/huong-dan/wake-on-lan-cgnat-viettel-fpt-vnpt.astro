@@ -1,0 +1,141 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { AFFILIATE_BY_ID, SITE } from "../../config/site";
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Trang chủ", item: `${SITE.url}/` },
+      { "@type": "ListItem", position: 2, name: "Hướng dẫn", item: `${SITE.url}/huong-dan/` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "Xử lý Wake-on-LAN dính CGNAT",
+        item: `${SITE.url}/huong-dan/wake-on-lan-cgnat-viettel-fpt-vnpt/`,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "Xử lý Wake-on-LAN dính CGNAT mạng Viettel, FPT, VNPT không cần mở Port",
+    description:
+      "Cách kiểm tra modem nhà mạng có bị CGNAT (IP 100.64.x.x) hay không, vì sao mở port UDP 9 và DDNS vô tác dụng và cách dùng cầu nối ESP8266 vượt CGNAT 100%.",
+    inLanguage: "vi-VN",
+    datePublished: "2026-12-25",
+    dateModified: "2026-12-25",
+    image: `${SITE.url}/og-cover.png`,
+    author: { "@type": "Organization", name: SITE.name },
+    publisher: { "@type": "Organization", name: SITE.name },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${SITE.url}/huong-dan/wake-on-lan-cgnat-viettel-fpt-vnpt/`,
+    },
+  },
+];
+---
+
+<BaseLayout
+  title="Wake-on-LAN dính CGNAT Viettel/FPT/VNPT | ESP-WOL-Kit"
+  description="Cách kiểm tra mạng nhà có dính CGNAT (100.64.x.x) và lý do mở port UDP 9/DDNS lỗi trên Viettel, FPT, VNPT — giải pháp cầu nối ESP8266 ~60K."
+  canonicalPath="/huong-dan/wake-on-lan-cgnat-viettel-fpt-vnpt/"
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article class="container article-wrap">
+    <div class="breadcrumb">
+      <a href="/">Trang chủ</a> <span>/</span>
+      <a href="/huong-dan/">Hướng dẫn</a> <span>/</span>
+      <span>Wake-on-LAN &amp; CGNAT</span>
+    </div>
+
+    <header class="article-header">
+      <p class="sec-kicker">DOC-09 // MẠNG &amp; CGNAT · 5 PHÚT ĐỌC</p>
+      <h1>Xử lý Wake-on-LAN dính CGNAT mạng Viettel, FPT, VNPT không cần mở Port</h1>
+      <p class="article-lead">
+        Rất nhiều bạn mở đúng port <code>UDP 9</code> trên modem, cài sẵn No-IP/DuckDNS nhưng ra ngoài dùng 4G
+        vẫn không tài nào đánh thức được PC. Nguyên nhân gần như chắc chắn là đường truyền cáp quang nhà bạn đang nằm sau <strong>CGNAT</strong>.
+      </p>
+    </header>
+
+    <div class="prose">
+      <h2>CGNAT là gì?</h2>
+      <p>
+        Do cạn kiệt địa chỉ IPv4 toàn cầu, các nhà mạng gia đình tại Việt Nam (Viettel, FPT, VNPT) gom nhiều hộ dân
+        dùng chung 1 địa chỉ IP công cộng thông qua lớp NAT trung gian gọi là <strong>CGNAT</strong> (Carrier-Grade NAT, dải địa chỉ <code>100.64.0.0/10</code>).
+        Khi bị CGNAT, mọi gói tin từ ngoài Internet (4G/5G) gửi thẳng về modem nhà bạn đều bị chặn lại ở trạm nhà mạng.
+      </p>
+
+      <h2>Cách tự kiểm tra mạng nhà có bị CGNAT hay không (30 giây)</h2>
+      <ol>
+        <li>Đăng nhập trang quản trị modem/router (thường là <code>http://192.168.1.1</code> hoặc xem nhãn mặt sau thiết bị).</li>
+        <li>Tìm mục <strong>Status → WAN Information → IPv4 Address</strong> (địa chỉ WAN của modem).</li>
+        <li>Mở trình duyệt truy cập trang xem IP công cộng (ví dụ <code>ifconfig.me</code> hoặc <code>whatismyipaddress.com</code>) rồi so sánh 2 con số:
+          <ul>
+            <li><span class="bad">Dính CGNAT 100%:</span> WAN modem nằm trong dải <code>100.64.x.x</code> – <code>100.127.x.x</code>, hoặc <strong>khác hoàn toàn</strong> với IP công cộng trên web.</li>
+            <li><span class="ok">Có IP Public động:</span> Hai địa chỉ trùng khớp hoàn toàn (vẫn có thể lỗi WOL vì lý do ARP ở mục dưới).</li>
+          </ul>
+        </li>
+      </ol>
+
+      <h2>Tại sao xin IP Public rồi mà mở port UDP 9 vẫn "lúc được lúc xịt"?</h2>
+      <ul>
+        <li><strong>Router xóa bảng ARP:</strong> Khi PC tắt máy được 15–30 phút, modem quên mất địa chỉ IP đó gắn với MAC nào → gói Magic Packet chuyển tiếp theo IP bị vứt bỏ luôn.</li>
+        <li><strong>Chặn Directed Broadcast:</strong> Hầu hết modem ONT của nhà mạng khóa cứng không cho forward gói tin từ WAN tới địa chỉ broadcast <code>192.168.1.255</code> vì lý do an ninh.</li>
+      </ul>
+
+      <h2>So sánh 3 hướng xử lý thực tế tại Việt Nam</h2>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th>Phương án</th>
+              <th>Chi phí</th>
+              <th>Độ ổn định</th>
+              <th>Nhận xét thực tế</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Gọi tổng đài xin cấp IPv4 Public động</td>
+              <td>0đ – đổi gói</td>
+              <td><span class="warn-txt">Trung bình</span></td>
+              <td>Nhân viên kỹ thuật hỗ trợ tùy khu vực; vẫn dễ lỗi bảng ARP timeout &amp; broadcast trên modem nhà mạng</td>
+            </tr>
+            <tr>
+              <td>Nuôi Raspberry Pi / NAS làm Tailscale Subnet Router</td>
+              <td>1tr – 5tr + điện 24/7</td>
+              <td><span class="ok">Cao</span></td>
+              <td>Rất ngon nếu bạn đã có sẵn homelab hoặc NAS chạy 24/7; lãng phí nếu chỉ để bật PC</td>
+            </tr>
+            <tr>
+              <td class="col-esp"><strong>Cầu nối ESP8266 + Telegram (ESP-WOL-Kit)</strong></td>
+              <td class="col-esp"><strong>~50K – 80K</strong> (1 lần)</td>
+              <td class="col-esp"><span class="ok">Rất cao</span></td>
+              <td class="col-esp">Kết nối <strong>Outbound HTTPS (TLS)</strong> xuyên mọi CGNAT/double-NAT, ăn &lt; 0.5W (~10K tiền điện/năm), không cần mở port</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="alert alert-info">
+        Đọc thêm nguyên lý hoạt động chi tiết tại
+        <a href="/huong-dan/bat-may-tinh-tu-xa-qua-dien-thoai/">cách bật PC từ xa bằng điện thoại không mở port</a>
+        hoặc xem <a href="/huong-dan/so-sanh-cach-bat-pc-tu-xa/">so sánh ESP8266 vs Card PCIe Tuya vs Ổ cắm WiFi</a>.
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h3>Quên chuyện mở port &amp; CGNAT đi — dùng cầu nối ~60K</h3>
+        <p>Cắm mạch ESP8266 vào nguồn USB 5V ngoài, nạp bằng Tool Windows .exe miễn phí trong 15 giây.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="esp8266" class="btn btn-shopee btn-lg">Mua ESP8266 trên Shopee ↗</a>
+        <a href="/download/" class="btn btn-secondary btn-lg">Tải Tool v{SITE.version}</a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

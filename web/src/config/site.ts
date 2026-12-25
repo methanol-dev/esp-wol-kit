@@ -207,4 +207,49 @@ export const GUIDES: GuideItem[] = [
     readingTime: "6 phút đọc",
     updatedAt: "2026-12-20",
   },
+  {
+    slug: "/huong-dan/combo-bat-pc-tu-xa-parsec-moonlight-rustdesk/",
+    title: "Combo bật PC từ xa + chơi game & làm việc bằng Parsec, Moonlight, RustDesk",
+    description:
+      "Hướng dẫn ghép ESP8266 Telegram đánh thức PC từ trạng thái tắt hẳn rồi kết nối ngay bằng Parsec, Moonlight (Sunshine) hoặc RustDesk qua 4G/5G.",
+    category: "Remote PC",
+    readingTime: "6 phút đọc",
+    updatedAt: "2026-12-25",
+  },
+  {
+    slug: "/huong-dan/cai-driver-ch340-cp2102-esp8266-windows/",
+    title: "Cài driver CH340 / CP2102 cho ESP8266 trên Windows 10/11 & sửa lỗi không nhận cổng COM",
+    description:
+      "Phân biệt chip nạp CH340 vs CP2102 trên Wemos D1 Mini/NodeMCU, cách cài driver chuẩn trên Windows 10/11 và xử lý lỗi cắm USB không hiện cổng COM.",
+    category: "Phần cứng & Driver",
+    readingTime: "5 phút đọc",
+    updatedAt: "2026-12-25",
+  },
+  {
+    slug: "/huong-dan/tao-bot-telegram-botfather-lay-chat-id/",
+    title: "Cách tạo Bot Telegram bằng @BotFather và lấy Chat ID cá nhân trong 60 giây",
+    description:
+      "Hướng dẫn từng bước tạo Bot Token trên @BotFather, lấy đúng Chat ID số nguyên và cách bảo mật Token khi dùng cho thiết bị ESP8266.",
+    category: "Cài đặt Telegram",
+    readingTime: "4 phút đọc",
+    updatedAt: "2026-12-25",
+  },
+  {
+    slug: "/huong-dan/bat-wake-on-lan-laptop-ubuntu-linux/",
+    title: "Hướng dẫn bật Wake-on-LAN trên Laptop (Dell, HP, Lenovo, ASUS) và Ubuntu / Linux",
+    description:
+      "Cách bật WOL trên các dòng Laptop có cổng LAN/Dock USB-C, cấu hình ethtool và systemd/netplan cố định trên Ubuntu/Debian để không mất WOL sau khi reboot.",
+    category: "Laptop & Linux",
+    readingTime: "6 phút đọc",
+    updatedAt: "2026-12-25",
+  },
+  {
+    slug: "/huong-dan/wake-on-lan-cgnat-viettel-fpt-vnpt/",
+    title: "Xử lý Wake-on-LAN dính CGNAT mạng Viettel, FPT, VNPT không cần mở Port",
+    description:
+      "Cách kiểm tra modem nhà mạng có bị CGNAT (IP 100.64.x.x) hay không, vì sao mở port UDP 9 và DDNS vô tác dụng và cách dùng cầu nối ESP8266 vượt CGNAT 100%.",
+    category: "Mạng & CGNAT",
+    readingTime: "5 phút đọc",
+    updatedAt: "2026-12-25",
+  },
 ];

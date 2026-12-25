@@ -1,0 +1,186 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { AFFILIATE_BY_ID, SITE } from "../../config/site";
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Trang chủ", item: `${SITE.url}/` },
+      { "@type": "ListItem", position: 2, name: "Hướng dẫn", item: `${SITE.url}/huong-dan/` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "Combo bật PC từ xa + Parsec, Moonlight, RustDesk",
+        item: `${SITE.url}/huong-dan/combo-bat-pc-tu-xa-parsec-moonlight-rustdesk/`,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "Combo bật PC từ xa + chơi game & làm việc bằng Parsec, Moonlight, RustDesk",
+    description:
+      "Hướng dẫn ghép ESP8266 Telegram đánh thức PC từ trạng thái tắt hẳn rồi kết nối ngay bằng Parsec, Moonlight (Sunshine) hoặc RustDesk qua 4G/5G.",
+    inLanguage: "vi-VN",
+    datePublished: "2026-12-25",
+    dateModified: "2026-12-25",
+    image: `${SITE.url}/og-cover.png`,
+    author: { "@type": "Organization", name: SITE.name },
+    publisher: { "@type": "Organization", name: SITE.name },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${SITE.url}/huong-dan/combo-bat-pc-tu-xa-parsec-moonlight-rustdesk/`,
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: "Thiết lập combo bật PC từ xa qua Telegram và điều khiển bằng Parsec, Moonlight hoặc RustDesk",
+    description:
+      "Các bước ghép mạch ESP8266 Wake-on-LAN với phần mềm remote desktop độ trễ thấp.",
+    step: [
+      {
+        "@type": "HowToStep",
+        name: "Kích hoạt Wake-on-LAN chuẩn",
+        text: "Bật Power On By PCI-E trong BIOS, tắt ErP Ready và tắt Fast Startup trên Windows 10/11.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Nạp ESP-WOL-Kit",
+        text: "Dùng ESP-WOL-Flasher nạp firmware vào ESP8266 4MB và khóa Chat ID Telegram.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Cài đặt Host remote chạy nền (Windows Service)",
+        text: "Cài Parsec, Sunshine hoặc RustDesk ở chế độ Service để tự online ngay tại màn hình Lock Screen sau khi PC khởi động.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Kiểm tra rút màn hình và hẹn giờ Sleep",
+        text: "Gắn HDMI Dummy Plug nếu tắt/rút màn hình rời và tăng thời gian tự Sleep lên tối thiểu 15 phút.",
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Combo bật PC từ xa + Parsec/Moonlight/RustDesk | ESP-WOL-Kit"
+  description="Ghép ESP8266 Telegram bật PC từ xa rồi remote mượt bằng Parsec, Moonlight (Sunshine) hoặc RustDesk qua 4G/5G."
+  canonicalPath="/huong-dan/combo-bat-pc-tu-xa-parsec-moonlight-rustdesk/"
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article class="container article-wrap">
+    <div class="breadcrumb">
+      <a href="/">Trang chủ</a> <span>/</span>
+      <a href="/huong-dan/">Hướng dẫn</a> <span>/</span>
+      <span>Combo Remote PC</span>
+    </div>
+
+    <header class="article-header">
+      <p class="sec-kicker">DOC-05 // REMOTE PC · 6 PHÚT ĐỌC</p>
+      <h1>Combo bật PC từ xa + chơi game &amp; làm việc bằng Parsec, Moonlight, RustDesk</h1>
+      <p class="article-lead">
+        Để máy tính chạy 24/7 chỉ chờ lúc remote tốn ~250K tiền điện/tháng và chai linh kiện. Ghép cầu nối
+        <strong>ESP8266 Telegram (~0.5W)</strong> với phần mềm remote độ trễ thấp giúp bạn tắt hẳn PC khi ra khỏi nhà,
+        cần là bấm Telegram 20 giây sau đã vào tới màn hình Windows.
+      </p>
+    </header>
+
+    <div class="prose">
+      <h2>Luồng hoạt động chuẩn</h2>
+      <ol>
+        <li><strong>Bình thường:</strong> PC tắt hẳn (Shutdown S5), điện tiêu thụ 0W. Chỉ mạch ESP8266 nằm chờ WiFi 2.4GHz (&lt; 0.5W).</li>
+        <li><strong>Khi cần dùng ngoài đường (4G/5G):</strong> Mở Telegram bấm nút <strong>Bật PC</strong> — ESP xác thực đúng <code>Chat ID</code> và bắn Magic Packet trong mạng LAN.</li>
+        <li><strong>15–30 giây sau:</strong> Windows lên màn hình đăng nhập, dịch vụ remote tự chạy nền và báo online trên điện thoại/laptop.</li>
+        <li><strong>Dùng xong:</strong> Bấm Shut down trong Windows để cắt điện về 0W.</li>
+      </ol>
+
+      <h2>Nên chọn phần mềm remote nào?</h2>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th>Phần mềm</th>
+              <th class="col-esp">Hợp nhu cầu</th>
+              <th>Chạy ở Lock Screen</th>
+              <th>Kết nối qua 4G/CGNAT</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Parsec</strong></td>
+              <td class="col-esp">Chơi game, dựng video, làm đồ họa mượt</td>
+              <td><span class="ok">Có</span> (cài chế độ Shared/Service)</td>
+              <td><span class="ok">Tự xuyên NAT</span>, khỏi cấu hình VPN</td>
+            </tr>
+            <tr>
+              <td><strong>Sunshine + Moonlight</strong></td>
+              <td class="col-esp">Hình ảnh sắc nét nhất (4K/HDR, bitrate cao)</td>
+              <td><span class="ok">Có</span> (Sunshine chạy dạng Service)</td>
+              <td><span class="warn-txt">Cần Tailscale / ZeroTier</span> khi ra ngoài</td>
+            </tr>
+            <tr>
+              <td><strong>RustDesk</strong></td>
+              <td class="col-esp">Làm văn phòng, code, mã nguồn mở</td>
+              <td><span class="ok">Có</span> (bấm Install Service trong app)</td>
+              <td><span class="ok">Có</span> (relay miễn phí hoặc tự host)</td>
+            </tr>
+            <tr>
+              <td><strong>AnyDesk / Chrome Remote</strong></td>
+              <td class="col-esp">Dự phòng khẩn cấp khi app chính lỗi</td>
+              <td><span class="ok">Có</span> (Unattended Access)</td>
+              <td><span class="ok">Có</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>3 lỗi hay dính nhất khi ghép Wake-on-LAN + Remote Desktop</h2>
+      <h3>1. Máy đã bật nhưng app remote báo Offline</h3>
+      <p>
+        Phần lớn do bạn chỉ để app chạy khi <em>đã đăng nhập vào Desktop</em> (StartUp). Vừa đánh thức máy từ Shutdown,
+        Windows dừng ở màn hình <strong>Lock Screen</strong> nên app chưa khởi động. Cách xử lý:
+      </p>
+      <ul>
+        <li><strong>RustDesk:</strong> Mở app → Settings → bật <em>Install Service</em> và đặt mật khẩu cố định (Permanent Password).</li>
+        <li><strong>Sunshine:</strong> Khi cài nhớ tích cài như Windows Service (tự chạy trước bước login).</li>
+        <li><strong>Parsec:</strong> Cài bản mặc định chế độ Shared (system-wide) và đặt quyền Unattended; nếu dùng màn hình phụ nhớ bật <em>Virtual Display</em> (hoặc dùng dummy plug bên dưới).</li>
+      </ul>
+
+      <h3>2. Tắt màn hình rời thì vào remote bị màn hình đen hoặc tụt còn 640×480</h3>
+      <p>
+        Nhiều card đồ họa rời (đặc biệt dòng HDMI/DP cũ) ngừng cấp framebuffer khi không phát hiện màn hình đang cắm.
+        Giải pháp gọn nhất là cắm 1 chiếc <strong>HDMI Dummy Plug</strong> (~20K–40K) vào cổng phụ trên VGA để đánh lừa card luôn có màn hình 1080p/2K.
+      </p>
+
+      <h3>3. PC vừa bật lên chưa kịp kết nối đã tự đi ngủ (Sleep)</h3>
+      <p>
+        Kiểm tra <strong>Settings → System → Power &amp; battery → Screen and sleep</strong>: đặt thời gian ngủ tối thiểu
+        <strong>15–30 phút</strong>. Nếu để 1–3 phút ở Lock Screen, nhiều khi Windows sẽ tự Sleep lại trước khi bạn mở app remote.
+      </p>
+
+      <div class="alert alert-info">
+        <strong>Chưa bật WOL chuẩn?</strong> Làm trước 2 bước bắt buộc:
+        <a href="/huong-dan/bat-wake-on-lan-bios/">Bật Wake-on-LAN trong BIOS</a> và
+        <a href="/huong-dan/sua-loi-wake-on-lan-windows-10-11/">Tắt Fast Startup Windows 10/11</a>.
+        Nếu mạng nhà bị CGNAT không mở được port, xem thêm
+        <a href="/huong-dan/wake-on-lan-cgnat-viettel-fpt-vnpt/">cách xử lý CGNAT Viettel/FPT/VNPT</a>.
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h3>Sẵn sàng dựng combo bật máy từ xa ~60K?</h3>
+        <p>Tải Tool Windows .exe nạp tự động miễn phí và chuẩn bị mạch ESP8266 4MB dùng bền 24/7.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href="/download/" class="btn btn-primary btn-lg">Tải Tool v{SITE.version}</a>
+        <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="esp8266" class="btn btn-shopee btn-lg">Mua ESP8266 trên Shopee ↗</a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

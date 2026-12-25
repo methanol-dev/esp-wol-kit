@@ -1,0 +1,185 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { AFFILIATE_BY_ID, SITE } from "../../config/site";
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Trang chủ", item: `${SITE.url}/` },
+      { "@type": "ListItem", position: 2, name: "Hướng dẫn", item: `${SITE.url}/huong-dan/` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "Bật Wake-on-LAN trên Laptop & Ubuntu Linux",
+        item: `${SITE.url}/huong-dan/bat-wake-on-lan-laptop-ubuntu-linux/`,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "Hướng dẫn bật Wake-on-LAN trên Laptop (Dell, HP, Lenovo, ASUS) và Ubuntu / Linux",
+    description:
+      "Cách bật WOL trên các dòng Laptop có cổng LAN/Dock USB-C, cấu hình ethtool và systemd/netplan cố định trên Ubuntu/Debian để không mất WOL sau khi reboot.",
+    inLanguage: "vi-VN",
+    datePublished: "2026-12-25",
+    dateModified: "2026-12-25",
+    image: `${SITE.url}/og-cover.png`,
+    author: { "@type": "Organization", name: SITE.name },
+    publisher: { "@type": "Organization", name: SITE.name },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${SITE.url}/huong-dan/bat-wake-on-lan-laptop-ubuntu-linux/`,
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: "Cấu hình Wake-on-LAN cố định trên Ubuntu / Linux bằng ethtool và Netplan",
+    description: "Kiểm tra card mạng hỗ trợ magic packet và giữ cấu hình Wake-on-LAN sau mỗi lần khởi động lại.",
+    step: [
+      {
+        "@type": "HowToStep",
+        name: "Tìm tên interface Ethernet",
+        text: "Chạy ip -br link để lấy đúng tên card dây (ví dụ enp3s0 hoặc eth0) và địa chỉ MAC.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Kiểm tra hỗ trợ WOL bằng ethtool",
+        text: "Chạy sudo ethtool enp3s0 | grep -i wake và xác nhận dòng Supports Wake-on có ký tự g.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Bật WOL và cố định bằng Netplan hoặc NetworkManager",
+        text: "Thêm wakeonlan: true trong /etc/netplan/*.yaml rồi chạy sudo netplan apply, hoặc dùng nmcli cho Desktop Ubuntu.",
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Bật Wake-on-LAN Laptop & Ubuntu Linux | ESP-WOL-Kit"
+  description="Hướng dẫn bật WOL trên laptop Dell/HP/Lenovo/ASUS và cấu hình cố định Wake-on-LAN trên Ubuntu/Debian bằng ethtool, Netplan, NetworkManager."
+  canonicalPath="/huong-dan/bat-wake-on-lan-laptop-ubuntu-linux/"
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article class="container article-wrap">
+    <div class="breadcrumb">
+      <a href="/">Trang chủ</a> <span>/</span>
+      <a href="/huong-dan/">Hướng dẫn</a> <span>/</span>
+      <span>Laptop &amp; Ubuntu Linux</span>
+    </div>
+
+    <header class="article-header">
+      <p class="sec-kicker">DOC-08 // LAPTOP &amp; LINUX · 6 PHÚT ĐỌC</p>
+      <h1>Hướng dẫn bật Wake-on-LAN trên Laptop (Dell, HP, Lenovo, ASUS) và Ubuntu / Linux</h1>
+      <p class="article-lead">
+        Không chỉ PC máy bàn — các dòng laptop có cổng LAN (hoặc dock chính hãng) và server/mini PC chạy Ubuntu/Debian
+        đều bật được từ xa qua ESP-WOL-Kit nếu chỉnh đúng BIOS và cờ <code>wol g</code> trên card mạng.
+      </p>
+    </header>
+
+    <div class="prose">
+      <h2>Phần 1: Bật Wake-on-LAN trên Laptop (Dell, HP, Lenovo, ASUS)</h2>
+      <p>
+        Trước khi chỉnh BIOS, hãy nắm rõ 2 giới hạn phần cứng của laptop: <strong>bắt buộc cắm sạc AC</strong> (hầu hết BIOS
+        ngắt điện cổng LAN khi chạy pin để tránh chai pin) và <strong>ưu tiên cổng RJ45 tích hợp trên thân máy</strong>.
+        Adapter USB-C sang LAN giá rẻ thường không đánh thức được laptop từ trạng thái tắt hẳn (S5), trừ dock Thunderbolt/USB-C chính hãng có <em>MAC Address Pass-Through</em>.
+      </p>
+
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th>Hãng Laptop</th>
+              <th>Đường dẫn BIOS / UEFI</th>
+              <th>Thiết lập cần bật/tắt</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Dell (Latitude, XPS, Inspiron)</strong></td>
+              <td><code>Power Management → Wake on LAN</code></td>
+              <td>Chọn <code>LAN Only</code> (hoặc <code>LAN with PXE Boot</code>); tắt <code>Deep Sleep Control</code></td>
+            </tr>
+            <tr>
+              <td><strong>HP (EliteBook, ProBook, Pavilion)</strong></td>
+              <td><code>Advanced → Built-In Device Options</code></td>
+              <td>Đặt <code>Wake on LAN = Boot to Hard Drive</code>; tắt <code>Fast Boot</code> nếu cần</td>
+            </tr>
+            <tr>
+              <td><strong>Lenovo (ThinkPad)</strong></td>
+              <td><code>Config → Network → Wake On LAN</code></td>
+              <td>Chọn <code>AC Only</code>; tắt <code>USB Always On</code> nếu gây nhiễu nguồn dock</td>
+            </tr>
+            <tr>
+              <td><strong>ASUS (ROG, TUF, VivoBook)</strong></td>
+              <td><code>Advanced → APM Configuration</code></td>
+              <td><code>ErP Ready = Disabled</code>; <code>Power On By PCI-E = Enabled</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Phần 2: Cấu hình Wake-on-LAN cố định trên Ubuntu / Debian</h2>
+      <p>Trên Linux, chỉ bật BIOS là chưa đủ — kernel thường reset trạng thái card mạng về <code>d</code> (disabled) sau mỗi lần reboot.</p>
+
+      <h3>Bước 1: Tìm tên card mạng dây &amp; kiểm tra hỗ trợ</h3>
+      <p>Mở terminal và chạy:</p>
+      <p><code style="overflow-wrap:anywhere">ip -br link</code></p>
+      <p>Tìm tên card dây (thường bắt đầu bằng <code>enp...</code>, <code>eno...</code> hoặc <code>eth0</code>) và ghi lại địa chỉ MAC. Tiếp theo cài <code>ethtool</code> và kiểm tra:</p>
+      <p><code style="overflow-wrap:anywhere">sudo apt update &amp;&amp; sudo apt install -y ethtool &amp;&amp; sudo ethtool enp3s0 | grep -i wake</code></p>
+      <ul>
+        <li><span class="ok">Thấy <code>Supports Wake-on: pumbg</code>:</span> Phần cứng có hỗ trợ Magic Packet (chữ <code>g</code>).</li>
+        <li>Nếu dòng <code>Wake-on:</code> đang là <code>d</code>, bật thử ngay bằng: <code>sudo ethtool -s enp3s0 wol g</code></li>
+      </ul>
+
+      <h3>Bước 2: Cố định cấu hình để không mất sau khi reboot</h3>
+      <p>Chọn 1 trong 3 cách khớp với bản Ubuntu/Linux bạn đang dùng:</p>
+      <ul>
+        <li>
+          <strong>Ubuntu Server (dùng Netplan):</strong> Mở file trong <code>/etc/netplan/*.yaml</code>, thêm dòng
+          <code>wakeonlan: true</code> ngay dưới tên interface (ví dụ <code>enp3s0:</code>), sau đó chạy
+          <code>sudo netplan apply</code>.
+        </li>
+        <li>
+          <strong>Ubuntu Desktop (dùng NetworkManager):</strong> Chạy lệnh sau (thay tên profile bằng kết quả từ <code>nmcli con show</code>):<br />
+          <code style="overflow-wrap:anywhere">sudo nmcli connection modify "Wired connection 1" 802-3-ethernet.wake-on-lan magic</code>
+        </li>
+        <li>
+          <strong>Debian / Server cũ (dùng systemd service):</strong> Tạo unit <code>/etc/systemd/system/wol@.service</code> chạy
+          <code>ExecStart=/usr/sbin/ethtool -s %i wol g</code> rồi kích hoạt bằng
+          <code style="overflow-wrap:anywhere">sudo systemctl enable --now wol@enp3s0.service</code>.
+        </li>
+      </ul>
+
+      <h2>Dùng chung với ESP-WOL-Kit như thế nào?</h2>
+      <p>
+        Nếu cấu hình từ máy Windows khác để bật server Ubuntu/homelab, mở <a href="/download/">ESP-WOL-Flasher v{SITE.version}</a>,
+        tích ô <strong>Nhập MAC thủ công</strong> ở Bước 1 rồi dán MAC card Ethernet của máy Linux. Sau đó gán IP tĩnh LAN trong router
+        để dễ kết nối SSH cổng <code>22</code> sau khi máy thức dậy.
+      </p>
+
+      <div class="alert alert-info">
+        Xem thêm hướng dẫn chi tiết cho máy bàn Windows tại
+        <a href="/huong-dan/bat-wake-on-lan-bios/">BIOS ASUS/MSI/Gigabyte/ASRock</a> và
+        <a href="/huong-dan/sua-loi-wake-on-lan-windows-10-11/">sửa lỗi Fast Startup Windows 10/11</a>.
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h3>Bật server Linux / homelab hoặc laptop từ mọi nơi bằng 4G</h3>
+        <p>ESP8266 ăn chưa tới 0.5W, tự xuyên CGNAT qua Telegram Bot API, không cần mở port SSH ra Internet.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href="/download/" class="btn btn-primary btn-lg">Tải Tool v{SITE.version}</a>
+        <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="esp8266" class="btn btn-shopee btn-lg">Mua ESP8266 trên Shopee ↗</a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

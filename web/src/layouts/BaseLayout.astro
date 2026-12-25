@@ -143,9 +143,10 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
           <div>
             <h4>Hướng dẫn &amp; Tài nguyên</h4>
             <ul class="footer-links">
-              {GUIDES.map((g) => (
+              {GUIDES.slice(0, 4).map((g) => (
                 <li><a href={g.slug}>{g.title}</a></li>
               ))}
+              <li><a href="/huong-dan/">Xem tất cả {GUIDES.length} hướng dẫn →</a></li>
               <li><a href="/download/">Tải Tool ESP-WOL-Flasher v{SITE.version}</a></li>
             </ul>
           </div>

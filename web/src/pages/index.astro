@@ -684,10 +684,10 @@ Chọn lệnh điều khiển bên dưới:</div>
       </div>
 
       <div class="grid-2">
-        {GUIDES.map((g, idx) => (
+        {GUIDES.slice(0, 4).map((g, idx) => (
           <a href={g.slug} class="guide-card">
             <div class="guide-meta">
-              <span class="guide-code">DOC-0{idx + 1}</span>
+              <span class="guide-code">{`DOC-${String(idx + 1).padStart(2, "0")}`}</span>
               <span class="badge badge-info">{g.category}</span>
               <span>{g.readingTime}</span>
             </div>
@@ -696,6 +696,12 @@ Chọn lệnh điều khiển bên dưới:</div>
             <span class="guide-more">Đọc tài liệu →</span>
           </a>
         ))}
+      </div>
+
+      <div style="margin-top:20px">
+        <a href="/huong-dan/" class="btn btn-secondary">
+          Xem toàn bộ {GUIDES.length} bài hướng dẫn kỹ thuật →
+        </a>
       </div>
     </div>
   </section>
