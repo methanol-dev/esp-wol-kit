@@ -1,0 +1,114 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../config/site";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Trang chủ", item: SITE.url },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "Chính sách bảo mật",
+      item: `${SITE.url}/chinh-sach-bao-mat/`,
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Chính sách bảo mật | ESP-WOL-Kit"
+  description="Chính sách bảo mật, tuyên bố cookie Google AdSense, Cloudflare Web Analytics và liên kết tiếp thị Shopee trên wol.methanol.io.vn."
+  canonicalPath="/chinh-sach-bao-mat/"
+  jsonLd={jsonLd}
+>
+  <article class="container article-wrap">
+    <div class="breadcrumb">
+      <a href="/">Trang chủ</a> <span>/</span>
+      <span>Chính sách bảo mật</span>
+    </div>
+
+    <header class="article-header">
+      <span class="badge badge-info">Cập nhật lần cuối: 25/12/2026</span>
+      <h1>Chính sách bảo mật</h1>
+      <p class="article-lead">
+        Trang này giải thích rõ cách <strong>{SITE.name}</strong> (<code>wol.methanol.io.vn</code>)
+        xử lý dữ liệu khi bạn truy cập website, tải công cụ Windows hoặc sử dụng thiết bị ESP8266.
+      </p>
+    </header>
+
+    <div class="prose">
+      <h2>1. Phạm vi &amp; Dữ liệu thiết bị ESP-WOL-Kit</h2>
+      <p>
+        Website <code>wol.methanol.io.vn</code> là trang web tĩnh 100%, không yêu cầu đăng ký tài khoản,
+        không có biểu mẫu thu thập họ tên, địa chỉ hay thông tin thanh toán của người dùng.
+      </p>
+      <p>
+        Khi bạn sử dụng công cụ <strong>ESP-WOL-Flasher</strong> (<code>.exe</code>) hoặc giao diện
+        Captive Portal trên mạch ESP8266, các thông số gồm <strong>tên/mật khẩu WiFi</strong>,
+        <strong>địa chỉ MAC/IP LAN của PC</strong>, <strong>Telegram Bot Token</strong> và
+        <strong>Chat ID</strong> chỉ được lưu cục bộ trong bộ nhớ LittleFS của chính mạch ESP8266
+        và kết nối trực tiếp tới Telegram Bot API — hoàn toàn không gửi về máy chủ của chúng tôi.
+      </p>
+
+      <h2>2. Quảng cáo Google AdSense &amp; Cookie bên thứ ba</h2>
+      <p>
+        Trang web sử dụng <strong>Google AdSense</strong> (mã nhà xuất bản <code>{SITE.adsenseClient}</code>)
+        để hiển thị quảng cáo. Các nhà cung cấp bên thứ ba, bao gồm Google, sử dụng cookie để phân phát
+        quảng cáo dựa trên những lượt truy cập trước đó của người dùng vào trang web này hoặc các trang web khác.
+      </p>
+      <ul>
+        <li>
+          Google sử dụng cookie quảng cáo để cho phép Google và các đối tác hiển thị quảng cáo phù hợp
+          dựa trên lượt truy cập của bạn trên Internet.
+        </li>
+        <li>
+          Bạn có thể tắt quảng cáo được cá nhân hóa bất cứ lúc nào tại
+          <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Cài đặt quảng cáo Google</a>.
+        </li>
+        <li>
+          Bạn cũng có thể quản lý hoặc từ chối cookie của các mạng quảng cáo bên thứ ba tại
+          <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info/choices</a>.
+        </li>
+        <li>
+          Tìm hiểu thêm cách Google thu thập và xử lý dữ liệu khi bạn truy cập trang đối tác tại
+          <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">policies.google.com/technologies/partner-sites</a>.
+        </li>
+      </ul>
+
+      <h2>3. Thống kê truy cập (Cloudflare Web Analytics)</h2>
+      <p>
+        Chúng tôi sử dụng <strong>Cloudflare Web Analytics</strong> để thống kê lượt xem trang và hiệu năng
+        tải trang ở dạng dữ liệu tổng hợp ẩn danh. Dịch vụ này không sử dụng cookie theo dõi cá nhân và
+        không lưu vết định danh người dùng xuyên trang.
+      </p>
+
+      <h2>4. Liên kết tiếp thị (Shopee Affiliate)</h2>
+      <p>
+        Một số liên kết mua linh kiện trên website (như mạch ESP8266, cáp USB truyền dữ liệu, củ sạc 5V,
+        card PCIe Tuya, ổ cắm WiFi) là liên kết tiếp thị liên kết Shopee được đánh dấu
+        <code>rel="sponsored"</code>. Bạn không chịu thêm bất kỳ chi phí nào khi mua qua các liên kết này;
+        khi rời khỏi <code>wol.methanol.io.vn</code> để truy cập Shopee, chính sách bảo mật và cookie của
+        Shopee sẽ được áp dụng.
+      </p>
+
+      <h2>5. Liên hệ &amp; Yêu cầu về quyền riêng tư</h2>
+      <p>
+        Nếu có câu hỏi liên quan đến chính sách bảo mật hoặc nội dung trên trang, vui lòng liên hệ trực tiếp qua:
+      </p>
+      <ul>
+        <li>
+          Zalo hỗ trợ: <a href={SITE.zaloUrl} target="_blank" rel="noopener noreferrer">{SITE.zaloPhone}</a>
+        </li>
+        <li>
+          GitHub Issues: <a href={SITE.githubIssues} target="_blank" rel="noopener noreferrer">methanol-dev/esp-wol-kit/issues</a>
+        </li>
+      </ul>
+      <p>
+        Chính sách này có thể được cập nhật khi tính năng hoặc nhà cung cấp dịch vụ thay đổi.
+        Mọi chỉnh sửa sẽ được công bố ngay trên trang này kèm ngày cập nhật mới nhất.
+      </p>
+    </div>
+  </article>
+</BaseLayout>
