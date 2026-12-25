@@ -47,8 +47,10 @@ Bộ kit **Wake-on-LAN qua Telegram** dùng **ESP8266** (NodeMCU / Wemos D1 Mini
 esp-wol-kit/
 ├── firmware/           # PlatformIO C++ firmware cho ESP8266 (4MB, LittleFS)
 ├── desktop-app/        # Tauri v2 (Rust backend + Vite TypeScript UI)
+├── web/                # Trang giới thiệu & hướng dẫn (Astro static site)
 ├── docs/PROTOCOL.md    # Đặc tả giao thức Serial JSON & cấu trúc LittleFS
-└── .github/workflows/  # CI/CD build firmware.bin và đóng gói .exe Windows
+├── .github/workflows/  # CI/CD build firmware.bin, đóng gói .exe Windows và web
+└── LICENSE             # Giấy phép MIT
 ```
 
 ## Tự build từ mã nguồn
@@ -62,6 +64,9 @@ copy .pio\build\esp8266_4m\firmware.bin ..\desktop-app\src-tauri\assets\firmware
 
 ### Build Desktop App (Windows x64)
 Yêu cầu: Node.js 22+, Rust toolchain (MSVC), WebView2.
+
+> **Lưu ý:** `desktop-app/src-tauri/assets/firmware.bin` không được lưu trong git (đã thêm vào `.gitignore`) để tránh nhúng bản firmware cũ. Trước khi build Desktop App cục bộ, cần build firmware bằng `pio run` rồi copy sang `desktop-app/src-tauri/assets/firmware.bin` (như lệnh ở trên), hoặc tải `esp8266-wol-firmware.bin` từ [GitHub Releases](https://github.com/methanol-dev/esp-wol-kit/releases) và đổi tên thành `firmware.bin` đặt vào thư mục đó.
+
 ```powershell
 cd desktop-app
 npm ci

@@ -46,6 +46,7 @@ button.submit{width:100%;margin-top:18px;padding:12px;border:0;border-radius:10p
 <div class="warn" id="tWarn"></div>
 <form method="POST" action="/save">
 <input type="hidden" id="langInput" name="lang" value="__LANG__">
+<input type="hidden" name="csrf" value="__CSRF__">
 <label id="tSsid"></label>
 <div class="row">
 <input id="ssid" name="ssid" required maxlength="64" value="__SSID__">
@@ -150,6 +151,7 @@ async function scanWifi(){
   sel.innerHTML='<option>'+d.scanning+'</option>';
   try{
     const r=await fetch('/scan');
+    if(!r.ok) throw new Error('HTTP '+r.status);
     const nets=await r.json();
     sel.innerHTML='<option value="">'+d.pick+'</option>';
     nets.forEach(n=>{
@@ -175,6 +177,14 @@ public:
         _startedAtMs = millis();
         _lastActivityMs = _startedAtMs;
         _rebootAtMs = 0;
+        _lastScanMs = 0;
+        _hasScanned = false;
+
+        char csrfBuf[17];
+        snprintf(csrfBuf, sizeof(csrfBuf), "%08lX%08lX",
+                 static_cast<unsigned long>(ESP.random()),
+                 static_cast<unsigned long>(ESP.random()));
+        _csrfToken = csrfBuf;
 
         WiFi.mode(WIFI_AP_STA);
         WiFi.disconnect();
@@ -239,8 +249,11 @@ private:
     unsigned long _startedAtMs = 0;
     unsigned long _lastActivityMs = 0;
     unsigned long _rebootAtMs = 0;
+    unsigned long _lastScanMs = 0;
+    bool _hasScanned = false;
     String _apName;
     String _apPass;
+    String _csrfToken;
 
     static String htmlEscape(const char* src) {
         String out;
@@ -305,6 +318,8 @@ private:
                 out += hasPassVal;
             } else if (token == F("__HAS_TOKEN__")) {
                 out += hasTokenVal;
+            } else if (token == F("__CSRF__")) {
+                out += _csrfToken;
             } else {
                 out += token;
             }
@@ -313,14 +328,40 @@ private:
         return out;
     }
 
+    bool isAllowedHostOrigin() {
+        String host = _server.hostHeader();
+        if (host.length() == 0 || (host != F("192.168.4.1") && host != F("192.168.4.1:80"))) {
+            return false;
+        }
+        String origin = _server.header("Origin");
+        if (origin.length() > 0 && origin != F("http://192.168.4.1") && origin != F("http://192.168.4.1:80")) {
+            return false;
+        }
+        return true;
+    }
+
     void handleRoot() {
         _lastActivityMs = millis();
         String page = renderPortalPage();
+        _server.sendHeader("Cache-Control", "no-store", true);
+        _server.sendHeader("X-Frame-Options", "DENY", true);
+        _server.sendHeader("Content-Security-Policy", "default-src 'self' 'unsafe-inline'", true);
         _server.send(200, "text/html; charset=utf-8", page);
     }
 
     void handleScan() {
         _lastActivityMs = millis();
+        if (!isAllowedHostOrigin()) {
+            _server.send(403, "text/plain; charset=utf-8", "Forbidden");
+            return;
+        }
+        unsigned long now = millis();
+        if (_hasScanned && (now - _lastScanMs < 5000UL)) {
+            _server.send(429, "application/json", "{\"error\":\"rate_limited\"}");
+            return;
+        }
+        _hasScanned = true;
+        _lastScanMs = now;
         int n = WiFi.scanNetworks();
         JsonDocument doc;
         JsonArray arr = doc.to<JsonArray>();
@@ -340,13 +381,11 @@ private:
     void handleSave() {
         _lastActivityMs = millis();
 
-        String host = _server.hostHeader();
-        if (host.length() > 0 && host != F("192.168.4.1") && host != F("192.168.4.1:80")) {
+        if (!isAllowedHostOrigin()) {
             _server.send(403, "text/plain; charset=utf-8", "Forbidden");
             return;
         }
-        String origin = _server.header("Origin");
-        if (origin.length() > 0 && origin != F("http://192.168.4.1")) {
+        if (_csrfToken.length() == 0 || _server.arg("csrf") != _csrfToken) {
             _server.send(403, "text/plain; charset=utf-8", "Forbidden");
             return;
         }
@@ -409,8 +448,14 @@ private:
         }
 
         if (apiBase.length() > 0) {
-            if (!apiBase.startsWith("https://")) {
-                _server.send(400, "text/plain; charset=utf-8", en ? "API Base URL must use https://" : "API Base URL phải dùng https://");
+            if (!AppConfig::isValidApiBase(apiBase.c_str())) {
+                _server.send(
+                    400,
+                    "text/plain; charset=utf-8",
+                    en
+                        ? "Invalid API Base URL (must use https:// with no invalid characters)"
+                        : "API Base URL không hợp lệ (bắt buộc dùng https:// và không chứa ký tự đặc biệt)"
+                );
                 return;
             }
             AppConfig::normalizeApiBase(apiBase.c_str(), next.api_base);

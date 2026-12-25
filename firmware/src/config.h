@@ -40,8 +40,38 @@ struct AppConfig {
         }
     }
 
+    static bool isValidApiBase(const char* raw) {
+        if (!raw) return false;
+        String s(raw);
+        s.trim();
+        while (s.endsWith("/")) {
+            s.remove(s.length() - 1);
+        }
+        if (s.length() < 12 || s.length() >= 96 || !s.startsWith("https://")) {
+            return false;
+        }
+        if (s.indexOf("..") >= 0) {
+            return false;
+        }
+        for (size_t i = 0; i < s.length(); ++i) {
+            unsigned char c = static_cast<unsigned char>(s[i]);
+            if (c <= ' ' || c == 0x7F || c == '@' || c == '?' || c == '#' ||
+                c == '"' || c == '\'' || c == '\\') {
+                return false;
+            }
+        }
+        String lower = s;
+        lower.toLowerCase();
+        if (lower.indexOf("%40") >= 0 || lower.indexOf("%3f") >= 0 ||
+            lower.indexOf("%23") >= 0 || lower.indexOf("%2f") >= 0 ||
+            lower.indexOf("%5c") >= 0) {
+            return false;
+        }
+        return true;
+    }
+
     static void normalizeApiBase(const char* raw, char out[96]) {
-        if (!raw) {
+        if (!isValidApiBase(raw)) {
             strlcpy(out, DEFAULT_API_BASE, 96);
             return;
         }
@@ -49,17 +79,6 @@ struct AppConfig {
         s.trim();
         while (s.endsWith("/")) {
             s.remove(s.length() - 1);
-        }
-        if (s.length() < 12 || s.length() >= 96 || !s.startsWith("https://")) {
-            strlcpy(out, DEFAULT_API_BASE, 96);
-            return;
-        }
-        for (size_t i = 0; i < s.length(); ++i) {
-            char c = s[i];
-            if (c <= ' ' || c == '@' || c == '?' || c == '#' || c == '"' || c == '\'' || c == '\\') {
-                strlcpy(out, DEFAULT_API_BASE, 96);
-                return;
-            }
         }
         strlcpy(out, s.c_str(), 96);
     }
@@ -70,8 +89,9 @@ struct AppConfig {
         if (len == 0 || len > 22) return false;
         size_t i = (raw[0] == '-') ? 1 : 0;
         if (i >= len) return false;
-        for (; i < len; ++i) {
-            if (!isdigit(static_cast<unsigned char>(raw[i]))) return false;
+        if (raw[i] < '1' || raw[i] > '9') return false;
+        for (size_t j = i + 1; j < len; ++j) {
+            if (!isdigit(static_cast<unsigned char>(raw[j]))) return false;
         }
         return true;
     }
@@ -98,6 +118,7 @@ struct AppConfig {
     static bool isValidIpv4(const char* raw) {
         if (!raw || strlen(raw) == 0 || strlen(raw) > 15) return false;
         int octets = 0;
+        int firstOctet = -1;
         const char* p = raw;
         while (*p != '\0') {
             if (!isdigit(static_cast<unsigned char>(*p))) return false;
@@ -111,6 +132,9 @@ struct AppConfig {
                 ++p;
             }
             if (digits == 0 || digits > 3) return false;
+            if (octets == 0) {
+                firstOctet = val;
+            }
             ++octets;
             if (*p == '.') {
                 if (octets >= 4) return false;
@@ -120,7 +144,9 @@ struct AppConfig {
                 return false;
             }
         }
-        return octets == 4;
+        if (octets != 4) return false;
+        if (firstOctet == 0 || firstOctet == 127 || firstOctet >= 224) return false;
+        return true;
     }
 
     bool isValid() const {
@@ -135,8 +161,13 @@ public:
     static constexpr const char* TEMP_PATH = "/config.tmp";
     static constexpr const char* FORCE_AP_PATH = "/force_ap";
     static constexpr const char* AP_PASS_PATH = "/ap_pass";
+    static constexpr const char* AP_PASS_TEMP_PATH = "/ap_pass.tmp";
 
     static bool begin() {
+        if (LittleFS.begin()) {
+            return true;
+        }
+        delay(100);
         if (LittleFS.begin()) {
             return true;
         }
@@ -175,11 +206,23 @@ public:
         }
         out[12] = '\0';
 
-        File f = LittleFS.open(AP_PASS_PATH, "w");
+        if (LittleFS.exists(AP_PASS_TEMP_PATH)) {
+            LittleFS.remove(AP_PASS_TEMP_PATH);
+        }
+        File f = LittleFS.open(AP_PASS_TEMP_PATH, "w");
         if (f) {
-            f.print(out);
+            size_t n = f.print(out);
+            bool writeErr = (f.getWriteError() != 0);
             f.flush();
+            if (f.getWriteError() != 0) writeErr = true;
             f.close();
+            if (n == 12 && !writeErr) {
+                if (!LittleFS.rename(AP_PASS_TEMP_PATH, AP_PASS_PATH)) {
+                    LittleFS.remove(AP_PASS_TEMP_PATH);
+                }
+            } else {
+                LittleFS.remove(AP_PASS_TEMP_PATH);
+            }
         }
     }
 
@@ -205,7 +248,7 @@ public:
             out[i] = static_cast<uint8_t>(strtoul(byteStr, nullptr, 16));
             if (out[i] != 0) allZero = false;
         }
-        if (allZero) return false;
+        if (allZero || (out[0] & 1) != 0) return false;
 
         if (normalizedOut && normSize >= 18) {
             snprintf(normalizedOut, normSize, "%02X:%02X:%02X:%02X:%02X:%02X",
@@ -289,17 +332,20 @@ public:
         }
 
         size_t written = serializeJson(doc, f);
+        bool writeErr = (f.getWriteError() != 0);
         f.flush();
+        if (f.getWriteError() != 0) writeErr = true;
         f.close();
-        if (written == 0) {
+        if (written == 0 || writeErr) {
             LittleFS.remove(TEMP_PATH);
             return false;
         }
 
-        if (LittleFS.exists(CONFIG_PATH)) {
-            LittleFS.remove(CONFIG_PATH);
+        if (!LittleFS.rename(TEMP_PATH, CONFIG_PATH)) {
+            LittleFS.remove(TEMP_PATH);
+            return false;
         }
-        return LittleFS.rename(TEMP_PATH, CONFIG_PATH);
+        return true;
     }
 
     static bool hasForceApFlag() {
@@ -330,6 +376,9 @@ public:
         }
         if (LittleFS.exists(AP_PASS_PATH)) {
             LittleFS.remove(AP_PASS_PATH);
+        }
+        if (LittleFS.exists(AP_PASS_TEMP_PATH)) {
+            LittleFS.remove(AP_PASS_TEMP_PATH);
         }
         clearForceApFlag();
         return ok;

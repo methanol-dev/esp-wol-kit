@@ -9,13 +9,13 @@ use flasher::{ProvisionConfigInput, ProvisionResult};
 use mac::NetworkAdapterInfo;
 use serial_com::ComPortInfo;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Emitter, State};
 use telegram::{BotVerifyResult, ChatIdResult};
 use win_wol::{WolCheckResult, WolFixResult};
 
 struct AppState {
-    poll_cancel: Arc<AtomicBool>,
+    poll_cancel: Mutex<Arc<AtomicBool>>,
 }
 
 #[derive(Clone, serde::Serialize)]
@@ -59,14 +59,20 @@ async fn start_poll_chat_id(
     state: State<'_, AppState>,
 ) -> Result<ChatIdResult, String> {
     let en = i18n::is_en(lang.as_deref());
-    state.poll_cancel.store(false, Ordering::Relaxed);
-    let flag = state.poll_cancel.clone();
+    let flag = {
+        let mut guard = state.poll_cancel.lock().unwrap_or_else(|e| e.into_inner());
+        guard.store(true, Ordering::Relaxed);
+        let next = Arc::new(AtomicBool::new(false));
+        *guard = next.clone();
+        next
+    };
     telegram::poll_chat_id(&token, api_base.as_deref(), flag, en).await
 }
 
 #[tauri::command]
 fn cancel_poll_chat_id(state: State<'_, AppState>) {
-    state.poll_cancel.store(true, Ordering::Relaxed);
+    let guard = state.poll_cancel.lock().unwrap_or_else(|e| e.into_inner());
+    guard.store(true, Ordering::Relaxed);
 }
 
 #[tauri::command]
@@ -172,7 +178,7 @@ async fn apply_windows_wol_elevated(
 pub fn run() {
     tauri::Builder::default()
         .manage(AppState {
-            poll_cancel: Arc::new(AtomicBool::new(false)),
+            poll_cancel: Mutex::new(Arc::new(AtomicBool::new(false))),
         })
         .invoke_handler(tauri::generate_handler![
             list_network_adapters,

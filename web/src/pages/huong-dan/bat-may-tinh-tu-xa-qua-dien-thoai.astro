@@ -7,7 +7,7 @@ const jsonLd = [
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Trang chủ", item: SITE.url },
+      { "@type": "ListItem", position: 1, name: "Trang chủ", item: `${SITE.url}/` },
       { "@type": "ListItem", position: 2, name: "Hướng dẫn", item: `${SITE.url}/huong-dan/` },
       {
         "@type": "ListItem",
@@ -26,14 +26,20 @@ const jsonLd = [
     inLanguage: "vi-VN",
     datePublished: "2026-12-20",
     dateModified: "2026-12-20",
+    image: `${SITE.url}/og-cover.png`,
     author: { "@type": "Organization", name: SITE.name },
+    publisher: { "@type": "Organization", name: SITE.name },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${SITE.url}/huong-dan/bat-may-tinh-tu-xa-qua-dien-thoai/`,
+    },
   },
 ];
 ---
 
 <BaseLayout
-  title="Cách bật máy tính từ xa bằng điện thoại 4G/WiFi không cần mở port"
-  description="Giải thích vì sao Wake-on-LAN qua Internet hay lỗi trên mạng nhà (CGNAT, ARP timeout) và giải pháp dùng ESP8266 + Telegram để bật PC từ xa ổn định 100%."
+  title="Bật PC từ xa bằng 4G không mở port | ESP-WOL-Kit"
+  description="Vì sao Wake-on-LAN qua Internet hay lỗi do CGNAT và ARP timeout? Xem cách dùng cầu nối ESP8266 + Telegram để bật PC từ xa qua 4G ổn định 100%."
   canonicalPath="/huong-dan/bat-may-tinh-tu-xa-qua-dien-thoai/"
   ogType="article"
   jsonLd={jsonLd}
@@ -93,7 +99,7 @@ const jsonLd = [
         <p>Tự làm chỉ tốn ~60K linh kiện ESP8266, tải Tool Windows .exe miễn phí nạp tự động trong 15 giây.</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" class="btn btn-shopee btn-lg">Mua ESP8266 trên Shopee ↗</a>
+        <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="esp8266" class="btn btn-shopee btn-lg">Mua ESP8266 trên Shopee ↗</a>
         <a href="/download/" class="btn btn-secondary btn-lg">Tải Tool Miễn Phí</a>
       </div>
     </div>

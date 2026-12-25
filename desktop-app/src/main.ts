@@ -63,7 +63,12 @@ type PollStatusType = "" | "need_token" | "waiting" | "found" | "cancelled" | "e
 
 const MAC_REGEX = /^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$/;
 const IPV4_REGEX = /^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/;
+const BOT_TOKEN_REGEX = /^\d{1,16}:[A-Za-z0-9_-]{15,75}$/;
+const CHAT_ID_REGEX = /^-?[1-9]\d{0,21}$/;
 const APP_VERSION = "1.2.0";
+
+let verifyGeneration = 0;
+let pollGeneration = 0;
 
 const state = {
   lang: detectInitialLang() as Lang,
@@ -75,6 +80,7 @@ const state = {
   manualMacMode: false,
   mac: "",
   pcIp: "",
+  pcIpEdited: false,
   pcName: "My PC",
   ssid: "",
   pass: "",
@@ -134,14 +140,17 @@ function isValidOptionalApiBase(): boolean {
   if (base.length < 12 || base.length >= 96 || !base.startsWith("https://")) {
     return false;
   }
+  if (base.includes("..") || /%(?:40|3f|23|2f|5c)/i.test(base)) {
+    return false;
+  }
   return !/[\s@?#'"\\]/.test(base);
 }
 
 function isStep2Valid(): boolean {
   return (
     state.ssid.trim().length > 0 &&
-    state.botToken.trim().length > 10 &&
-    state.chatId.trim().length > 0 &&
+    BOT_TOKEN_REGEX.test(state.botToken.trim()) &&
+    CHAT_ID_REGEX.test(state.chatId.trim()) &&
     isValidOptionalPcIp() &&
     isValidOptionalApiBase()
   );
@@ -209,7 +218,9 @@ async function refreshHardware() {
       const picked = existing ?? adapters.find((a) => a.recommended) ?? adapters[0];
       state.selectedAdapterName = picked.name;
       state.mac = picked.mac;
-      state.pcIp = picked.ip || "";
+      if (!state.pcIpEdited) {
+        state.pcIp = picked.ip || "";
+      }
     }
 
     if (!state.ssid && currentSsid) {
@@ -223,7 +234,9 @@ async function refreshHardware() {
 
 async function verifyToken() {
   const token = state.botToken.trim();
+  const apiBase = state.apiBase.trim();
   if (!token) return;
+  const gen = ++verifyGeneration;
   state.verifyingBot = true;
   state.botVerifyError = "";
   state.botUsername = "";
@@ -231,26 +244,44 @@ async function verifyToken() {
   try {
     const res = await invoke<BotVerifyResult>("verify_bot_token", {
       token,
-      apiBase: state.apiBase.trim() || null,
+      apiBase: apiBase || null,
       lang: state.lang,
     });
+    if (
+      gen !== verifyGeneration ||
+      state.botToken.trim() !== token ||
+      state.apiBase.trim() !== apiBase
+    ) {
+      return;
+    }
     state.botUsername = `@${res.username}`;
   } catch (err) {
+    if (
+      gen !== verifyGeneration ||
+      state.botToken.trim() !== token ||
+      state.apiBase.trim() !== apiBase
+    ) {
+      return;
+    }
     state.botVerifyError = String(err);
   } finally {
-    state.verifyingBot = false;
-    render();
+    if (gen === verifyGeneration) {
+      state.verifyingBot = false;
+      render();
+    }
   }
 }
 
 async function startPollChatId() {
   const token = state.botToken.trim();
+  const apiBase = state.apiBase.trim();
   if (!token) {
     state.pollStatusType = "need_token";
     state.pollError = "";
     render();
     return;
   }
+  const gen = ++pollGeneration;
   state.pollingChatId = true;
   state.pollStatusType = "waiting";
   state.pollError = "";
@@ -259,26 +290,43 @@ async function startPollChatId() {
   try {
     const res = await invoke<ChatIdResult>("start_poll_chat_id", {
       token,
-      apiBase: state.apiBase.trim() || null,
+      apiBase: apiBase || null,
       lang: state.lang,
     });
+    if (
+      gen !== pollGeneration ||
+      state.botToken.trim() !== token ||
+      state.apiBase.trim() !== apiBase
+    ) {
+      return;
+    }
     state.chatId = res.chat_id;
     state.pollWho = res.username ? `@${res.username}` : res.first_name;
     state.pollStatusType = "found";
   } catch (err) {
+    if (gen !== pollGeneration) {
+      return;
+    }
     state.pollStatusType = "error";
     state.pollError = String(err);
   } finally {
-    state.pollingChatId = false;
-    render();
+    if (gen === pollGeneration) {
+      state.pollingChatId = false;
+      render();
+    }
   }
 }
 
 async function cancelPollChatId() {
-  await invoke("cancel_poll_chat_id");
+  pollGeneration++;
   state.pollingChatId = false;
   state.pollStatusType = "cancelled";
   render();
+  try {
+    await invoke("cancel_poll_chat_id");
+  } catch {
+    // ignore cancel errors
+  }
 }
 
 async function runProvision(withFlash: boolean) {
@@ -497,7 +545,7 @@ function renderStep2(): string {
       <div class="row">
         <input id="passInput" type="${
           state.showPass ? "text" : "password"
-        }" value="${escapeHtml(state.pass)}" maxlength="64" placeholder="${escapeHtml(
+        }" autocomplete="off" value="${escapeHtml(state.pass)}" maxlength="64" placeholder="${escapeHtml(
     m.wifiPassPlaceholder
   )}" />
         <button class="btn-secondary btn-sm" id="btnTogglePass">${escapeHtml(
@@ -529,7 +577,7 @@ function renderStep2(): string {
         }
       </label>
       <div class="row">
-        <input id="tokenInput" value="${escapeHtml(
+        <input id="tokenInput" autocomplete="off" value="${escapeHtml(
           state.botToken
         )}" maxlength="95" placeholder="123456789:AAH..." />
         <button class="btn-secondary btn-sm" id="btnVerifyToken" ${
@@ -883,6 +931,7 @@ function bindEvents() {
       if (found) {
         state.mac = found.mac;
         state.pcIp = found.ip || "";
+        state.pcIpEdited = false;
       }
       render();
     });
@@ -891,13 +940,17 @@ function bindEvents() {
     .querySelector<HTMLInputElement>("#chkManualMac")
     ?.addEventListener("change", (e) => {
       state.manualMacMode = (e.target as HTMLInputElement).checked;
-      if (!state.manualMacMode) {
+      if (state.manualMacMode) {
+        state.pcIp = "";
+        state.pcIpEdited = false;
+      } else {
         const found = state.adapters.find(
           (a) => a.name === state.selectedAdapterName
         );
         if (found) {
           state.mac = found.mac;
           state.pcIp = found.ip || "";
+          state.pcIpEdited = false;
         }
       }
       render();
@@ -957,8 +1010,15 @@ function bindEvents() {
     .querySelector<HTMLInputElement>("#tokenInput")
     ?.addEventListener("input", (e) => {
       state.botToken = (e.target as HTMLInputElement).value;
+      verifyGeneration++;
+      state.verifyingBot = false;
       state.botUsername = "";
       state.botVerifyError = "";
+      const verifyBtn = document.querySelector<HTMLButtonElement>("#btnVerifyToken");
+      if (verifyBtn) {
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = t().verifyBtn;
+      }
       const btn = document.querySelector<HTMLButtonElement>("#btnNext2");
       if (btn) btn.disabled = !isStep2Valid();
     });
@@ -979,6 +1039,7 @@ function bindEvents() {
     .querySelector<HTMLInputElement>("#pcIpInput")
     ?.addEventListener("input", (e) => {
       state.pcIp = (e.target as HTMLInputElement).value;
+      state.pcIpEdited = true;
       const btn = document.querySelector<HTMLButtonElement>("#btnNext2");
       if (btn) btn.disabled = !isStep2Valid();
     });
@@ -987,8 +1048,15 @@ function bindEvents() {
     .querySelector<HTMLInputElement>("#apiBaseInput")
     ?.addEventListener("input", (e) => {
       state.apiBase = (e.target as HTMLInputElement).value;
+      verifyGeneration++;
+      state.verifyingBot = false;
       state.botUsername = "";
       state.botVerifyError = "";
+      const verifyBtn = document.querySelector<HTMLButtonElement>("#btnVerifyToken");
+      if (verifyBtn) {
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = t().verifyBtn;
+      }
       const btn = document.querySelector<HTMLButtonElement>("#btnNext2");
       if (btn) btn.disabled = !isStep2Valid();
     });

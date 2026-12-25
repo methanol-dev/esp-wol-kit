@@ -1,12 +1,12 @@
 # ESP-WOL-Kit DIY & Affiliate Hub (`web/`)
 
-Trang hướng dẫn DIY mã nguồn mở, tải Tool miễn phí và danh sách linh kiện (BOM) Shopee Affiliate cho **ESP-WOL-Kit** (xây dựng bằng **Astro 5** tĩnh 100%, tự sinh `sitemap-index.xml`, JSON-LD `WebSite` / `SoftwareApplication` / `FAQPage` / `HowTo` / `Article`).
+Trang hướng dẫn DIY mã nguồn mở, tải Tool miễn phí và danh sách linh kiện (BOM) Shopee Affiliate cho **ESP-WOL-Kit** (xây dựng bằng **Astro 7** tĩnh 100%, tự sinh `sitemap-index.xml`, JSON-LD `WebSite` / `SoftwareApplication` / `FAQPage` / `HowTo` / `Article`).
 
 ## Chạy thử trên máy
 
 ```powershell
 cd web
-npm install
+npm ci
 npm run dev
 ```
 

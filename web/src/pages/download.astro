@@ -2,26 +2,41 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { AFFILIATE_BY_ID, DOWNLOADS, SITE } from "../config/site";
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: "ESP-WOL-Flasher",
-  operatingSystem: "Windows 10, Windows 11 (x64)",
-  applicationCategory: "UtilitiesApplication",
-  softwareVersion: SITE.version,
-  offers: {
-    "@type": "Offer",
-    price: 0,
-    priceCurrency: "VND",
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Trang chủ", item: `${SITE.url}/` },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Tải Tool Windows",
+        item: `${SITE.url}/download/`,
+      },
+    ],
   },
-  downloadUrl: DOWNLOADS.portableExe,
-  url: `${SITE.url}/download/`,
-};
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "ESP-WOL-Flasher",
+    operatingSystem: "Windows 10, Windows 11 (x64)",
+    applicationCategory: "UtilitiesApplication",
+    softwareVersion: SITE.version,
+    offers: {
+      "@type": "Offer",
+      price: 0,
+      priceCurrency: "VND",
+    },
+    downloadUrl: DOWNLOADS.portableExe,
+    url: `${SITE.url}/download/`,
+  },
+];
 ---
 
 <BaseLayout
-  title={`Tải ESP-WOL-Flasher v${SITE.version} (Windows .exe) — Nạp Firmware ESP8266`}
-  description={`Tải miễn phí công cụ ESP-WOL-Flasher v${SITE.version} cho Windows x64: tự nạp firmware ESP8266, tự bắt MAC card mạng thật, xác thực PC online, tự bắt Chat ID Telegram và tự sửa lỗi Fast Startup.`}
+  title={`Tải ESP-WOL-Flasher v${SITE.version} (.exe) | ESP-WOL-Kit`}
+  description={`Tải miễn phí ESP-WOL-Flasher v${SITE.version} cho Windows x64: tự nạp firmware ESP8266, tự bắt MAC thật, tự lấy Chat ID Telegram và tự sửa lỗi Fast Startup.`}
   canonicalPath="/download/"
   jsonLd={jsonLd}
 >
@@ -123,7 +138,7 @@ const jsonLd = {
             <tr>
               <td>Tool báo "Chưa thấy cổng COM"</td>
               <td>Dùng cáp USB sạc thuần (thiếu dây data) hoặc thiếu driver CH340/CP2102</td>
-              <td>Đổi sang cáp USB truyền dữ liệu (xem <a href={AFFILIATE_BY_ID.usbDataCable.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer">gợi ý Cáp USB Data trên Shopee</a>) và cài driver CH340/CP2102</td>
+              <td>Đổi sang cáp USB truyền dữ liệu (xem <a href={AFFILIATE_BY_ID.usbDataCable.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="usbDataCable">gợi ý Cáp USB Data trên Shopee</a>) và cài driver CH340/CP2102</td>
             </tr>
             <tr>
               <td>ESP không kết nối được WiFi</td>
@@ -140,7 +155,7 @@ const jsonLd = {
           <p>Chỉ cần 1 mạch Wemos D1 Mini / NodeMCU ESP8266 4MB (~50K) + cáp USB truyền dữ liệu là tự làm xong trong 5 phút.</p>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" class="btn btn-shopee btn-lg">Mua ESP8266 trên Shopee ↗</a>
+          <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="esp8266" class="btn btn-shopee btn-lg">Mua ESP8266 trên Shopee ↗</a>
           <a href="/#linh-kien" class="btn btn-secondary btn-lg">Xem đủ linh kiện (~60K)</a>
         </div>
       </div>

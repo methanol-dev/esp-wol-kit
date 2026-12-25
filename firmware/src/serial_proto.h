@@ -45,7 +45,7 @@ public:
     }
 
 private:
-    char _buf[768];
+    char _buf[1024];
     size_t _pos = 0;
     unsigned long _pendingRestartAt = 0;
 
@@ -102,7 +102,7 @@ private:
             resp["pc_name"] = cfg.pc_name;
             resp["pc_ip"] = cfg.pc_ip;
             resp["chat_id"] = cfg.chat_id;
-            resp["api_base"] = strlen(cfg.api_base) >= 10 ? cfg.api_base : AppConfig::DEFAULT_API_BASE;
+            resp["api_base"] = strlen(cfg.api_base) >= 12 ? cfg.api_base : AppConfig::DEFAULT_API_BASE;
             resp["lang"] = cfg.isEnglish() ? "en" : "vi";
             resp["has_pass"] = strlen(cfg.pass) > 0;
             resp["has_token"] = strlen(cfg.bot_token) > 0;
@@ -198,20 +198,30 @@ private:
             const char* apiBaseRaw = req["api_base"] | "";
             if (strlen(apiBaseRaw) == 0) {
                 strlcpy(next.api_base, AppConfig::DEFAULT_API_BASE, sizeof(next.api_base));
+            } else if (!AppConfig::isValidApiBase(apiBaseRaw)) {
+                sendError(
+                    "VALIDATION_ERROR",
+                    en
+                        ? "Invalid api_base URL (must use https:// with no invalid characters)"
+                        : "api_base không hợp lệ (bắt buộc dùng https:// và không chứa ký tự đặc biệt)"
+                );
+                return;
             } else {
-                String baseStr(apiBaseRaw);
-                baseStr.trim();
-                if (!baseStr.startsWith("https://")) {
-                    sendError(
-                        "VALIDATION_ERROR",
-                        en ? "api_base must use https://" : "api_base bắt buộc phải dùng https://"
-                    );
-                    return;
-                }
-                AppConfig::normalizeApiBase(baseStr.c_str(), next.api_base);
+                AppConfig::normalizeApiBase(apiBaseRaw, next.api_base);
             }
         } else if (strlen(next.api_base) < 12) {
             strlcpy(next.api_base, AppConfig::DEFAULT_API_BASE, sizeof(next.api_base));
+        }
+
+        if (configured && strlen(botToken) == 0 &&
+            (strcmp(chatId, cfg.chat_id) != 0 || strcmp(next.api_base, cfg.api_base) != 0)) {
+            sendError(
+                "VALIDATION_ERROR",
+                en
+                    ? "Must re-enter Bot Token when changing Chat ID or API Base URL"
+                    : "Phải nhập lại Bot Token khi đổi Chat ID hoặc API Proxy"
+            );
+            return;
         }
 
         strlcpy(next.ssid, ssid, sizeof(next.ssid));
@@ -233,18 +243,7 @@ private:
             return;
         }
 
-        if (!ConfigStore::save(next)) {
-            sendError(
-                "STORAGE_ERROR",
-                en ? "Failed to write LittleFS /config.json" : "Không ghi được LittleFS /config.json"
-            );
-            return;
-        }
-
-        cfg = next;
-        configured = true;
-
-        emitEvent("wifi_connecting", "ssid", cfg.ssid);
+        emitEvent("wifi_connecting", "ssid", next.ssid);
 
         if (isApMode) {
             WiFi.softAPdisconnect(true);
@@ -252,7 +251,7 @@ private:
         WiFi.mode(WIFI_STA);
         WiFi.disconnect();
         delay(100);
-        WiFi.begin(cfg.ssid, cfg.pass);
+        WiFi.begin(next.ssid, next.pass);
 
         unsigned long start = millis();
         while (WiFi.status() != WL_CONNECTED && millis() - start < 16000) {
@@ -283,10 +282,27 @@ private:
 
         emitEvent("tg_testing");
         String botUser, errCode, errMsg;
-        if (!tg.verifyAndSendWelcome(cfg, botUser, errCode, errMsg)) {
+        if (!tg.verifyAndSendWelcome(next, botUser, errCode, errMsg)) {
             sendError(errCode.c_str(), errMsg.c_str());
+            if (isApMode) {
+                _pendingRestartAt = millis() + 800;
+            }
             return;
         }
+
+        if (!ConfigStore::save(next)) {
+            sendError(
+                "STORAGE_ERROR",
+                en ? "Failed to write LittleFS /config.json" : "Không ghi được LittleFS /config.json"
+            );
+            if (isApMode) {
+                _pendingRestartAt = millis() + 800;
+            }
+            return;
+        }
+
+        cfg = next;
+        configured = true;
 
         emitEvent("tg_ok", "bot", botUser.c_str());
 

@@ -74,20 +74,14 @@ public:
 
         const uint16_t probePorts[3] = {445, 135, 3389};
         WiFiClient probe;
-        probe.setTimeout(350);
+        probe.setTimeout(600);
 
         for (uint16_t port : probePorts) {
-            unsigned long t0 = millis();
             bool connected = probe.connect(targetIp, port);
-            unsigned long dt = millis() - t0;
             probe.stop();
             yield();
 
             if (connected) {
-                return true;
-            }
-            // Fast LAN TCP RST (<120ms) confirms the host IP stack is up even if firewall refuses the port
-            if (dt < 120) {
                 return true;
             }
         }

@@ -6,15 +6,15 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Trang chủ", item: SITE.url },
+    { "@type": "ListItem", position: 1, name: "Trang chủ", item: `${SITE.url}/` },
     { "@type": "ListItem", position: 2, name: "Hướng dẫn", item: `${SITE.url}/huong-dan/` },
   ],
 };
 ---
 
 <BaseLayout
-  title="Hướng dẫn bật Wake-on-LAN BIOS, Windows 10/11 & Bật PC Từ Xa | ESP-WOL-Kit"
-  description="Tổng hợp hướng dẫn chi tiết cách bật Wake-on-LAN trong BIOS ASUS/MSI/Gigabyte/ASRock, sửa lỗi Fast Startup Windows 10/11 và so sánh giải pháp bật máy tính từ xa."
+  title="Hướng dẫn Wake-on-LAN BIOS & Windows | ESP-WOL-Kit"
+  description="Tổng hợp hướng dẫn bật Wake-on-LAN trong BIOS ASUS, MSI, Gigabyte, ASRock, sửa lỗi Fast Startup Windows 10/11 và so sánh giải pháp bật PC từ xa."
   canonicalPath="/huong-dan/"
   jsonLd={jsonLd}
 >
@@ -41,7 +41,7 @@ const jsonLd = {
               <span class="badge badge-info">{g.category}</span>
               <span>{g.readingTime}</span>
             </div>
-            <h3>{g.title}</h3>
+            <h2>{g.title}</h2>
             <p>{g.description}</p>
             <span class="guide-more">Đọc bài chi tiết →</span>
           </a>
@@ -54,7 +54,7 @@ const jsonLd = {
           <p>Chỉ cần 1 mạch ESP8266 (~50K) mua trên Shopee + Tool Windows nạp miễn phí 100%.</p>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" class="btn btn-shopee">Mua ESP8266 (~50K) ↗</a>
+          <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="esp8266" class="btn btn-shopee">Mua ESP8266 (~50K) ↗</a>
           <a href="/download/" class="btn btn-secondary">Tải Tool Miễn Phí</a>
         </div>
       </div>

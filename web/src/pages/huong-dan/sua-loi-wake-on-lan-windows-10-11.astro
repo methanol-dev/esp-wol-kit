@@ -7,7 +7,7 @@ const jsonLd = [
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Trang chủ", item: SITE.url },
+      { "@type": "ListItem", position: 1, name: "Trang chủ", item: `${SITE.url}/` },
       { "@type": "ListItem", position: 2, name: "Hướng dẫn", item: `${SITE.url}/huong-dan/` },
       {
         "@type": "ListItem",
@@ -16,6 +16,23 @@ const jsonLd = [
         item: `${SITE.url}/huong-dan/sua-loi-wake-on-lan-windows-10-11/`,
       },
     ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "Sửa lỗi Wake-on-LAN không hoạt động trên Windows 10/11 (Fast Startup)",
+    description:
+      "Checklist xử lý dứt điểm 90% lỗi PC không bật được sau khi Shutdown: tắt Fast Startup, bật Wake on Magic Packet và chỉnh Energy Efficient Ethernet.",
+    inLanguage: "vi-VN",
+    datePublished: "2026-12-20",
+    dateModified: "2026-12-20",
+    image: `${SITE.url}/og-cover.png`,
+    author: { "@type": "Organization", name: SITE.name },
+    publisher: { "@type": "Organization", name: SITE.name },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${SITE.url}/huong-dan/sua-loi-wake-on-lan-windows-10-11/`,
+    },
   },
   {
     "@context": "https://schema.org",
@@ -45,8 +62,8 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="Sửa lỗi Wake-on-LAN không hoạt động trên Windows 10/11 (Fast Startup)"
-  description="Hướng dẫn khắc phục dứt điểm 90% lỗi bật PC từ xa (Wake-on-LAN) không chạy sau khi Shutdown trên Windows 10/11: tắt Fast Startup, bật Magic Packet và tắt Green Ethernet."
+  title="Sửa lỗi Wake-on-LAN Windows 10/11 | ESP-WOL-Kit"
+  description="Khắc phục dứt điểm 90% lỗi Wake-on-LAN không chạy sau khi Shutdown trên Windows 10/11: tắt Fast Startup, bật Magic Packet và tắt Green Ethernet."
   canonicalPath="/huong-dan/sua-loi-wake-on-lan-windows-10-11/"
   ogType="article"
   jsonLd={jsonLd}
@@ -126,7 +143,7 @@ const jsonLd = [
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <a href="/download/" class="btn btn-secondary">Tải Tool v{SITE.version}</a>
-        <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" class="btn btn-shopee">Mua ESP8266 (~50K) ↗</a>
+        <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="esp8266" class="btn btn-shopee">Mua ESP8266 (~50K) ↗</a>
       </div>
     </div>
   </article>

@@ -46,7 +46,7 @@ const jsonLd = [
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: SITE.name,
-    url: SITE.url,
+    url: `${SITE.url}/`,
     inLanguage: "vi-VN",
   },
   {
@@ -80,8 +80,8 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="ESP-WOL-Kit — Tự Làm Bộ Bật Máy Tính Từ Xa Qua Telegram (~60K) | Miễn Phí Tool .exe"
-  description="Dự án DIY mã nguồn mở bật PC từ xa bằng điện thoại 4G/WiFi qua Telegram. Chỉ cần mạch ESP8266 ~50K trên Shopee + Tool Windows .exe miễn phí tự nạp firmware, tự bắt MAC & tắt Fast Startup."
+  title="ESP-WOL-Kit — Bật Máy Tính Từ Xa Qua Telegram (~60K)"
+  description="Dự án DIY bật PC từ xa bằng 4G/WiFi qua Telegram. Chỉ cần ESP8266 ~50K + Tool Windows .exe miễn phí tự nạp firmware, tự bắt MAC và tắt Fast Startup."
   canonicalPath="/"
   jsonLd={jsonLd}
 >
@@ -124,10 +124,10 @@ const jsonLd = [
                   <div class="tg-bot-sub">ESP8266 online · -54 dBm</div>
                 </div>
               </div>
-              <span class="pc-status-pill" id="demoPcStatus">PC: Đang tắt</span>
+              <span class="pc-status-pill" id="demoPcStatus" aria-live="polite">PC: Đang tắt</span>
             </div>
 
-            <div class="tg-chat" id="demoChat">
+            <div class="tg-chat" id="demoChat" aria-live="polite">
               <div class="tg-msg mono">ESP WOL đã sẵn sàng!
 PC: PC Nhà
 MAC: AA:BB:CC:DD:EE:FF
@@ -414,7 +414,7 @@ Bấm nút bên dưới để bật máy:</div>
           {ALT_AFFILIATE_ITEMS.map((item) => (
             <article class="alt-aff-item">
               <div class="pricing-top">
-                <h4 style="margin:0;font-size:17px">{item.name}</h4>
+                <h3 style="margin:0;font-size:17px">{item.name}</h3>
                 {item.badge && (
                   <span class={`badge badge-${item.badgeTone || "info"}`}>{item.badge}</span>
                 )}

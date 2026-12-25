@@ -8,8 +8,8 @@
   --text-soft: #cbd5e1;
   --muted: #94a3b8;
   --accent: #38bdf8;
-  --accent-strong: #0284c7;
-  --accent-hover: #0369a1;
+  --accent-strong: #0369a1;
+  --accent-hover: #075985;
   --success: #22c55e;
   --warn: #f59e0b;
   --danger: #ef4444;
@@ -65,6 +65,29 @@ code {
   padding: 2px 6px;
   border-radius: 6px;
   color: #bae6fd;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 10px 16px;
+  background: var(--accent-strong);
+  color: #fff;
+  font-weight: 700;
+  border-radius: 0 0 8px 0;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 8px;
+  top: 8px;
 }
 
 .container {
@@ -199,14 +222,14 @@ code {
 }
 
 .btn-shopee {
-  background: #ee4d2d;
+  background: #d73211;
   color: #fff;
-  border-color: #ee4d2d;
+  border-color: #d73211;
 }
 
 .btn-shopee:hover {
-  background: #d73211;
-  border-color: #d73211;
+  background: #b9280d;
+  border-color: #b9280d;
 }
 
 .btn-secondary {
@@ -273,6 +296,10 @@ code {
   background: #422006;
   color: #fbbf24;
   border: 1px solid #b45309;
+}
+
+section[id] {
+  scroll-margin-top: 80px;
 }
 
 /* Sections */
@@ -467,8 +494,8 @@ code {
 
 .tg-msg.user {
   align-self: flex-end;
-  background: #0284c7;
-  border-color: #0369a1;
+  background: #0369a1;
+  border-color: #075985;
   color: #fff;
   border-radius: 12px 12px 4px 12px;
 }
@@ -879,6 +906,7 @@ details.faq-item p {
   margin-bottom: 10px;
 }
 
+.guide-card h2,
 .guide-card h3 {
   margin: 0 0 8px;
   font-size: 17.5px;
@@ -1123,5 +1151,23 @@ details.faq-item p {
   }
   .hero {
     padding: 36px 0 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .btn {
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
   }
 }

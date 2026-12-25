@@ -21,6 +21,14 @@ web/node_modules/
 web/dist/
 web/.astro/
 
+# Desktop embedded firmware binary (built by CI / pio run, not committed)
+desktop-app/src-tauri/assets/firmware.bin
+
+# Keys & certificates
+*.key
+*.pem
+*.pfx
+
 # Wrangler & Local Plans
 .wrangler/
 plan.md

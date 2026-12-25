@@ -134,7 +134,7 @@ pub fn list_network_adapters(_en: bool) -> Result<Vec<NetworkAdapterInfo>, Strin
 #[cfg(target_os = "windows")]
 pub fn get_current_wifi_ssid() -> Option<String> {
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-    let output = Command::new("netsh")
+    let output = Command::new(crate::win_wol::system32_path("netsh.exe"))
         .args(["wlan", "show", "interfaces"])
         .creation_flags(CREATE_NO_WINDOW)
         .output()

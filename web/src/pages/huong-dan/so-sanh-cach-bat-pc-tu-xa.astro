@@ -7,7 +7,7 @@ const jsonLd = [
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Trang chủ", item: SITE.url },
+      { "@type": "ListItem", position: 1, name: "Trang chủ", item: `${SITE.url}/` },
       { "@type": "ListItem", position: 2, name: "Hướng dẫn", item: `${SITE.url}/huong-dan/` },
       {
         "@type": "ListItem",
@@ -26,14 +26,20 @@ const jsonLd = [
     inLanguage: "vi-VN",
     datePublished: "2026-12-20",
     dateModified: "2026-12-20",
+    image: `${SITE.url}/og-cover.png`,
     author: { "@type": "Organization", name: SITE.name },
+    publisher: { "@type": "Organization", name: SITE.name },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${SITE.url}/huong-dan/so-sanh-cach-bat-pc-tu-xa/`,
+    },
   },
 ];
 ---
 
 <BaseLayout
-  title="So sánh 3 cách bật PC từ xa: ESP8266 Telegram vs Card PCIe Tuya vs Ổ cắm WiFi"
-  description="Nên mua ESP8266 Telegram, Card PCIe Tuya hay Ổ cắm thông minh WiFi để bật máy tính từ xa? So sánh chi tiết ưu nhược điểm, giá tiền và độ an toàn."
+  title="So sánh 3 cách bật PC từ xa | ESP-WOL-Kit"
+  description="So sánh ESP8266 Telegram, Card PCIe Tuya và Ổ cắm thông minh WiFi để bật máy tính từ xa: ưu nhược điểm, giá tiền, bảo mật và rủi ro cúp điện."
   canonicalPath="/huong-dan/so-sanh-cach-bat-pc-tu-xa/"
   ogType="article"
   jsonLd={jsonLd}
@@ -64,7 +70,7 @@ const jsonLd = [
         <li><span class="bad">Nhược điểm lớn:</span> Khu vực cúp điện rồi có lại → <strong>PC tự mở giữa đêm</strong>. Lỡ tay bấm tắt ổ cắm khi Windows đang chạy có thể hỏng dữ liệu/SSD.</li>
       </ul>
       <p>
-        <a href={AFFILIATE_BY_ID.smartPlug.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer">Xem giá Ổ cắm thông minh WiFi trên Shopee ↗</a>
+        <a href={AFFILIATE_BY_ID.smartPlug.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="smartPlug">Xem giá Ổ cắm thông minh WiFi trên Shopee ↗</a>
       </p>
 
       <h2>2. Card PCIe Tuya / eWeLink (150K – 250K)</h2>
@@ -76,7 +82,7 @@ const jsonLd = [
         <li><span class="bad">Nhược điểm:</span> Phải tháo thùng máy, câu dây sát khu vực chân cắm trước mặt main (dễ cắm nhầm nếu không rành), bắt cài thêm app Tuya/SmartLife nặng và nhiều quảng cáo.</li>
       </ul>
       <p>
-        <a href={AFFILIATE_BY_ID.tuyaPcie.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer">Xem giá Card PCIe Tuya trên Shopee ↗</a>
+        <a href={AFFILIATE_BY_ID.tuyaPcie.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="tuyaPcie">Xem giá Card PCIe Tuya trên Shopee ↗</a>
       </p>
 
       <h2>3. Tự làm với ESP8266 + ESP-WOL-Kit (~50K – 80K)</h2>
@@ -88,7 +94,7 @@ const jsonLd = [
         <li><span class="warn-txt">Lưu ý:</span> Cần bật Wake-on-LAN trong BIOS và máy nên cắm dây LAN (Ethernet).</li>
       </ul>
       <p>
-        <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer">Mua mạch ESP8266 4MB trên Shopee ↗</a>
+        <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="esp8266">Mua mạch ESP8266 4MB trên Shopee ↗</a>
       </p>
 
       <h2>Chốt lại: Nên chọn loại nào?</h2>
@@ -105,21 +111,21 @@ const jsonLd = [
               <td>PC dùng dây LAN, muốn gọn gàng, rẻ, bảo mật cao, dùng Telegram có sẵn</td>
               <td class="col-esp">
                 <span class="ok">ESP8266 + Tool ESP-WOL-Kit (~60K)</span><br />
-                <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer">Mua ESP8266 ↗</a>
+                <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="esp8266">Mua ESP8266 ↗</a>
               </td>
             </tr>
             <tr>
               <td>PC không cắm dây LAN hoặc main cổ không hỗ trợ Wake-on-LAN</td>
               <td>
                 Card PCIe Tuya (~150K–250K)<br />
-                <a href={AFFILIATE_BY_ID.tuyaPcie.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer">Xem Card Tuya ↗</a>
+                <a href={AFFILIATE_BY_ID.tuyaPcie.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="tuyaPcie">Xem Card Tuya ↗</a>
               </td>
             </tr>
             <tr>
               <td>Muốn đơn giản nhất, không tháo máy, không ngại tự bật khi có điện lại</td>
               <td>
                 Ổ cắm WiFi thông minh (~100K–150K)<br />
-                <a href={AFFILIATE_BY_ID.smartPlug.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer">Xem Ổ cắm WiFi ↗</a>
+                <a href={AFFILIATE_BY_ID.smartPlug.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="smartPlug">Xem Ổ cắm WiFi ↗</a>
               </td>
             </tr>
           </tbody>

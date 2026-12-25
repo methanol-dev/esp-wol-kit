@@ -19,6 +19,22 @@ const CMD_SYNC: u8 = 0x08;
 
 const FLASH_BLOCK_SIZE: usize = 0x400; // 1024 bytes per block for ESP8266 ROM
 const ESP_CHECKSUM_MAGIC: u8 = 0xEF;
+const MAX_SLIP_FRAME_LEN: usize = 65_536;
+const MAX_SERIAL_LINE_BUF: usize = 4096;
+
+fn push_serial_bytes(raw_buf: &mut Vec<u8>, chunk: &[u8]) -> Vec<String> {
+    let mut lines = Vec::new();
+    for &b in chunk {
+        if b == b'\n' {
+            let line = String::from_utf8_lossy(raw_buf).trim().to_string();
+            raw_buf.clear();
+            lines.push(line);
+        } else if raw_buf.len() < MAX_SERIAL_LINE_BUF {
+            raw_buf.push(b);
+        }
+    }
+    lines
+}
 
 fn default_lang() -> String {
     "vi".to_string()
@@ -142,6 +158,14 @@ fn read_slip_frame(
                 }
                 if escaped {
                     escaped = false;
+                    if buf.len() >= MAX_SLIP_FRAME_LEN {
+                        return Err(t(
+                            en,
+                            "Phản hồi bootloader ESP8266 vượt quá kích thước cho phép",
+                            "ESP8266 bootloader response exceeded maximum allowed size",
+                        )
+                        .to_string());
+                    }
                     match b {
                         SLIP_ESC_END => buf.push(SLIP_END),
                         SLIP_ESC_ESC => buf.push(SLIP_ESC),
@@ -150,6 +174,14 @@ fn read_slip_frame(
                 } else if b == SLIP_ESC {
                     escaped = true;
                 } else {
+                    if buf.len() >= MAX_SLIP_FRAME_LEN {
+                        return Err(t(
+                            en,
+                            "Phản hồi bootloader ESP8266 vượt quá kích thước cho phép",
+                            "ESP8266 bootloader response exceeded maximum allowed size",
+                        )
+                        .to_string());
+                    }
                     buf.push(b);
                 }
             }
@@ -473,6 +505,11 @@ fn map_esp_ack_error(code: &str, raw_msg: &str, en: bool) -> String {
             "ESP không kết nối được WiFi trong 16 giây (kiểm tra mật khẩu hoặc băng tần 2.4GHz)",
             "ESP could not connect to WiFi within 16s (check password or 2.4GHz band)",
         ).to_string(),
+        "NTP_SYNC_FAILED" => t(
+            en,
+            "Không đồng bộ được thời gian NTP trên ESP để xác thực TLS",
+            "ESP failed to sync NTP time required for TLS verification",
+        ).to_string(),
         "TG_TOKEN_INVALID" => t(
             en,
             "Bot Token không hợp lệ hoặc ESP không kết nối được api.telegram.org",
@@ -525,23 +562,32 @@ where
     port.clear(serialport::ClearBuffer::Input).ok();
 
     let mut ready = false;
-    let mut line_buf = String::new();
+    let mut raw_buf: Vec<u8> = Vec::with_capacity(256);
     let ping_deadline = Instant::now() + Duration::from_secs(15);
 
     while Instant::now() < ping_deadline {
-        let _ = port.write_all(b"CFG:{\"cmd\":\"ping\"}\n");
+        if let Err(e) = port.write_all(b"CFG:{\"cmd\":\"ping\"}\n") {
+            if e.kind() != std::io::ErrorKind::TimedOut
+                && e.kind() != std::io::ErrorKind::WouldBlock
+            {
+                return Err(format!(
+                    "{}: {e}",
+                    t(
+                        en,
+                        "Mất kết nối Serial khi ping ESP",
+                        "Serial connection lost while pinging ESP"
+                    )
+                ));
+            }
+        }
         let _ = port.flush();
 
         let step_deadline = Instant::now() + Duration::from_millis(700);
         while Instant::now() < step_deadline {
             let mut tmp = [0u8; 256];
-            if let Ok(n) = port.read(&mut tmp) {
-                if n > 0 {
-                    let s = String::from_utf8_lossy(&tmp[..n]);
-                    line_buf.push_str(&s);
-                    while let Some(pos) = line_buf.find('\n') {
-                        let line = line_buf[..pos].trim().to_string();
-                        line_buf.drain(..=pos);
+            match port.read(&mut tmp) {
+                Ok(n) if n > 0 => {
+                    for line in push_serial_bytes(&mut raw_buf, &tmp[..n]) {
                         if line.starts_with("ACK:") || line.starts_with("EVT:") {
                             on_log(&format!("[ESP] {}", line));
                         }
@@ -557,6 +603,20 @@ where
                     if ready {
                         break;
                     }
+                }
+                Ok(_) => {}
+                Err(ref e)
+                    if e.kind() == std::io::ErrorKind::TimedOut
+                        || e.kind() == std::io::ErrorKind::WouldBlock => {}
+                Err(e) => {
+                    return Err(format!(
+                        "{}: {e}",
+                        t(
+                            en,
+                            "Mất kết nối Serial khi ping ESP",
+                            "Serial connection lost while pinging ESP"
+                        )
+                    ));
                 }
             }
         }
@@ -601,15 +661,19 @@ where
     payload_map.insert("bot_token".into(), serde_json::Value::String(cfg.bot_token.trim().into()));
     payload_map.insert("chat_id".into(), serde_json::Value::String(cfg.chat_id.trim().into()));
     payload_map.insert("lang".into(), serde_json::Value::String(lang_val.into()));
-    if !cfg.pc_ip.trim().is_empty() {
-        payload_map.insert("pc_ip".into(), serde_json::Value::String(cfg.pc_ip.trim().into()));
-    }
-    if !cfg.api_base.trim().is_empty() {
-        payload_map.insert("api_base".into(), serde_json::Value::String(cfg.api_base.trim().into()));
-    }
+    payload_map.insert("pc_ip".into(), serde_json::Value::String(cfg.pc_ip.trim().into()));
+    payload_map.insert("api_base".into(), serde_json::Value::String(cfg.api_base.trim().into()));
     let payload = serde_json::Value::Object(payload_map);
 
     let cmd_line = format!("CFG:{}\n", payload);
+    if cmd_line.len() >= 1024 {
+        return Err(t(
+            en,
+            "Dữ liệu cấu hình vượt quá giới hạn 1024 byte của giao thức Serial",
+            "Configuration payload exceeds the 1024-byte Serial protocol limit",
+        )
+        .to_string());
+    }
     port.write_all(cmd_line.as_bytes()).map_err(|e| {
         format!(
             "{}: {e}",
@@ -622,19 +686,14 @@ where
     })?;
     port.flush().ok();
 
-    let ack_deadline = Instant::now() + Duration::from_secs(38);
-    line_buf.clear();
+    let ack_deadline = Instant::now() + Duration::from_secs(55);
+    raw_buf.clear();
 
     while Instant::now() < ack_deadline {
         let mut tmp = [0u8; 256];
         match port.read(&mut tmp) {
             Ok(n) if n > 0 => {
-                let s = String::from_utf8_lossy(&tmp[..n]);
-                line_buf.push_str(&s);
-                while let Some(pos) = line_buf.find('\n') {
-                    let line = line_buf[..pos].trim().to_string();
-                    line_buf.drain(..=pos);
-
+                for line in push_serial_bytes(&mut raw_buf, &tmp[..n]) {
                     if let Some(evt_json) = line.strip_prefix("EVT:") {
                         on_log(&format!("[ESP] {}", line));
                         if let Ok(v) = serde_json::from_str::<serde_json::Value>(evt_json) {
@@ -700,7 +759,9 @@ where
                 }
             }
             Ok(_) => {}
-            Err(ref e) if e.kind() == std::io::ErrorKind::TimedOut => {}
+            Err(ref e)
+                if e.kind() == std::io::ErrorKind::TimedOut
+                    || e.kind() == std::io::ErrorKind::WouldBlock => {}
             Err(e) => {
                 return Err(format!(
                     "{}: {e}",
@@ -787,5 +848,15 @@ mod tests {
         assert_eq!(parsed_en.lang, "en");
         assert_eq!(parsed_en.pc_ip, "192.168.1.50");
         assert_eq!(parsed_en.api_base, "https://tg-proxy.example.workers.dev");
+    }
+
+    #[test]
+    fn push_serial_bytes_preserves_split_utf8() {
+        let sample = "ACK:{\"msg\":\"Đã lưu\"}\n".as_bytes();
+        let mut buf = Vec::new();
+        assert!(push_serial_bytes(&mut buf, &sample[..14]).is_empty());
+        let lines = push_serial_bytes(&mut buf, &sample[14..]);
+        assert_eq!(lines, vec!["ACK:{\"msg\":\"Đã lưu\"}"]);
+        assert!(buf.is_empty());
     }
 }

@@ -24,12 +24,14 @@ public:
 
         _client.stop();
         _client.setSession(&_tlsSession);
+        _client.setSSLVersion(BR_TLS12, BR_TLS12);
         _client.setBufferSizes(4096, 1024);
         if (!_anchorsLoaded) {
-            _trustAnchors.append(ROOT_CAS_PEM);
-            _anchorsLoaded = true;
+            _anchorsLoaded = _trustAnchors.append(ROOT_CAS_PEM);
         }
-        _client.setTrustAnchors(&_trustAnchors);
+        if (_anchorsLoaded) {
+            _client.setTrustAnchors(&_trustAnchors);
+        }
         _client.setTimeout(6000);
     }
 
@@ -39,7 +41,21 @@ public:
         outErrMsg = "";
         bool en = cfg.isEnglish();
 
-        ensureNtpTime(6000);
+        if (!_anchorsLoaded) {
+            outErrCode = "TG_TOKEN_INVALID";
+            outErrMsg = en
+                ? F("TLS trust anchors failed to load")
+                : F("Không nạp được chứng chỉ gốc TLS");
+            return false;
+        }
+
+        if (!ensureNtpTime(6000)) {
+            outErrCode = "NTP_SYNC_FAILED";
+            outErrMsg = en
+                ? F("Failed to sync NTP clock required for TLS verification")
+                : F("Không đồng bộ được thời gian NTP để xác thực TLS");
+            return false;
+        }
 
         if (!getMe(cfg, outBotUsername)) {
             outErrCode = "TG_TOKEN_INVALID";
@@ -80,7 +96,7 @@ public:
     }
 
     void loop(const AppConfig& cfg, WakeCallback onWake) {
-        if (WiFi.status() != WL_CONNECTED || !cfg.isValid()) {
+        if (WiFi.status() != WL_CONNECTED || !cfg.isValid() || !_anchorsLoaded) {
             return;
         }
 
@@ -114,7 +130,8 @@ public:
         }
         _lastPollMs = now;
 
-        if (!ensureNtpTime(3000)) {
+        if (!isTimeSynced()) {
+            kickNtpIfNeeded();
             return;
         }
 
@@ -131,37 +148,60 @@ public:
     }
 
 private:
+    static constexpr time_t MIN_VALID_EPOCH = 1756382400L;
+
     BearSSL::WiFiClientSecure _client;
     BearSSL::Session _tlsSession;
     BearSSL::X509List _trustAnchors;
     bool _anchorsLoaded = false;
     bool _ntpConfigured = false;
+    unsigned long _lastNtpKickMs = 0;
     long long _lastUpdateId = 0;
     bool _offsetInitialized = false;
     unsigned long _lastPollMs = 0;
     uint8_t _consecutiveFailures = 0;
     unsigned long _pendingWakeCheckAt = 0;
 
-    bool ensureNtpTime(unsigned long maxWaitMs = 6000) {
-        if (time(nullptr) >= 1700000000L) {
-            return true;
+    bool isTimeSynced() const {
+        return time(nullptr) >= MIN_VALID_EPOCH;
+    }
+
+    void kickNtpIfNeeded(bool force = false) {
+        if (isTimeSynced()) {
+            return;
         }
-        if (!_ntpConfigured) {
+        unsigned long now = millis();
+        if (force || !_ntpConfigured || (now - _lastNtpKickMs >= 15000UL)) {
             configTime(0, 0, "pool.ntp.org", "time.cloudflare.com", "time.nist.gov");
             _ntpConfigured = true;
+            _lastNtpKickMs = now;
         }
+    }
+
+    bool ensureNtpTime(unsigned long maxWaitMs = 6000) {
+        if (isTimeSynced()) {
+            return true;
+        }
+        kickNtpIfNeeded(true);
         unsigned long start = millis();
-        while (time(nullptr) < 1700000000L && (millis() - start < maxWaitMs)) {
+        while (!isTimeSynced() && (millis() - start < maxWaitMs)) {
             delay(150);
             yield();
         }
-        return time(nullptr) >= 1700000000L;
+        return isTimeSynced();
+    }
+
+    static bool matchCommand(const char* text, const char* cmd) {
+        size_t len = strlen(cmd);
+        if (strncmp(text, cmd, len) != 0) return false;
+        char c = text[len];
+        return c == '\0' || c == ' ' || c == '@';
     }
 
     static String buildApiUrl(const AppConfig& cfg, const char* path) {
         String url;
         url.reserve(160);
-        url += (strlen(cfg.api_base) >= 10) ? cfg.api_base : AppConfig::DEFAULT_API_BASE;
+        url += (strlen(cfg.api_base) >= 12) ? cfg.api_base : AppConfig::DEFAULT_API_BASE;
         url += F("/bot");
         url += cfg.bot_token;
         url += path;
@@ -180,8 +220,10 @@ private:
     }
 
     bool getMe(const AppConfig& cfg, String& outUsername) {
+        if (!_anchorsLoaded) return false;
         HTTPClient http;
-        http.setReuse(true);
+        http.useHTTP10(true);
+        http.setReuse(false);
         String url = buildApiUrl(cfg, "/getMe");
 
         if (!http.begin(_client, url)) {
@@ -220,8 +262,10 @@ private:
     }
 
     bool sendControlMessage(const AppConfig& cfg, const String& text) {
+        if (!_anchorsLoaded) return false;
         HTTPClient http;
-        http.setReuse(true);
+        http.useHTTP10(true);
+        http.setReuse(false);
         bool en = cfg.isEnglish();
 
         String url = buildApiUrl(cfg, "/sendMessage");
@@ -271,9 +315,10 @@ private:
     }
 
     void answerCallback(const AppConfig& cfg, const char* callbackId, const char* text) {
-        if (!callbackId || strlen(callbackId) == 0) return;
+        if (!_anchorsLoaded || !callbackId || strlen(callbackId) == 0) return;
         HTTPClient http;
-        http.setReuse(true);
+        http.useHTTP10(true);
+        http.setReuse(false);
 
         String url = buildApiUrl(cfg, "/answerCallbackQuery");
 
@@ -291,7 +336,7 @@ private:
             http.addHeader("Content-Type", "application/json");
             int code = http.POST(body);
             http.end();
-            if (code != HTTP_CODE_OK) {
+            if (code < 0 || code >= 500) {
                 resetClientOnError();
             }
         } else {
@@ -300,8 +345,10 @@ private:
     }
 
     void initOffset(const AppConfig& cfg) {
+        if (!_anchorsLoaded) return;
         HTTPClient http;
-        http.setReuse(true);
+        http.useHTTP10(true);
+        http.setReuse(false);
 
         String url = buildApiUrl(cfg, "/getUpdates?offset=-1&limit=1");
 
@@ -406,8 +453,10 @@ private:
     }
 
     void pollOnce(const AppConfig& cfg, WakeCallback onWake) {
+        if (!_anchorsLoaded) return;
         HTTPClient http;
-        http.setReuse(true);
+        http.useHTTP10(true);
+        http.setReuse(false);
         bool en = cfg.isEnglish();
 
         char pathBuf[72];
@@ -487,11 +536,11 @@ private:
                 }
 
                 const char* text = msg["text"] | "";
-                if (strncmp(text, "/wake", 5) == 0) {
+                if (matchCommand(text, "/wake")) {
                     triggerWakeWithReport(cfg, onWake, nullptr);
-                } else if (strncmp(text, "/status", 7) == 0) {
+                } else if (matchCommand(text, "/status")) {
                     sendControlMessage(cfg, buildStatusText(cfg));
-                } else if (strncmp(text, "/start", 6) == 0 || strncmp(text, "/menu", 5) == 0) {
+                } else if (matchCommand(text, "/start") || matchCommand(text, "/menu")) {
                     sendControlMessage(
                         cfg,
                         (en ? String("🤖 ESP WOL is online.\nPC: ") : String("🤖 ESP WOL đang hoạt động.\nPC: ")) + cfg.pc_name + " (" + cfg.mac + ")"
