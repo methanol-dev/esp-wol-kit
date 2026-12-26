@@ -1,0 +1,91 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { EN_SITE } from "../../config/site-en";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: `${EN_SITE.url}/en/` },
+    { "@type": "ListItem", position: 2, name: "Privacy Policy", item: `${EN_SITE.url}/en/privacy/` },
+  ],
+};
+---
+
+<BaseLayout
+  lang="en"
+  title="Privacy Policy | ESP-WOL-Kit"
+  description="Privacy policy covering local-only ESP8266 storage, Google AdSense cookies, Cloudflare Web Analytics, and Amazon/AliExpress affiliate links."
+  canonicalPath="/en/privacy/"
+  jsonLd={jsonLd}
+>
+  <article class="container article-wrap">
+    <div class="breadcrumb">
+      <a href="/en/">Home</a> <span>/</span>
+      <span>Privacy Policy</span>
+    </div>
+
+    <header class="article-header">
+      <p class="sec-kicker">LEGAL // UPDATED 2026-12-26</p>
+      <h1>Privacy Policy</h1>
+      <p class="article-lead">
+        This page explains how <strong>{EN_SITE.name}</strong> (<code>wol.methanol.io.vn</code>)
+        handles data when you browse the documentation, download the Windows tool, or flash an ESP8266 device.
+      </p>
+    </header>
+
+    <div class="prose">
+      <h2>1. Static Website &amp; Local-Only ESP8266 Storage</h2>
+      <p>
+        <code>wol.methanol.io.vn</code> is a static site with no user accounts, login forms, or backend database.
+      </p>
+      <p>
+        When you use <strong>ESP-WOL-Flasher</strong> (<code>.exe</code>) or the ESP8266 Captive Portal,
+        your <strong>Wi-Fi credentials</strong>, <strong>target PC MAC/IP</strong>, <strong>Telegram Bot Token</strong>,
+        and <strong>Chat ID</strong> are stored solely in LittleFS on your own ESP8266 board and transmitted directly
+        to the Telegram Bot API over TLS 1.2 — never to any server operated by us.
+      </p>
+
+      <h2>2. Google AdSense &amp; Third-Party Cookies</h2>
+      <p>
+        This site uses <strong>Google AdSense</strong> (publisher ID <code>{EN_SITE.adsenseClient}</code>)
+        to serve ads. Third-party vendors, including Google, use cookies to serve ads based on your prior visits
+        to this website or other websites.
+      </p>
+      <ul>
+        <li>
+          You may opt out of personalized advertising anytime at
+          <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>.
+        </li>
+        <li>
+          You can also opt out of third-party vendor cookies at
+          <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info/choices</a>.
+        </li>
+        <li>
+          Read how Google uses data from partner sites at
+          <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">policies.google.com/technologies/partner-sites</a>.
+        </li>
+      </ul>
+
+      <h2>3. Traffic Analytics (Cloudflare Web Analytics)</h2>
+      <p>
+        We use <strong>Cloudflare Web Analytics</strong> to measure aggregate pageviews and load performance.
+        It does not set tracking cookies or fingerprint individual visitors across websites.
+      </p>
+
+      <h2>4. Affiliate Disclosure (Amazon / AliExpress)</h2>
+      <p>
+        Some hardware links on the English pages point to Amazon or AliExpress and carry <code>rel="sponsored"</code>.
+        Purchasing through them adds zero extra cost to you and helps sustain this open-source project.
+        As an Amazon Associate, we may earn from qualifying purchases. Once you leave
+        <code>wol.methanol.io.vn</code>, the destination merchant's privacy and cookie policies apply.
+      </p>
+
+      <h2>5. Contact</h2>
+      <p>
+        For privacy questions, bug reports, or content corrections, please open an issue on GitHub:
+        <a href={EN_SITE.githubIssues} target="_blank" rel="noopener noreferrer">methanol-dev/esp-wol-kit/issues</a>.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

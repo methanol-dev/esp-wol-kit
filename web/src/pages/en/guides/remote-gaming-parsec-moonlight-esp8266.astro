@@ -1,0 +1,170 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { EN_AFFILIATE_BY_ID, EN_SITE } from "../../../config/site-en";
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${EN_SITE.url}/en/` },
+      { "@type": "ListItem", position: 2, name: "Guides", item: `${EN_SITE.url}/en/guides/` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "Remote Gaming: Moonlight, Parsec & RustDesk",
+        item: `${EN_SITE.url}/en/guides/remote-gaming-parsec-moonlight-esp8266/`,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "Remote Gaming Setup: Wake a Shut-Down PC for Moonlight, Parsec, or RustDesk",
+    description:
+      "Keep your gaming rig at 0W until needed, wake it over 4G/5G via Telegram in 20 seconds, and avoid Lock Screen / headless GPU black-screen traps.",
+    inLanguage: "en-US",
+    datePublished: "2026-12-26",
+    dateModified: "2026-12-26",
+    image: `${EN_SITE.url}/og-cover-en.png`,
+    author: { "@type": "Organization", name: EN_SITE.name },
+    publisher: { "@type": "Organization", name: EN_SITE.name },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${EN_SITE.url}/en/guides/remote-gaming-parsec-moonlight-esp8266/`,
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: "Set up a 0W idle remote gaming PC woken via Telegram",
+    description: "Pair an ESP8266 Wake-on-LAN bridge with Sunshine/Moonlight, Parsec, or RustDesk.",
+    step: [
+      {
+        "@type": "HowToStep",
+        name: "Enable BIOS Wake-on-LAN and disable Fast Startup",
+        text: "Turn off ErP Ready in BIOS and disable Fast Startup on Windows 10/11.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Flash ESP-WOL-Kit onto an ESP8266",
+        text: "Use ESP-WOL-Flasher on Windows to flash firmware and lock your Telegram Chat ID.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Install your remote host as a Windows Service",
+        text: "Configure Sunshine, Parsec Shared, or RustDesk Service so connections work at the Lock Screen.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Handle headless displays and idle sleep",
+        text: "Use an HDMI dummy plug if your monitor stays off and set Sleep timeout to 15+ minutes.",
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  lang="en"
+  title="Remote Gaming: Wake PC for Moonlight & Parsec | ESP-WOL-Kit"
+  description="Shut down your gaming PC to 0W, wake it from 4G/5G via Telegram and an ESP8266, and connect smoothly with Sunshine/Moonlight, Parsec, or RustDesk."
+  canonicalPath="/en/guides/remote-gaming-parsec-moonlight-esp8266/"
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article class="container article-wrap">
+    <div class="breadcrumb">
+      <a href="/en/">Home</a> <span>/</span>
+      <a href="/en/guides/">Guides</a> <span>/</span>
+      <span>Remote Gaming Setup</span>
+    </div>
+
+    <header class="article-header">
+      <p class="sec-kicker">DOC-02 // REMOTE GAMING · 6 MIN READ</p>
+      <h1>Remote Gaming Setup: Wake a Shut-Down PC for Moonlight, Parsec, or RustDesk</h1>
+      <p class="article-lead">
+        Leaving a gaming desktop running 24/7 just to catch a 1-hour Moonlight or Parsec session burns power and heats up your room.
+        Pairing a <strong>&lt; 0.5W ESP8266 Telegram bridge</strong> with a Windows Service remote host lets you keep the rig shut down at 0W and wake it in ~20 seconds from anywhere.
+      </p>
+    </header>
+
+    <div class="prose">
+      <h2>Which remote host should you pair with it?</h2>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th>Host / Client</th>
+              <th class="col-esp">Best For</th>
+              <th>Works at Lock Screen</th>
+              <th>Outside Home (CGNAT)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Sunshine + Moonlight</strong></td>
+              <td class="col-esp">Lowest latency, 4K HDR image quality</td>
+              <td><span class="ok">Yes</span> (Windows Service)</td>
+              <td><span class="warn-txt">Pair with Tailscale / ZeroTier</span></td>
+            </tr>
+            <tr>
+              <td><strong>Parsec</strong></td>
+              <td class="col-esp">Plug-and-play remote gaming</td>
+              <td><span class="ok">Yes</span> (Shared / System install)</td>
+              <td><span class="ok">NAT traversal built in</span></td>
+            </tr>
+            <tr>
+              <td><strong>RustDesk</strong></td>
+              <td class="col-esp">Open-source coding, desktop, fallback</td>
+              <td><span class="ok">Yes</span> (Install Service option)</td>
+              <td><span class="ok">Relay or self-hosted</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>3 real-world traps (and how to fix them)</h2>
+      <h3>1. PC boots up, but the remote client says "Offline"</h3>
+      <p>
+        If your remote app only starts after Windows login, waking from a full shutdown leaves you stuck at the
+        <strong>Lock Screen</strong>. Install the host as a system-wide Windows Service:
+      </p>
+      <ul>
+        <li><strong>Sunshine:</strong> Keep the default service installation enabled so the stream host launches before sign-in.</li>
+        <li><strong>Parsec:</strong> Install as <em>Shared</em> (machine-wide) with Unattended Access enabled.</li>
+        <li><strong>RustDesk:</strong> Open Settings → enable <em>Install Service</em> and set a strong Permanent Password.</li>
+      </ul>
+
+      <h3>2. Black screen or 640×480 resolution with monitors powered off</h3>
+      <p>
+        Many GPUs stop rendering a display framebuffer when no monitor reports EDID. Plug a cheap
+        <strong>HDMI or DisplayPort Dummy Plug</strong> into a spare GPU port (or enable a virtual display driver) so
+        Moonlight and Parsec always capture 1080p/1440p cleanly.
+      </p>
+
+      <h3>3. Windows goes back to Sleep before you connect</h3>
+      <p>
+        Set <strong>Settings → System → Power &amp; battery → Screen and sleep</strong> to at least
+        <strong>15–30 minutes</strong>. A 1–2 minute Lock Screen sleep timer often puts the PC right back to sleep
+        while you are switching apps from Telegram to Moonlight.
+      </p>
+
+      <div class="alert alert-info">
+        Before testing away from home, verify <a href="/en/guides/fix-windows-11-wake-on-lan-fast-startup/">Windows 11 Fast Startup &amp; BIOS ErP settings</a>.
+        If your home connection uses Starlink or 5G Home Internet, read <a href="/en/guides/wake-pc-behind-cgnat-starlink/">how the bridge beats CGNAT</a>.
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h3>Keep your rig at 0W until you're ready to play</h3>
+        <p>Use the free Windows flasher to turn a ~$5 ESP8266 into your Telegram power switch.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href="/en/download/" class="btn btn-primary btn-lg">Download Tool v{EN_SITE.version}</a>
+        <a href={EN_AFFILIATE_BY_ID.esp8266.amazonUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="en-esp8266-amazon" class="btn btn-shopee btn-lg">Check price on Amazon ↗</a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

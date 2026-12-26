@@ -1,0 +1,235 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { EN_AFFILIATE_BY_ID, EN_SITE } from "../../../config/site-en";
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${EN_SITE.url}/en/` },
+      { "@type": "ListItem", position: 2, name: "Guides", item: `${EN_SITE.url}/en/guides/` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "Fix Windows 11 Wake-on-LAN & Fast Startup",
+        item: `${EN_SITE.url}/en/guides/fix-windows-11-wake-on-lan-fast-startup/`,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "Fix Wake-on-LAN Not Working After Shutdown on Windows 10/11 (Fast Startup & BIOS)",
+    description:
+      "Complete checklist to fix 90% of S5 Wake-on-LAN failures: disable Fast Startup, enable Magic Packet, switch off ErP Ready in ASUS/MSI/Gigabyte/ASRock BIOS, and Linux ethtool tip.",
+    inLanguage: "en-US",
+    datePublished: "2026-12-26",
+    dateModified: "2026-12-26",
+    image: `${EN_SITE.url}/og-cover-en.png`,
+    author: { "@type": "Organization", name: EN_SITE.name },
+    publisher: { "@type": "Organization", name: EN_SITE.name },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${EN_SITE.url}/en/guides/fix-windows-11-wake-on-lan-fast-startup/`,
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: "Fix Wake-on-LAN after shutdown on Windows 10/11 and UEFI BIOS",
+    description: "Disable Fast Startup, configure Ethernet power management, and disable ErP Ready in BIOS.",
+    step: [
+      {
+        "@type": "HowToStep",
+        name: "Disable Windows Fast Startup",
+        text: "Turn off Fast Startup in Control Panel Power Options or set HiberbootEnabled=0 via Admin PowerShell.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Enable Wake on Magic Packet on your Ethernet NIC",
+        text: "Tick Allow this device to wake the computer and Only allow a magic packet, then disable Energy Efficient Ethernet.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Disable ErP Ready and enable Power On By PCI-E in BIOS",
+        text: "Enter UEFI BIOS, switch ErP Ready / Deep Sleep to Disabled, enable PCI-E wake, and save.",
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  lang="en"
+  title="Fix Windows 11 Wake-on-LAN Fast Startup & BIOS | ESP-WOL-Kit"
+  description="Step-by-step fix for Wake-on-LAN failing after Shutdown on Windows 10/11: disable Fast Startup, enable Magic Packet, BIOS ErP Ready guide, and Linux ethtool."
+  canonicalPath="/en/guides/fix-windows-11-wake-on-lan-fast-startup/"
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article class="container article-wrap">
+    <div class="breadcrumb">
+      <a href="/en/">Home</a> <span>/</span>
+      <a href="/en/guides/">Guides</a> <span>/</span>
+      <span>Windows 11 &amp; BIOS WOL Fix</span>
+    </div>
+
+    <header class="article-header">
+      <p class="sec-kicker">DOC-03 // WINDOWS &amp; BIOS · 6 MIN READ</p>
+      <h1>Fix Wake-on-LAN Not Working After Shutdown on Windows 10/11 (Fast Startup &amp; BIOS)</h1>
+      <p class="article-lead">
+        If your PC wakes cleanly from <em>Sleep</em> but ignores Magic Packets after a full <em>Shutdown</em>,
+        Windows <strong>Fast Startup</strong> or motherboard <strong>ErP Ready</strong> is cutting standby power to the NIC.
+      </p>
+    </header>
+
+    <div class="alert alert-success">
+      <strong>Fastest option (1 click):</strong> Open <a href="/en/download/">ESP-WOL-Flasher v{EN_SITE.version}</a>
+      and click <strong>Check &amp; Enable Windows WOL</strong> in Step 1. It disables Fast Startup and sets
+      <code>*WakeOnMagicPacket</code> automatically on your active physical Ethernet adapter.
+    </div>
+
+    <div class="prose">
+      <h2>Step 1: Disable Windows Fast Startup</h2>
+      <ol>
+        <li>Press <code>Win + R</code>, type <code>control</code>, press Enter.</li>
+        <li>Go to <strong>Power Options</strong> → <strong>Choose what the power buttons do</strong>.</li>
+        <li>Click <strong>Change settings that are currently unavailable</strong>.</li>
+        <li>Uncheck <strong>Turn on fast startup (recommended)</strong> and click <strong>Save changes</strong>.</li>
+      </ol>
+      <p>Or run this from an elevated PowerShell prompt:</p>
+      <pre class="code-block">reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Power" /v HiberbootEnabled /t REG_DWORD /d 0 /f</pre>
+
+      <h2>Step 2: Configure Ethernet Adapter in Device Manager</h2>
+      <ol>
+        <li>Right-click Start → <strong>Device Manager</strong> → expand <strong>Network adapters</strong>.</li>
+        <li>Right-click your wired NIC (e.g., <em>Realtek PCIe GbE</em> or <em>Intel Ethernet</em>) → <strong>Properties</strong>.</li>
+        <li>In <strong>Power Management</strong>, check both:
+          <ul>
+            <li><strong>Allow this device to wake the computer</strong></li>
+            <li><strong>Only allow a magic packet to wake the computer</strong></li>
+          </ul>
+        </li>
+        <li>In <strong>Advanced</strong>:
+          <ul>
+            <li><strong>Wake on Magic Packet</strong> → <code>Enabled</code></li>
+            <li><strong>Shutdown Wake-On-Lan</strong> (if shown) → <code>Enabled</code></li>
+            <li><strong>Energy Efficient Ethernet / Green Ethernet</strong> → <code>Disabled</code></li>
+          </ul>
+        </li>
+      </ol>
+
+      <h2>Step 3: UEFI / BIOS Settings by Motherboard Brand</h2>
+      <p>Select your motherboard brand below, then save changes with <code>F10</code>:</p>
+
+      <div class="bios-tabs" role="tablist" aria-label="Choose motherboard brand">
+        <button type="button" class="bios-tab active" id="tab-asus" data-brand="asus" role="tab" aria-selected="true" aria-controls="panel-asus" tabindex="0">ASUS</button>
+        <button type="button" class="bios-tab" id="tab-msi" data-brand="msi" role="tab" aria-selected="false" aria-controls="panel-msi" tabindex="-1">MSI</button>
+        <button type="button" class="bios-tab" id="tab-gigabyte" data-brand="gigabyte" role="tab" aria-selected="false" aria-controls="panel-gigabyte" tabindex="-1">Gigabyte</button>
+        <button type="button" class="bios-tab" id="tab-asrock" data-brand="asrock" role="tab" aria-selected="false" aria-controls="panel-asrock" tabindex="-1">ASRock</button>
+      </div>
+
+      <div class="bios-panel active" id="panel-asus" role="tabpanel" aria-labelledby="tab-asus">
+        <h3 style="margin-top:0">ASUS (TUF, ROG, Prime)</h3>
+        <ol>
+          <li>Press <code>Del</code>/<code>F2</code> at boot → <code>F7</code> for <strong>Advanced Mode</strong>.</li>
+          <li><strong>Advanced</strong> → <strong>APM Configuration</strong>.</li>
+          <li>Set <strong>ErP Ready</strong> → <code>Disabled</code> and <strong>Power On By PCI-E</strong> → <code>Enabled</code>.</li>
+        </ol>
+      </div>
+
+      <div class="bios-panel" id="panel-msi" role="tabpanel" aria-labelledby="tab-msi">
+        <h3 style="margin-top:0">MSI (MAG, MPG, PRO)</h3>
+        <ol>
+          <li>Press <code>Del</code> at boot → <code>F7</code> for <strong>Advanced Mode</strong>.</li>
+          <li><strong>Settings → Advanced → Power Management Setup</strong> → <strong>ErP Ready</strong> = <code>Disabled</code>.</li>
+          <li><strong>Wake Up Event Setup</strong> → <strong>Resume By PCI-E Device</strong> = <code>Enabled</code>.</li>
+        </ol>
+      </div>
+
+      <div class="bios-panel" id="panel-gigabyte" role="tabpanel" aria-labelledby="tab-gigabyte">
+        <h3 style="margin-top:0">Gigabyte (AORUS, Gaming, UD)</h3>
+        <ol>
+          <li>Press <code>Del</code> at boot → <code>F2</code> for <strong>Advanced Mode</strong>.</li>
+          <li><strong>Settings → Platform Power</strong> → <strong>ErP</strong> = <code>Disabled</code>.</li>
+          <li><strong>IO Ports → Wake on LAN Enable</strong> → <code>Enabled</code>.</li>
+        </ol>
+      </div>
+
+      <div class="bios-panel" id="panel-asrock" role="tabpanel" aria-labelledby="tab-asrock">
+        <h3 style="margin-top:0">ASRock (Steel Legend, Pro, Phantom)</h3>
+        <ol>
+          <li>Press <code>F2</code>/<code>Del</code> at boot → <code>F6</code> for <strong>Advanced Mode</strong>.</li>
+          <li><strong>Advanced → Chipset Configuration</strong> → <strong>Deep Sleep</strong> = <code>Disabled</code>.</li>
+          <li><strong>Advanced → ACPI Configuration</strong> → <strong>PCIE Devices Power On</strong> = <code>Enabled</code>.</li>
+        </ol>
+      </div>
+
+      <h3>Hardware sanity check</h3>
+      <p>
+        Shut Windows down completely and inspect the Ethernet port on the back of your motherboard.
+        At least one link LED should remain lit or blink slowly — if both LEDs are completely dark, ErP/Deep Sleep
+        is still cutting power (or your switch turned off the port).
+      </p>
+
+      <h2>Step 4: Quick Ubuntu / Linux note</h2>
+      <p>
+        Running a Linux desktop or homelab server? Confirm <code>Supports Wake-on: pumbg</code> with
+        <code>sudo ethtool enp3s0 | grep -i wake</code>, then add <code>wakeonlan: true</code> under your interface in
+        <code>/etc/netplan/*.yaml</code> and run <code>sudo netplan apply</code>. ESP-WOL-Kit v{EN_SITE.version}'s
+        <code>/ping</code> command checks TCP port <code>22</code> (SSH) in addition to Windows ports <code>445/135/3389</code>.
+      </p>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h3>Ready to trigger Magic Packets from Telegram?</h3>
+        <p>Flash a ~$5 ESP8266 with zero code and check PC online status right from your phone.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href="/en/download/" class="btn btn-primary btn-lg">Download Tool v{EN_SITE.version}</a>
+        <a href={EN_AFFILIATE_BY_ID.esp8266.amazonUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="en-esp8266-amazon" class="btn btn-shopee btn-lg">Check price on Amazon ↗</a>
+      </div>
+    </div>
+  </article>
+
+  <script>
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>(".bios-tab"));
+    const panels = document.querySelectorAll(".bios-panel");
+
+    function activateTab(index: number, moveFocus = false) {
+      const next = tabs[index];
+      if (!next) return;
+      const brand = next.getAttribute("data-brand");
+      tabs.forEach((t, i) => {
+        const active = i === index;
+        t.classList.toggle("active", active);
+        t.setAttribute("aria-selected", String(active));
+        t.setAttribute("tabindex", active ? "0" : "-1");
+      });
+      panels.forEach((p) => p.classList.remove("active"));
+      document.getElementById(`panel-${brand}`)?.classList.add("active");
+      if (moveFocus) next.focus();
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => activateTab(index));
+      tab.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          activateTab((index + 1) % tabs.length, true);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          activateTab((index - 1 + tabs.length) % tabs.length, true);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          activateTab(0, true);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          activateTab(tabs.length - 1, true);
+        }
+      });
+    });
+  </script>
+</BaseLayout>

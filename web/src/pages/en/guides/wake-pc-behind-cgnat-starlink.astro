@@ -1,0 +1,143 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { EN_AFFILIATE_BY_ID, EN_SITE } from "../../../config/site-en";
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${EN_SITE.url}/en/` },
+      { "@type": "ListItem", position: 2, name: "Guides", item: `${EN_SITE.url}/en/guides/` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "Wake PC Behind CGNAT & Starlink",
+        item: `${EN_SITE.url}/en/guides/wake-pc-behind-cgnat-starlink/`,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "Wake Your PC Behind CGNAT, Starlink, or 5G Home Internet (No Port Forwarding)",
+    description:
+      "Why UDP port 9 forwarding and DDNS fail on Starlink, T-Mobile 5G, and fiber CGNAT — plus how a ~$5 ESP8266 Telegram bridge bypasses NAT cleanly.",
+    inLanguage: "en-US",
+    datePublished: "2026-12-26",
+    dateModified: "2026-12-26",
+    image: `${EN_SITE.url}/og-cover-en.png`,
+    author: { "@type": "Organization", name: EN_SITE.name },
+    publisher: { "@type": "Organization", name: EN_SITE.name },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${EN_SITE.url}/en/guides/wake-pc-behind-cgnat-starlink/`,
+    },
+  },
+];
+---
+
+<BaseLayout
+  lang="en"
+  title="Wake PC Behind CGNAT & Starlink (No Ports) | ESP-WOL-Kit"
+  description="Why Wake-on-LAN port forwarding fails on Starlink, 5G Home Internet, and fiber CGNAT (100.64.0.0/10), and how a ~$5 ESP8266 Telegram bridge fixes it."
+  canonicalPath="/en/guides/wake-pc-behind-cgnat-starlink/"
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article class="container article-wrap">
+    <div class="breadcrumb">
+      <a href="/en/">Home</a> <span>/</span>
+      <a href="/en/guides/">Guides</a> <span>/</span>
+      <span>CGNAT &amp; Starlink WOL</span>
+    </div>
+
+    <header class="article-header">
+      <p class="sec-kicker">DOC-01 // NETWORKING &amp; CGNAT · 5 MIN READ</p>
+      <h1>Wake Your PC Behind CGNAT, Starlink, or 5G Home Internet (No Port Forwarding)</h1>
+      <p class="article-lead">
+        Classic Wake-on-LAN tutorials tell you to forward <code>UDP port 9</code> and set up DuckDNS.
+        On Starlink, T-Mobile/Verizon 5G Home Internet, and most modern fiber ISPs, that breaks immediately because of <strong>CGNAT</strong>.
+      </p>
+    </header>
+
+    <div class="prose">
+      <h2>30-second test: Are you behind CGNAT?</h2>
+      <ol>
+        <li>Open your router's status page (commonly <code>http://192.168.1.1</code> or <code>192.168.0.1</code>).</li>
+        <li>Find your <strong>WAN IPv4 Address</strong>.</li>
+        <li>Compare it to your public IP reported by <code>ifconfig.me</code> or a quick browser lookup:
+          <ul>
+            <li><span class="bad">Definitely behind CGNAT:</span> Router WAN starts with <code>100.64.x.x</code> through <code>100.127.x.x</code> (RFC 6598 shared space), or does not match your public IP.</li>
+            <li><span class="ok">Public IPv4:</span> Both addresses match (though port-forwarded WOL still breaks for the ARP reason below).</li>
+          </ul>
+        </li>
+      </ol>
+
+      <h2>Why port forwarding fails even with a public IP</h2>
+      <ul>
+        <li><strong>ARP cache expiry:</strong> After a PC stays shut down for 15–30 minutes, most consumer routers flush its IP-to-MAC mapping and drop forwarded UDP packets aimed at a dead IP.</li>
+        <li><strong>Blocked directed broadcasts:</strong> ISP gateways block forwarding WAN traffic to <code>192.168.1.255</code> to stop amplification abuse.</li>
+        <li><strong>Double NAT / cellular routers:</strong> Starlink and 5G gateways do not accept unsolicited inbound connections on IPv4 at all.</li>
+      </ul>
+
+      <h2>3 practical ways to wake a PC behind CGNAT</h2>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th>Approach</th>
+              <th>Cost &amp; Effort</th>
+              <th>Reliability</th>
+              <th>Real-world trade-offs</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Static IPv4 add-on from ISP</td>
+              <td>Monthly fee (or unavailable)</td>
+              <td><span class="warn-txt">Medium</span></td>
+              <td>Starlink / 5G gateways often cannot disable CGNAT; ARP timeout still bites</td>
+            </tr>
+            <tr>
+              <td>Raspberry Pi / NAS Tailscale Subnet Router</td>
+              <td>$40–$200+ hardware</td>
+              <td><span class="ok">High</span></td>
+              <td>Great if you already run an always-on homelab box; overkill just to wake one PC</td>
+            </tr>
+            <tr>
+              <td class="col-esp"><strong>ESP8266 + Telegram Bridge (ESP-WOL-Kit)</strong></td>
+              <td class="col-esp"><strong>~$5 once, &lt; 0.5W idle</strong></td>
+              <td class="col-esp"><span class="ok">Very High</span></td>
+              <td class="col-esp">Uses outbound <strong>HTTPS / TLS 1.2</strong> through any CGNAT or double-NAT, locked to your Chat ID</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>How the outbound bridge works</h2>
+      <ol>
+        <li>A tiny ESP8266 powered externally over 5V USB connects to your 2.4GHz Wi-Fi.</li>
+        <li>It initiates outbound TLS 1.2 long-polling to <code>api.telegram.org</code> (pinned Root CAs via BearSSL + NTP clock sync).</li>
+        <li>When you tap <strong>Wake PC</strong> in Telegram from anywhere, the ESP verifies your numeric <code>Chat ID</code> and broadcasts 3 redundant Magic Packet bursts on <strong>UDP ports 9 &amp; 7</strong> across both your subnet broadcast and <code>255.255.255.255</code>.</li>
+        <li>In v{EN_SITE.version}, tap <strong>Check PC Online</strong> (<code>/ping</code>) to verify the PC answered TCP <code>445/135/3389/22</code> on the LAN.</li>
+      </ol>
+
+      <div class="alert alert-info">
+        Next steps: pair this with <a href="/en/guides/remote-gaming-parsec-moonlight-esp8266/">Moonlight / Parsec / RustDesk remote gaming</a>
+        and make sure you run through the <a href="/en/guides/fix-windows-11-wake-on-lan-fast-startup/">Windows 11 Fast Startup &amp; BIOS checklist</a>.
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h3>Skip port forwarding permanently</h3>
+        <p>Flash a ~$5 ESP8266 in 15 seconds using the free open-source Windows tool.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href="/en/download/" class="btn btn-primary btn-lg">Download Tool v{EN_SITE.version}</a>
+        <a href={EN_AFFILIATE_BY_ID.esp8266.amazonUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="en-esp8266-amazon" class="btn btn-shopee btn-lg">Check price on Amazon ↗</a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

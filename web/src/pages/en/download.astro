@@ -1,0 +1,193 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { DOWNLOADS } from "../../config/site";
+import { EN_AFFILIATE_BY_ID, EN_SITE, RELEASE_SHA256 } from "../../config/site-en";
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${EN_SITE.url}/en/` },
+      { "@type": "ListItem", position: 2, name: "Download", item: `${EN_SITE.url}/en/download/` },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "ESP-WOL-Flasher",
+    operatingSystem: "Windows 10, Windows 11 (x64)",
+    applicationCategory: "UtilitiesApplication",
+    softwareVersion: EN_SITE.version,
+    offers: {
+      "@type": "Offer",
+      price: 0,
+      priceCurrency: "USD",
+    },
+    downloadUrl: DOWNLOADS.portableExe,
+    url: `${EN_SITE.url}/en/download/`,
+  },
+];
+---
+
+<BaseLayout
+  lang="en"
+  title={`Download ESP-WOL-Flasher v${EN_SITE.version} (.exe) | ESP-WOL-Kit`}
+  description={`Download ESP-WOL-Flasher v${EN_SITE.version} for Windows x64: flash ESP8266 Wake-on-LAN firmware, auto-detect MAC & Chat ID, read/reset config, and disable Fast Startup.`}
+  canonicalPath="/en/download/"
+  jsonLd={jsonLd}
+>
+  <section class="section">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="/en/">Home</a> <span>/</span> <span>Download</span>
+      </div>
+
+      <header class="page-header">
+        <p class="sec-kicker">RELEASE // v{EN_SITE.version}</p>
+        <h1>Download ESP-WOL-Flasher for Windows</h1>
+        <p class="sec-lead">
+          A single portable <code>.exe</code> built with Tauri v2 &amp; Rust — no Arduino IDE or Python required.
+          Supports <strong>English &amp; Vietnamese</strong> and embeds the latest ESP8266 firmware binary.
+        </p>
+      </header>
+
+      <div class="grid-3">
+        <article class="release-card featured">
+          <div class="bom-head">
+            <span class="bom-code">REL-01</span>
+            <span class="badge badge-info">Recommended</span>
+          </div>
+          <h2 style="margin:0 0 6px;font-size:20px">Portable (.exe)</h2>
+          <p class="release-meta">PE32+ EXE · ~5.2 MB · Windows 10/11 x64</p>
+          <ul class="bom-list">
+            <li>Bundles <code>firmware.bin</code> v{EN_SITE.version} inside the binary</li>
+            <li>Auto-detects COM ports (CH340, CP2102, FTDI)</li>
+            <li>Reads existing ESP config &amp; supports Factory Reset</li>
+            <li>1-click Fast Startup &amp; Magic Packet helper (UAC)</li>
+          </ul>
+          <a href={DOWNLOADS.portableExe} class="btn btn-primary btn-block" rel="noopener noreferrer">
+            Download Portable v{EN_SITE.version}
+          </a>
+        </article>
+
+        <article class="release-card">
+          <div class="bom-head">
+            <span class="bom-code">REL-02</span>
+            <span class="badge badge-ok">NSIS</span>
+          </div>
+          <h2 style="margin:0 0 6px;font-size:20px">Setup Installer (.exe)</h2>
+          <p class="release-meta">NSIS Installer · ~2.2 MB · Windows 10/11 x64</p>
+          <ul class="bom-list">
+            <li>Standard Windows installer with Start Menu shortcut</li>
+            <li>Identical flashing &amp; WOL diagnostic features</li>
+            <li>Convenient for configuring multiple ESP boards</li>
+          </ul>
+          <a href={DOWNLOADS.installerExe} class="btn btn-secondary btn-block" rel="noopener noreferrer">
+            Download Installer v{EN_SITE.version}
+          </a>
+        </article>
+
+        <article class="release-card">
+          <div class="bom-head">
+            <span class="bom-code">REL-03</span>
+            <span class="badge badge-warn">Advanced</span>
+          </div>
+          <h2 style="margin:0 0 6px;font-size:20px">Firmware (.bin)</h2>
+          <p class="release-meta">ESP8266 Binary · ~514 KB · 4MB Flash</p>
+          <ul class="bom-list">
+            <li>Flash mode <code>DOUT</code>, 1MB LittleFS partition</li>
+            <li>BearSSL TLS 1.2 + pinned Root CAs + <code>/ping</code> probe</li>
+            <li>WPA2 Captive Portal (hold FLASH button 5s)</li>
+          </ul>
+          <a href={DOWNLOADS.firmwareBin} class="btn btn-secondary btn-block" rel="noopener noreferrer">
+            Download firmware.bin (~514 KB)
+          </a>
+        </article>
+      </div>
+
+      <div class="alert alert-info" style="margin-top:24px">
+        <strong>Open-source build transparency:</strong> All release binaries are compiled publicly by
+        <a href={`${EN_SITE.githubRepo}/blob/main/.github/workflows/build.yml`} target="_blank" rel="noopener noreferrer">GitHub Actions (build.yml)</a>
+        directly from <a href={`${EN_SITE.githubRepo}/tree/main/firmware`} target="_blank" rel="noopener noreferrer">firmware/</a>
+        and <a href={`${EN_SITE.githubRepo}/tree/main/desktop-app`} target="_blank" rel="noopener noreferrer">desktop-app/</a>.
+        Because this is an unpaid open-source project without an EV code-signing certificate, Windows SmartScreen
+        may show <em>"Unknown publisher"</em> — inspect the source, verify the SHA-256 below, then click <strong>More info → Run anyway</strong>.
+      </div>
+
+      <p class="sec-kicker" style="margin:36px 0 6px">INTEGRITY // SHA-256 CHECKSUMS</p>
+      <h2 style="margin:0 0 12px;font-size:24px">Verify Release v{EN_SITE.version}</h2>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>File</th>
+              <th>Size</th>
+              <th>SHA-256</th>
+            </tr>
+          </thead>
+          <tbody>
+            {RELEASE_SHA256.map((item) => (
+              <tr>
+                <td><span class="bom-code">{item.id}</span></td>
+                <td><a href={item.url} rel="noopener noreferrer"><code>{item.filename}</code></a></td>
+                <td>{item.sizeLabel}</td>
+                <td class="sha-hash">{item.sha256}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p style="margin:10px 0 0;font-size:13.5px;color:var(--muted)">
+        Official manifest:
+        <a href={DOWNLOADS.sha256Sums} target="_blank" rel="noopener noreferrer">SHA256SUMS.txt</a> ·
+        Release notes:
+        <a href={DOWNLOADS.releasePage} target="_blank" rel="noopener noreferrer">GitHub Release v{EN_SITE.version}</a>
+      </p>
+      <pre class="code-block">Get-FileHash .\ESP-WOL-Flasher-Portable-x64.exe -Algorithm SHA256</pre>
+
+      <p class="sec-kicker" style="margin:40px 0 6px">TROUBLESHOOTING // COMMON ISSUES</p>
+      <h2 style="margin:0 0 14px;font-size:24px">3 quick fixes if flashing fails</h2>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th>Symptom</th>
+              <th>Likely Cause</th>
+              <th>Fix</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>SmartScreen shows "Unknown publisher"</td>
+              <td>Open-source executable without an EV signing certificate</td>
+              <td>Verify SHA-256 above, then click <strong>More info</strong> → <strong>Run anyway</strong></td>
+            </tr>
+            <tr>
+              <td>"No COM port detected"</td>
+              <td>Charge-only USB cable or missing CH340 / CP2102 driver</td>
+              <td>Swap to a 4-wire data cable (<a href={EN_AFFILIATE_BY_ID.usbDataCable.amazonUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="en-usbDataCable-amazon">Amazon</a> / <a href={EN_AFFILIATE_BY_ID.usbDataCable.aliexpressUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="en-usbDataCable-aliexpress">AliExpress</a>) and install WCH CH341SER or Silicon Labs CP210x driver</td>
+            </tr>
+            <tr>
+              <td>ESP fails to join Wi-Fi</td>
+              <td>Entered a 5GHz-only SSID or wrong password</td>
+              <td>ESP8266 only supports <strong>2.4GHz</strong> Wi-Fi (802.11 b/g/n)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cta-box">
+        <div>
+          <h3>Need an ESP8266 board to flash?</h3>
+          <p>Order a 4MB Wemos D1 Mini (USB-C) or NodeMCU board and a spare USB data cable.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a href={EN_AFFILIATE_BY_ID.esp8266.amazonUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="en-esp8266-amazon" class="btn btn-shopee btn-lg">Check price on Amazon ↗</a>
+          <a href="/en/#parts" class="btn btn-secondary btn-lg">Full Parts List (BOM)</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

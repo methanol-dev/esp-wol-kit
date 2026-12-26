@@ -1,71 +1,84 @@
 # ESP-WOL-Kit
 
-Bộ kit **Wake-on-LAN qua Telegram** dùng **ESP8266** (NodeMCU / Wemos D1 Mini 4MB) kèm **Desktop App Windows (`.exe`)** giúp người dùng cuối tự nạp firmware, tự bắt MAC card mạng thật và cấu hình Telegram Bot trong 3 bước mà không cần cài Arduino IDE hay Python.
+**English** | [Tiếng Việt](README.vi.md) · 🌐 [wol.methanol.io.vn/en/](https://wol.methanol.io.vn/en/) · 📦 [Releases v1.3.0](https://github.com/methanol-dev/esp-wol-kit/releases/tag/v1.3.0)
 
-## Tính năng chính
+Build a **~$5 remote PC power switch over Telegram** using an **ESP8266** (Wemos D1 Mini / NodeMCU 4MB) — complete with a **1-click Windows `.exe` flasher** that embeds the firmware, auto-detects your real Ethernet MAC, fixes Windows Fast Startup, and locks bot access to your personal Telegram `Chat ID`.
 
-- **1 file `.exe` portable (Tauri v2 + Rust)**: Không cần cài thêm runtime, tích hợp sẵn `firmware.bin` và bộ nạp SLIP Bootloader cho ESP8266.
-- **Tự động phát hiện thông số**:
-  - Tự dò cổng COM (ưu tiên CH340, CP2102, FTDI).
-  - Tự lọc card Ethernet vật lý của PC để lấy MAC chuẩn (loại bỏ card ảo VMware, Hyper-V, Tailscale, WireGuard, ZeroTier...).
-  - Tự kiểm tra Bot Token (`getMe`) và tự bắt `Chat ID` (`getUpdates`) ngay khi người dùng bấm `/start`.
-- **Công cụ hỗ trợ bật WOL trên Windows**: Kiểm tra Fast Startup & driver USB-Serial không cần Admin; chỉ xin quyền UAC khi người dùng bấm nút tự động sửa cấu hình card mạng & tắt Fast Startup.
-- **Firmware ESP8266 tối ưu RAM & tự phục hồi**:
-  - Lưu cấu hình vào LittleFS (`/config.json`), chạy BearSSL tối ưu buffer cho Telegram Bot API.
-  - Khóa cứng đúng `chat_id` chủ sở hữu, giao diện nút bấm Inline Keyboard (`⚡ Bật PC` / `📡 Trạng thái ESP`).
-  - **Captive Portal tách biệt**: Chỉ bật WiFi AP `ESP-WOL-Setup-XXXX` khi chưa có cấu hình, rớt WiFi lúc khởi động, hoặc nhấn giữ nút `FLASH` (GPIO0) 5 giây. Lưu xong tự `ESP.restart()` để nhường trọn RAM cho TLS.
+**No Arduino IDE. No Python. No case opening. No port forwarding (works behind CGNAT / Starlink / 5G Home Internet).**
 
-## Phần cứng hỗ trợ
+## Why ESP-WOL-Kit?
 
-- **NodeMCU v2 / v3 (ESP8266 4MB Flash)** — CP2102 hoặc CH340
-- **Wemos D1 Mini (ESP8266 4MB Flash)**
+- **External USB & `< 0.5W` idle** — never touch your motherboard `PWR_SW` pins or leave a gaming rig burning power 24/7.
+- **Safe across power outages** — unlike Wi-Fi smart plugs relying on BIOS *Restore on AC Power Loss*, your PC only wakes when you explicitly tap Wake in Telegram.
+- **Zero cloud accounts** — talks directly to the Telegram Bot API over BearSSL TLS 1.2 (pinned Root CAs + NTP sync) and stores credentials solely in local LittleFS.
 
-> **Lưu ý:** ESP8266 chỉ hỗ trợ **WiFi 2.4GHz** (không hỗ trợ 5GHz).
+## Features (`v1.3.0`)
 
-## Quy trình sử dụng cho người dùng cuối
+- **Portable Tauri v2 + Rust Flasher (`.exe`, offline/strict CSP)**
+  - Embedded `firmware.bin` + built-in ESP8266 SLIP ROM bootloader flasher (`DOUT`, 4MB).
+  - Auto-detects COM ports (`CH340`, `CH9102`, `CP2102`, `FTDI`) and filters out virtual adapters (VMware, Hyper-V, Tailscale, WireGuard, ZeroTier).
+  - Built-in Bot Token check (`getMe`) and one-click `Chat ID` capture (`getUpdates`).
+  - **Read Config from ESP (`CFG:get`)** — masks secrets and lets you update Wi-Fi/MAC/PC name without re-entering unchanged credentials.
+  - **Factory Reset ESP (`CFG:factory_reset`)** — wipes LittleFS config + rotates SoftAP password with confirmation modal.
+  - **Windows WOL Helper** — checks Fast Startup & USB-serial drivers unprivileged; elevates via UAC only when you click auto-fix.
+  - Bilingual **English & Vietnamese** UI across the flasher, Captive Portal, and Telegram bot.
+- **Hardened ESP8266 Firmware**
+  - Telegram inline keyboard: **Wake PC** (`wake`), **ESP Status** (`status`), and **Check PC Online** (`ping` / `/ping`).
+  - Post-wake and `/ping` LAN TCP probes on ports **`445, 135, 3389, 22`** (Windows SMB/RPC/RDP + Linux/macOS SSH).
+  - Strict owner `chat_id` authorization — unauthorized users are rejected on-device.
+  - Atomic `/config.json` writes (`/config.tmp` → `rename()`).
+  - Separate **Captive Portal AP** (`ESP-WOL-Setup-XXXX` with random per-device 12-char WPA2 password emitted over Serial) triggered only when unconfigured, Wi-Fi fails at boot, or `FLASH` (GPIO0) is held for 5 seconds.
 
-1. **Bước 1 — Cắm ESP & Chọn PC**: Cắm cáp USB (cáp truyền được dữ liệu, không dùng cáp sạc thuần) nối ESP8266 với PC cần bật. App tự nhận cổng COM và địa chỉ MAC card mạng dây.
-2. **Bước 2 — WiFi 2.4GHz & Telegram**: Nhập WiFi 2.4GHz nhà bạn, tạo bot qua `@BotFather` dán Token vào app, bấm **Tự bắt Chat ID** rồi mở bot vừa tạo nhấn **Start**.
-3. **Bước 3 — Nạp & Kiểm tra**: Bấm **Nạp Firmware mới + Cấu hình**. ESP sẽ tự nạp, nối WiFi và nhắn tin xác nhận kèm nút bấm về thẳng Telegram của bạn.
+## Supported Hardware
 
-### Đổi WiFi / cấu hình sau này
-- **Cách 1 (Không cần tháo mạch)**: Nhấn giữ nút **`FLASH`** (GPIO0) trên mạch ESP trong **5 giây** đến khi đèn LED nháy nhanh, dùng điện thoại kết nối WiFi `ESP-WOL-Setup-XXXX` (mở trình duyệt tới `192.168.4.1`) để đổi thông số.
-- **Cách 2**: Cắm lại ESP vào PC, mở tool chọn **Chỉ cập nhật Cấu hình (2 giây)**.
+- **Wemos D1 Mini (ESP8266 4MB Flash)** — USB-C revision recommended
+- **NodeMCU v2 / v3 (ESP8266 4MB Flash)** — CP2102 or CH340
 
-## Checklist bật Wake-on-LAN trên PC
+> **Note:** ESP8266 supports **2.4GHz Wi-Fi only** (not 5GHz). Avoid ESP-01 modules (no onboard USB bridge and only 1MB Flash).
 
-1. **BIOS/UEFI**: Bật `Wake on LAN` / `Power On By PCI-E` (tùy hãng mainboard). Tắt `ErP Ready` (Deep Sleep S4/S5) nếu cổng LAN bị ngắt điện khi tắt máy.
-2. **Windows**:
-   - Tắt **Fast Startup** (Turn on fast startup).
-   - Trong Device Manager -> Card mạng Ethernet -> Power Management: tick `Allow this device to wake the computer` và `Only allow a magic packet to wake the computer`.
-   - Trong Advanced: bật `Wake on Magic Packet = Enabled`.
-   *(Có thể dùng nút **Kiểm tra & Tự bật WOL Windows** ngay trong Bước 1 của Desktop App).*
+## Quick Start (3 Steps)
 
-## Cấu trúc dự án
+1. **Plug ESP & select target PC** — Use a 4-wire USB **data** cable (not charge-only). The flasher detects your COM port and wired Ethernet MAC automatically (or tick manual MAC to flash for a Linux/homelab host).
+2. **2.4GHz Wi-Fi & Telegram Bot** — Create a bot via `@BotFather` (`/newbot`), paste the token, click **Auto-detect Chat ID**, and tap **Start** in Telegram.
+3. **Flash & test** — Click **Flash New Firmware + Configure**. The ESP verifies Wi-Fi + TLS and messages you inline control buttons in ~15 seconds.
+
+### Changing Wi-Fi Later
+- **Without unplugging:** Hold the **`FLASH`** (GPIO0) button for **5 seconds** until the LED blinks fast, connect to `ESP-WOL-Setup-XXXX`, and open `192.168.4.1`.
+- **Over USB:** Plug back into Windows, click **Read Config from ESP**, edit the SSID/password, and click **Update Config Only (2s)**.
+
+## Wake-on-LAN Checklist
+
+1. **UEFI/BIOS:** Enable `Wake on LAN` / `Power On By PCI-E` and disable `ErP Ready` / `Deep Sleep (S4/S5)` so the Ethernet port keeps standby power.
+2. **Windows 10/11:** Disable **Fast Startup** and enable `Wake on Magic Packet` (or click **Check & Enable Windows WOL** in Step 1 of the desktop app).
+3. **Linux (Ubuntu/Debian):** Verify `ethtool <iface>` shows `Supports Wake-on: pumbg` and enable `wakeonlan: true` in Netplan (or `nmcli`).
+
+Full guides (CGNAT/Starlink, Moonlight/Parsec/RustDesk, Windows 11 & BIOS): [wol.methanol.io.vn/en/guides/](https://wol.methanol.io.vn/en/guides/).
+
+## Repository Structure
 
 ```text
 esp-wol-kit/
-├── firmware/           # PlatformIO C++ firmware cho ESP8266 (4MB, LittleFS)
+├── firmware/           # PlatformIO C++ firmware for ESP8266 (4MB, LittleFS)
 ├── desktop-app/        # Tauri v2 (Rust backend + Vite TypeScript UI)
-├── web/                # Trang giới thiệu & hướng dẫn (Astro static site)
-├── docs/PROTOCOL.md    # Đặc tả giao thức Serial JSON & cấu trúc LittleFS
-├── .github/workflows/  # CI/CD build firmware.bin, đóng gói .exe Windows và web
-└── LICENSE             # Giấy phép MIT
+├── web/                # Bilingual VI/EN docs & downloads site (Astro static)
+├── docs/PROTOCOL.md    # Serial JSON protocol & LittleFS storage spec
+├── .github/workflows/  # CI/CD: firmware.bin, Windows .exe release, web deploy
+└── LICENSE             # MIT License
 ```
 
-## Tự build từ mã nguồn
+## Build from Source
 
-### Build Firmware (PlatformIO)
+### Firmware (PlatformIO)
 ```powershell
 cd firmware
 pio run
 copy .pio\build\esp8266_4m\firmware.bin ..\desktop-app\src-tauri\assets\firmware.bin
 ```
 
-### Build Desktop App (Windows x64)
-Yêu cầu: Node.js 22+, Rust toolchain (MSVC), WebView2.
+### Windows Desktop App (x64)
+Requires Node.js 22+, Rust toolchain (MSVC), and WebView2.
 
-> **Lưu ý:** `desktop-app/src-tauri/assets/firmware.bin` không được lưu trong git (đã thêm vào `.gitignore`) để tránh nhúng bản firmware cũ. Trước khi build Desktop App cục bộ, cần build firmware bằng `pio run` rồi copy sang `desktop-app/src-tauri/assets/firmware.bin` (như lệnh ở trên), hoặc tải `esp8266-wol-firmware.bin` từ [GitHub Releases](https://github.com/methanol-dev/esp-wol-kit/releases) và đổi tên thành `firmware.bin` đặt vào thư mục đó.
+> **Note:** `desktop-app/src-tauri/assets/firmware.bin` is gitignored to avoid bundling stale binaries. Build the firmware above first, or download `esp8266-wol-firmware.bin` from [GitHub Releases](https://github.com/methanol-dev/esp-wol-kit/releases) and rename it to `firmware.bin`.
 
 ```powershell
 cd desktop-app
@@ -73,4 +86,8 @@ npm ci
 npm run build
 npx tauri build
 ```
-File `.exe` portable nằm tại `desktop-app/src-tauri/target/release/esp-wol-flasher.exe`.
+Portable binary output: `desktop-app/src-tauri/target/release/esp-wol-flasher.exe`.
+
+## License
+
+[MIT](LICENSE)

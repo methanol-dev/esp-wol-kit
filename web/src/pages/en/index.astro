@@ -1,0 +1,676 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { DOWNLOADS } from "../../config/site";
+import {
+  EN_AFFILIATE_BY_ID,
+  EN_AFFILIATE_DISCLOSURE,
+  EN_ALT_ITEMS,
+  EN_BOM_ITEMS,
+  EN_GUIDES,
+  EN_SITE,
+} from "../../config/site-en";
+
+const faqs = [
+  {
+    q: "Can I wake my PC over 4G/5G without opening ports on my router?",
+    a: "Yes. The ESP8266 stays on your home 2.4GHz Wi-Fi and opens outbound HTTPS (TLS 1.2) connections to the Telegram Bot API. When you tap a button in Telegram over cellular data, the ESP broadcasts the Magic Packet locally on your LAN — no port forwarding, static IP, or DDNS required, even behind CGNAT or Starlink.",
+  },
+  {
+    q: "Does my PC need a wired Ethernet cable?",
+    a: "Wired Ethernet is strongly recommended. Most desktop motherboards only listen for Wake-on-LAN Magic Packets reliably on the onboard RJ45 port when shut down (S5). Wi-Fi Wake-on-LAN support is rare on desktops.",
+  },
+  {
+    q: "Do I have to open my PC case or wire anything to PWR_SW headers?",
+    a: "No. The ESP8266 sits outside your case powered by a 5V USB cable (phone charger or always-on router USB port). Nothing inside the PC is touched and motherboard warranties stay intact.",
+  },
+  {
+    q: "Will my PC randomly turn on after a power outage?",
+    a: "No. Unlike Wi-Fi smart plugs that rely on BIOS Restore on AC Power Loss, ESP-WOL-Kit only sends a Magic Packet when you explicitly press the Wake button or send /wake from your authorized Telegram account.",
+  },
+  {
+    q: "If someone finds my Telegram bot username, can they turn on my PC?",
+    a: "No. The firmware locks access to a single numeric Chat ID stored locally in LittleFS. Any message or callback from another Telegram account is rejected directly on the device.",
+  },
+  {
+    q: "How do I change Wi-Fi credentials later without reflashing?",
+    a: "Hold the FLASH (GPIO0) button on the ESP8266 for 5 seconds until the LED blinks rapidly, then connect your phone to ESP-WOL-Setup-XXXX (WPA2 password emitted over Serial) and open 192.168.4.1. Or plug it back into Windows and run ESP-WOL-Flasher to read and update settings in 2 seconds.",
+  },
+  {
+    q: "Which ESP8266 board should I order?",
+    a: "Pick a 4MB Flash board with an onboard USB-to-serial chip: Wemos D1 Mini (USB-C preferred) or NodeMCU ESP8266 (CP2102 or CH340). Skip ESP-01 modules — they lack a USB port and only carry 1MB Flash.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: EN_SITE.name,
+    url: `${EN_SITE.url}/en/`,
+    inLanguage: "en-US",
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "ESP-WOL-Flasher",
+    operatingSystem: "Windows 10, Windows 11 (x64)",
+    applicationCategory: "UtilitiesApplication",
+    softwareVersion: EN_SITE.version,
+    offers: {
+      "@type": "Offer",
+      price: 0,
+      priceCurrency: "USD",
+    },
+    downloadUrl: DOWNLOADS.portableExe,
+    url: `${EN_SITE.url}/en/download/`,
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.a,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  lang="en"
+  title="ESP-WOL-Kit — Wake Your PC Remotely via Telegram (~$5 DIY)"
+  description="Open-source ESP8266 Telegram Wake-on-LAN kit with a 1-click Windows .exe flasher. No Arduino IDE, no case opening, works behind CGNAT & Starlink."
+  canonicalPath="/en/"
+  jsonLd={jsonLd}
+>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-kicker">
+            OPEN SOURCE // FIRMWARE &amp; WINDOWS TOOL V{EN_SITE.version} // MIT
+          </div>
+          <h1 class="hero-title">
+            Build a Remote PC Power Switch via <span class="hl">Telegram</span> — No Case Opening, No Port Forwarding
+          </h1>
+          <p class="hero-sub">
+            Grab a ~$5 ESP8266 4MB board, plug it into your PC, and flash it in 15 seconds with our
+            free Windows <code>.exe</code> tool — zero Arduino IDE, zero Tuya cloud apps, and locked
+            strictly to your Telegram <code>Chat ID</code>. Works behind CGNAT and Starlink.
+          </p>
+
+          <div class="hero-actions">
+            <a href="/en/download/" class="btn btn-primary btn-lg">
+              Download Free Tool v{EN_SITE.version}
+            </a>
+            <a href="#parts" class="btn btn-shopee btn-lg">
+              Hardware Parts (BOM)
+            </a>
+          </div>
+
+          <div class="spec-strip" aria-label="Quick hardware specifications">
+            <div class="spec-strip-item">
+              <div class="spec-strip-k">Build Cost</div>
+              <div class="spec-strip-v">~$5 DIY</div>
+            </div>
+            <div class="spec-strip-item">
+              <div class="spec-strip-k">Idle Draw</div>
+              <div class="spec-strip-v">&lt; 0.5W</div>
+            </div>
+            <div class="spec-strip-item">
+              <div class="spec-strip-k">Open Case</div>
+              <div class="spec-strip-v">None</div>
+            </div>
+            <div class="spec-strip-item">
+              <div class="spec-strip-k">Power Outage</div>
+              <div class="spec-strip-v">Safe</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Telegram Hardware Console -->
+        <div>
+          <div class="tg-console" aria-label="Interactive Telegram Wake-on-LAN console preview">
+            <div class="tg-topbar">
+              <div class="tg-bot-id">
+                <span class="tg-led" id="demoLed" aria-hidden="true"></span>
+                <div>
+                  <div class="tg-bot-name">MyHomeWOL_bot</div>
+                  <div class="tg-bot-sub">ESP8266 online · -54 dBm</div>
+                </div>
+              </div>
+              <span class="pc-status-pill" id="demoPcStatus" aria-live="polite">PC: OFFLINE</span>
+            </div>
+
+            <div class="tg-chat" id="demoChat" aria-live="polite">
+              <div class="tg-msg mono">ESP WOL is ready!
+PC: Home PC
+MAC: AA:BB:CC:DD:EE:FF
+ESP IP: 192.168.1.50
+WiFi: -54 dBm
+
+Tap a button below or send /ping:</div>
+            </div>
+
+            <div class="tg-kb">
+              <button type="button" class="tg-btn" id="btnDemoWake">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 2v10"></path>
+                  <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+                </svg>
+                <span>Wake Home PC</span>
+              </button>
+              <button type="button" class="tg-btn secondary" id="btnDemoStatus">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+                <span>ESP Status</span>
+              </button>
+            </div>
+          </div>
+          <p class="tg-demo-hint">
+            Click either button above to preview the live Telegram response (v{EN_SITE.version} also includes /ping LAN check).
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works & Schematic -->
+  <section class="section section-alt" id="how-it-works">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">01 // HOW IT WORKS &amp; SETUP</div>
+        <h2>3 steps to flash — zero Arduino IDE or Python</h2>
+        <p class="sec-lead">
+          Buy any 4MB ESP8266 board (Wemos D1 Mini or NodeMCU) and plug it into Windows.
+          <strong>ESP-WOL-Flasher</strong> (<code>.exe</code>) flashes the firmware, filters out
+          virtual adapters for your real MAC, and binds your Telegram bot in under a minute.
+        </p>
+      </div>
+
+      <div class="step-ledger">
+        <article class="step-cell">
+          <div class="step-idx">01</div>
+          <h3>Plug USB &amp; Auto-Detect MAC</h3>
+          <p>
+            Connect the ESP8266 via a USB data cable. The tool detects COM ports (CH340/CP2102/FTDI)
+            and ignores virtual NICs (VMware, Hyper-V, Tailscale, WireGuard) to grab your physical Ethernet MAC.
+          </p>
+        </article>
+
+        <article class="step-cell">
+          <div class="step-idx">02</div>
+          <h3>2.4GHz Wi-Fi &amp; Telegram Bot</h3>
+          <p>
+            Paste your Bot Token from <code>@BotFather</code>, click <strong>Auto-detect Chat ID</strong>,
+            and tap Start in Telegram. Access is locked strictly to your numeric Chat ID inside LittleFS.
+          </p>
+        </article>
+
+        <article class="step-cell">
+          <div class="step-idx">03</div>
+          <h3>Flash in 15s &amp; Tap to Wake</h3>
+          <p>
+            One click flashes the binary over SLIP, verifies BearSSL TLS 1.2 against Telegram, and sends
+            inline buttons (Wake, Status, and <code>/ping</code> TCP probe) straight to your phone.
+          </p>
+        </article>
+      </div>
+
+      <div class="diagram-card">
+        <div class="diagram-head">FIG. 01 // TELEGRAM-TO-LAN WAKE-ON-LAN SIGNAL PATH</div>
+        <div class="diagram-body">
+          <svg
+            viewBox="0 0 980 180"
+            width="980"
+            height="180"
+            xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-label="Phone over 4G or 5G sends a Telegram command via HTTPS TLS to ESP8266 on 2.4GHz Wi-Fi, which broadcasts a UDP port 9 and 7 Magic Packet across the router to wake the PC"
+          >
+            <g stroke="#d5cfc3" stroke-width="1">
+              <line x1="20" y1="20" x2="960" y2="20" stroke-dasharray="3 5"></line>
+              <line x1="20" y1="160" x2="960" y2="160" stroke-dasharray="3 5"></line>
+              <line x1="20" y1="12" x2="20" y2="28"></line>
+              <line x1="960" y1="12" x2="960" y2="28"></line>
+              <line x1="20" y1="152" x2="20" y2="168"></line>
+              <line x1="960" y1="152" x2="960" y2="168"></line>
+            </g>
+
+            <g stroke="#171715" stroke-width="2" fill="none">
+              <line x1="176" y1="90" x2="226" y2="90"></line>
+              <line x1="402" y1="90" x2="452" y2="90"></line>
+            </g>
+            <g fill="#171715">
+              <polygon points="234,90 223,84 223,96"></polygon>
+              <polygon points="460,90 449,84 449,96"></polygon>
+            </g>
+            <g stroke="#0f6b48" stroke-width="2.2" fill="none">
+              <line x1="654" y1="90" x2="704" y2="90"></line>
+              <line x1="828" y1="90" x2="862" y2="90"></line>
+            </g>
+            <g fill="#0f6b48">
+              <polygon points="712,90 701,84 701,96"></polygon>
+              <polygon points="870,90 859,84 859,96"></polygon>
+            </g>
+
+            <g
+              font-family="JetBrains Mono, Consolas, monospace"
+              font-size="10.5"
+              font-weight="700"
+              text-anchor="middle"
+            >
+              <text x="205" y="78" fill="#656159">4G/5G</text>
+              <text x="431" y="78" fill="#656159">TLS 1.2</text>
+              <text x="682" y="78" fill="#0f6b48">UDP:9/7</text>
+              <text x="682" y="109" fill="#656159">BROADCAST</text>
+              <text x="849" y="78" fill="#d13b15">LAN</text>
+            </g>
+
+            <rect x="24" y="48" width="152" height="84" rx="2" fill="#fbfaf7" stroke="#171715" stroke-width="1.5"></rect>
+            <rect x="24" y="48" width="152" height="4" fill="#171715"></rect>
+            <text x="100" y="73" fill="#656159" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" text-anchor="middle">TX // 4G/5G</text>
+            <text x="100" y="96" fill="#171715" font-family="Be Vietnam Pro, Segoe UI, sans-serif" font-size="15" font-weight="800" text-anchor="middle">Phone</text>
+            <text x="100" y="116" fill="#656159" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" text-anchor="middle">Telegram App</text>
+
+            <rect x="236" y="48" width="166" height="84" rx="2" fill="#fbfaf7" stroke="#171715" stroke-width="1.5"></rect>
+            <rect x="236" y="48" width="166" height="4" fill="#656159"></rect>
+            <text x="319" y="73" fill="#656159" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" text-anchor="middle">HTTPS TLS</text>
+            <text x="319" y="96" fill="#171715" font-family="Be Vietnam Pro, Segoe UI, sans-serif" font-size="15" font-weight="800" text-anchor="middle">Telegram API</text>
+            <text x="319" y="116" fill="#0f6b48" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">NO PORT FORWARD</text>
+
+            <rect x="462" y="40" width="192" height="100" rx="2" fill="#e2f1ea" stroke="#0f6b48" stroke-width="2"></rect>
+            <rect x="462" y="40" width="192" height="5" fill="#0f6b48"></rect>
+            <text x="558" y="65" fill="#0f6b48" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" text-anchor="middle">BRIDGE // &lt; 0.5W</text>
+            <text x="558" y="90" fill="#171715" font-family="Be Vietnam Pro, Segoe UI, sans-serif" font-size="16" font-weight="800" text-anchor="middle">ESP8266 2.4GHz</text>
+            <text x="558" y="110" fill="#0a5237" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">CHAT ID VERIFY</text>
+            <text x="558" y="126" fill="#3c3a35" font-family="JetBrains Mono, Consolas, monospace" font-size="10" text-anchor="middle">USB 5V EXTERNAL</text>
+
+            <rect x="714" y="48" width="114" height="84" rx="2" fill="#fbfaf7" stroke="#171715" stroke-width="1.5"></rect>
+            <rect x="714" y="48" width="114" height="4" fill="#0f6b48"></rect>
+            <text x="771" y="73" fill="#656159" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" text-anchor="middle">L2 SWITCH</text>
+            <text x="771" y="96" fill="#171715" font-family="Be Vietnam Pro, Segoe UI, sans-serif" font-size="15" font-weight="800" text-anchor="middle">Router</text>
+            <text x="771" y="116" fill="#656159" font-family="JetBrains Mono, Consolas, monospace" font-size="10" text-anchor="middle">MAGIC PACKET</text>
+
+            <rect x="872" y="48" width="84" height="84" rx="2" fill="#fbeae4" stroke="#d13b15" stroke-width="2"></rect>
+            <rect x="872" y="48" width="84" height="4" fill="#d13b15"></rect>
+            <text x="914" y="73" fill="#d13b15" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" text-anchor="middle">TARGET</text>
+            <text x="914" y="96" fill="#171715" font-family="Be Vietnam Pro, Segoe UI, sans-serif" font-size="16" font-weight="800" text-anchor="middle">PC</text>
+            <text x="914" y="116" fill="#ab2e0e" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" text-anchor="middle">PC WAKE</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison Table -->
+  <section class="section" id="compare">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">02 // HARDWARE COMPARISON</div>
+        <h2>ESP-WOL-Kit vs PCIe Tuya Card vs Smart Plug vs PiKVM</h2>
+        <p class="sec-lead">
+          A practical side-by-side breakdown covering cost, case modifications, CGNAT reliability, and power-outage safety.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th>Criteria</th>
+              <th class="col-esp">ESP-WOL-Kit (Telegram)</th>
+              <th>PCIe Tuya Card</th>
+              <th>Wi-Fi Smart Plug</th>
+              <th>PiKVM / JetKVM</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Typical hardware cost</td>
+              <td class="col-esp"><strong>~$5 DIY</strong> (1 board)</td>
+              <td>~$15–$25</td>
+              <td>~$10–$20</td>
+              <td>$100–$250+</td>
+            </tr>
+            <tr>
+              <td>Open PC case / wire PWR_SW</td>
+              <td class="col-esp"><span class="ok">No</span> (external USB)</td>
+              <td><span class="bad">Yes</span> (PCIe + F_PANEL)</td>
+              <td>No</td>
+              <td>Sometimes (ATX header)</td>
+            </tr>
+            <tr>
+              <td>Auto-boots after power outage?</td>
+              <td class="col-esp"><span class="ok">No (Safe)</span></td>
+              <td><span class="ok">No</span></td>
+              <td><span class="bad">Yes</span> (AC Power Loss)</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td>Works behind CGNAT / Starlink</td>
+              <td class="col-esp"><span class="ok">Yes</span> (outbound TLS)</td>
+              <td>Yes (Tuya cloud)</td>
+              <td>Yes (vendor cloud)</td>
+              <td>Requires Tailscale/VPN</td>
+            </tr>
+            <tr>
+              <td>Access control &amp; app</td>
+              <td class="col-esp"><span class="ok">Local Chat ID lock (Telegram)</span></td>
+              <td><span class="warn-txt">Tuya / SmartLife cloud</span></td>
+              <td><span class="warn-txt">Vendor cloud app</span></td>
+              <td>Self-hosted Web UI</td>
+            </tr>
+            <tr>
+              <td>1-click Windows setup tool</td>
+              <td class="col-esp"><span class="ok">Free .exe flasher &amp; WOL fix</span></td>
+              <td>None</td>
+              <td>None</td>
+              <td>SD/flash image setup</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Specs -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">03 // TECHNICAL SPECIFICATIONS</div>
+        <h2>Low-RAM firmware built for 24/7 uptime</h2>
+        <p class="sec-lead">Draws under 1 kWh per year and recovers automatically after Wi-Fi drops.</p>
+      </div>
+
+      <div class="spec-grid">
+        <div class="spec-item">
+          <div class="spec-label">Microcontroller</div>
+          <div class="spec-val">ESP8266 (4MB Flash, LittleFS)</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Wireless</div>
+          <div class="spec-val">Wi-Fi 2.4GHz (802.11 b/g/n)</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Power Draw</div>
+          <div class="spec-val">&lt; 0.5W (external 5V USB)</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Security</div>
+          <div class="spec-val">BearSSL TLS 1.2 + Chat ID Lock</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Online Check (/ping)</div>
+          <div class="spec-val">TCP Probe: 445, 135, 3389, 22</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Localization</div>
+          <div class="spec-val">English &amp; Vietnamese (VI / EN)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Affiliate BOM -->
+  <section class="section" id="parts">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">04 // HARDWARE BILL OF MATERIALS (BOM)</div>
+        <h2>Everything you need — no soldering required</h2>
+        <p class="sec-lead">
+          The firmware and Windows flasher are 100% free and MIT licensed. All you need is a 4MB ESP8266
+          board (plus a USB data cable and 5V adapter if you don't already have spares).
+        </p>
+      </div>
+
+      <div class="bom-grid">
+        {EN_BOM_ITEMS.map((item) => (
+          <article class={`bom-card ${item.featured ? "featured" : ""}`}>
+            <div class="bom-head">
+              <span class="bom-code">{item.code}</span>
+              {item.badge && (
+                <span class={`badge badge-${item.badgeTone || "info"}`}>{item.badge}</span>
+              )}
+            </div>
+            <h3 class="bom-name">{item.name}</h3>
+            <div class="bom-price" style="font-size:14px;color:var(--pcb)">{item.roleTag}</div>
+            <p class="bom-tagline">{item.tagline}</p>
+            <ul class="bom-list">
+              {item.points.map((point) => (
+                <li>{point}</li>
+              ))}
+            </ul>
+            {item.warning && (
+              <p class="bom-warn">
+                <strong>Note:</strong> {item.warning}
+              </p>
+            )}
+            <div class="aff-btn-row">
+              <a
+                href={item.amazonUrl}
+                target="_blank"
+                rel="sponsored noopener noreferrer"
+                data-aff-id={`en-${item.id}-amazon`}
+                class={`btn btn-block ${item.featured ? "btn-shopee" : "btn-secondary"}`}
+              >
+                Check price on Amazon ↗
+              </a>
+              <a
+                href={item.aliexpressUrl}
+                target="_blank"
+                rel="sponsored noopener noreferrer"
+                data-aff-id={`en-${item.id}-aliexpress`}
+                class="btn btn-ghost btn-sm btn-block"
+              >
+                Check on AliExpress ↗
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="alt-aff-box">
+        <div class="alt-aff-head">
+          <h3>No Ethernet cable or Wake-on-LAN support on your PC?</h3>
+          <p>Two practical alternatives when Wake-on-LAN is unavailable:</p>
+        </div>
+
+        <div class="grid-2">
+          {EN_ALT_ITEMS.map((item) => (
+            <article class="alt-aff-item">
+              <div class="bom-head">
+                <span class="bom-code">{item.code}</span>
+                {item.badge && (
+                  <span class={`badge badge-${item.badgeTone || "info"}`}>{item.badge}</span>
+                )}
+              </div>
+              <h3 class="bom-name">{item.name}</h3>
+              <div class="bom-price" style="font-size:14px;color:var(--pcb)">{item.roleTag}</div>
+              <p class="bom-tagline">{item.tagline}</p>
+              <ul class="bom-list">
+                {item.points.map((point) => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+              <div class="aff-btn-row">
+                <a
+                  href={item.amazonUrl}
+                  target="_blank"
+                  rel="sponsored noopener noreferrer"
+                  data-aff-id={`en-${item.id}-amazon`}
+                  class="btn btn-secondary btn-block"
+                >
+                  Check price on Amazon ↗
+                </a>
+                <a
+                  href={item.aliexpressUrl}
+                  target="_blank"
+                  rel="sponsored noopener noreferrer"
+                  data-aff-id={`en-${item.id}-aliexpress`}
+                  class="btn btn-ghost btn-sm btn-block"
+                >
+                  Check on AliExpress ↗
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <p class="aff-disclosure">{EN_AFFILIATE_DISCLOSURE}</p>
+    </div>
+  </section>
+
+  <!-- Dark Contrast Workbench Band -->
+  <section class="section section-alt" id="get-started">
+    <div class="container">
+      <div class="cta-band">
+        <div class="sec-kicker">READY // FLASH IN 15 SECONDS</div>
+        <h2>Already have an ESP8266? Flash it in 15 seconds</h2>
+        <p>
+          Download the portable Windows <strong>ESP-WOL-Flasher</strong> executable, verify its
+          SHA-256 checksum, plug in your USB data cable, and toggle Wake-on-LAN in BIOS.
+        </p>
+        <div class="diy-start-actions">
+          <a href="/en/download/" class="btn btn-primary btn-lg">
+            Download ESP-WOL-Flasher v{EN_SITE.version} (.exe)
+          </a>
+          <a href="/en/guides/fix-windows-11-wake-on-lan-fast-startup/" class="btn btn-secondary btn-lg">
+            Windows 11 &amp; BIOS Checklist
+          </a>
+          <a
+            href={EN_SITE.githubRepo}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-ghost btn-lg"
+          >
+            GitHub Source
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guides -->
+  <section class="section">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">05 // TECHNICAL GUIDES</div>
+        <h2>Get Wake-on-LAN working reliably the first time</h2>
+        <p class="sec-lead">
+          Focused setup guides for CGNAT/Starlink networks, remote gaming rigs, and Windows 11 Fast Startup fixes.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        {EN_GUIDES.map((g) => (
+          <a href={g.slug} class="guide-card">
+            <div class="guide-meta">
+              <span class="guide-code">{g.code}</span>
+              <span class="badge badge-info">{g.category}</span>
+              <span>{g.readingTime}</span>
+            </div>
+            <h3>{g.title}</h3>
+            <p>{g.description}</p>
+            <span class="guide-more">Read guide →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section section-alt" id="faq">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">06 // FREQUENTLY ASKED QUESTIONS</div>
+        <h2>Quick answers before you build</h2>
+      </div>
+
+      <div class="faq-list">
+        {faqs.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const demoChat = document.getElementById("demoChat");
+    const demoStatus = document.getElementById("demoPcStatus");
+    const demoLed = document.getElementById("demoLed");
+    const btnWake = document.getElementById("btnDemoWake");
+    const btnStatus = document.getElementById("btnDemoStatus");
+    let demoBusy = false;
+
+    function addDemoMsg(text: string, cls = "") {
+      if (!demoChat) return;
+      const el = document.createElement("div");
+      el.className = "tg-msg " + cls;
+      el.textContent = text;
+      demoChat.appendChild(el);
+      demoChat.scrollTop = demoChat.scrollHeight;
+    }
+
+    if (btnWake && demoStatus) {
+      btnWake.addEventListener("click", () => {
+        if (demoBusy) return;
+        demoBusy = true;
+        addDemoMsg("Wake Home PC", "user");
+        demoStatus.textContent = "PC: WAKING...";
+        demoStatus.className = "pc-status-pill waking";
+        if (demoLed) demoLed.className = "tg-led waking";
+        setTimeout(() => {
+          addDemoMsg("Sent wake command to Home PC (AA:BB:CC:DD:EE:FF).");
+        }, 450);
+        setTimeout(() => {
+          demoStatus.textContent = "PC: ONLINE";
+          demoStatus.className = "pc-status-pill online";
+          if (demoLed) demoLed.className = "tg-led online";
+          demoBusy = false;
+        }, 2100);
+      });
+    }
+
+    if (btnStatus) {
+      btnStatus.addEventListener("click", () => {
+        addDemoMsg("ESP Status", "user");
+        setTimeout(() => {
+          addDemoMsg(
+            "ESP8266 Status\nTarget PC: Home PC\nMAC: AA:BB:CC:DD:EE:FF\nESP IP: 192.168.1.50\nWiFi RSSI: -54 dBm\nUptime: 14d 6h 22m\nFirmware: 1.3.0",
+            "mono"
+          );
+        }, 350);
+      });
+    }
+  </script>
+</BaseLayout>

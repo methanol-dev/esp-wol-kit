@@ -1,0 +1,64 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { EN_AFFILIATE_BY_ID, EN_GUIDES, EN_SITE } from "../../../config/site-en";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: `${EN_SITE.url}/en/` },
+    { "@type": "ListItem", position: 2, name: "Guides", item: `${EN_SITE.url}/en/guides/` },
+  ],
+};
+---
+
+<BaseLayout
+  lang="en"
+  title="Wake-on-LAN, CGNAT & Remote Gaming Guides | ESP-WOL-Kit"
+  description="Practical guides for waking your PC behind CGNAT/Starlink, pairing Telegram WOL with Moonlight/Parsec/RustDesk, and fixing Windows 11 Fast Startup."
+  canonicalPath="/en/guides/"
+  jsonLd={jsonLd}
+>
+  <section class="section">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="/en/">Home</a> <span>/</span> <span>Guides</span>
+      </div>
+
+      <header class="page-header">
+        <p class="sec-kicker">{`TECHNICAL GUIDES // ${String(EN_GUIDES.length).padStart(2, "0")} ARTICLES`}</p>
+        <h1>Wake-on-LAN &amp; Remote PC Guides</h1>
+        <p class="sec-lead">
+          Step-by-step documentation for bypassing CGNAT/Starlink, running remote gaming rigs at 0W idle,
+          and fixing Windows 11 / BIOS Wake-on-LAN issues.
+        </p>
+      </header>
+
+      <div class="grid-3">
+        {EN_GUIDES.map((g) => (
+          <a href={g.slug} class="guide-card">
+            <div class="guide-meta">
+              <span class="guide-code">{g.code}</span>
+              <span class="badge badge-info">{g.category}</span>
+              <span>{g.readingTime}</span>
+            </div>
+            <h2>{g.title}</h2>
+            <p>{g.description}</p>
+            <span class="guide-more">Read guide →</span>
+          </a>
+        ))}
+      </div>
+
+      <div class="cta-box">
+        <div>
+          <h3>Ready to build the ~$5 Telegram WOL bridge?</h3>
+          <p>Download the free Windows .exe flasher or check compatible 4MB ESP8266 boards.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a href={EN_AFFILIATE_BY_ID.esp8266.amazonUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="en-esp8266-amazon" class="btn btn-shopee">Check price on Amazon ↗</a>
+          <a href="/en/download/" class="btn btn-secondary">Download Free Tool</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
