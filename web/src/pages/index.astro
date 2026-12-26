@@ -80,8 +80,8 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="ESP-WOL-Kit — Bật Máy Tính Từ Xa Qua Telegram (~60K)"
-  description="Dự án DIY bật PC từ xa bằng 4G/WiFi qua Telegram. Chỉ cần ESP8266 ~50K + Tool Windows .exe miễn phí tự nạp firmware, tự bắt MAC và tắt Fast Startup."
+  title="ESP-WOL-Kit — Tự Làm Bộ Bật Máy Tính Từ Xa Qua Telegram"
+  description="Dự án DIY bật PC từ xa bằng 4G/WiFi qua Telegram bằng ESP8266 4MB + Tool Windows .exe miễn phí tự nạp firmware, tự bắt MAC và tắt Fast Startup."
   canonicalPath="/"
   jsonLd={jsonLd}
 >
@@ -94,10 +94,10 @@ const jsonLd = [
             MÃ NGUỒN MỞ // FIRMWARE &amp; TOOL v{SITE.version} MIỄN PHÍ // VI &amp; EN
           </div>
           <h1 class="hero-title">
-            Tự Làm Bộ Bật PC Từ Xa Qua <span class="hl">Telegram</span> — Chỉ ~60K, Không Tháo Thùng Máy
+            Tự Làm Bộ Bật PC Từ Xa Qua <span class="hl">Telegram</span> — Không Tháo Thùng Máy, Không Mở Port
           </h1>
           <p class="hero-sub">
-            Chỉ cần mua 1 mạch ESP8266 (~50K) trên Shopee rồi cắm vào PC chạy Tool <code>.exe</code> miễn phí
+            Chỉ cần 1 mạch ESP8266 4MB cắm vào PC chạy Tool <code>.exe</code> miễn phí
             trong 15 giây là có nút bật máy tính bằng 4G/WiFi qua Telegram. Không mở port router, không app Tuya/eWeLink,
             khóa cứng đúng <code>Chat ID</code> của riêng bạn.
           </p>
@@ -107,14 +107,14 @@ const jsonLd = [
               Tải Tool Miễn Phí v{SITE.version}
             </a>
             <a href="#linh-kien" class="btn btn-shopee btn-lg">
-              Mua linh kiện ~60K (Shopee)
+              Danh sách linh kiện (BOM)
             </a>
           </div>
 
           <div class="spec-strip" aria-label="Thông số nổi bật">
             <div class="spec-strip-item">
-              <div class="spec-strip-k">Chi phí</div>
-              <div class="spec-strip-v">~60K</div>
+              <div class="spec-strip-k">Phần cứng</div>
+              <div class="spec-strip-v">ESP8266 4MB</div>
             </div>
             <div class="spec-strip-item">
               <div class="spec-strip-k">Điện chờ</div>
@@ -555,7 +555,7 @@ Chọn lệnh điều khiển bên dưới:</div>
     <div class="container">
       <div class="sec-head">
         <div class="sec-kicker">04 // DANH SÁCH LINH KIỆN (BOM)</div>
-        <h2>Chuẩn bị linh kiện — Tổng chỉ ~60K – 100K</h2>
+        <h2>Chuẩn bị linh kiện — Không cần hàn mạch</h2>
         <p class="sec-lead">
           Toàn bộ firmware &amp; Tool Windows hoàn toàn miễn phí. Bạn chỉ cần đặt đúng mạch ESP8266 4MB
           (và cáp data / củ sạc nếu chưa có sẵn ở nhà).
@@ -574,7 +574,7 @@ Chọn lệnh điều khiển bên dưới:</div>
                 <span class={`badge badge-${item.badgeTone || "info"}`}>{item.badge}</span>
               )}
             </div>
-            <div class="bom-price">{item.priceRange}</div>
+            <div class="bom-price" style="font-size:14px;color:var(--pcb)">{item.roleTag}</div>
             <p class="bom-tagline">{item.tagline}</p>
             <ul class="bom-list">
               {item.points.map((point) => (
@@ -617,7 +617,7 @@ Chọn lệnh điều khiển bên dưới:</div>
                   <span class={`badge badge-${item.badgeTone || "info"}`}>{item.badge}</span>
                 )}
               </div>
-              <div class="bom-price">{item.priceRange}</div>
+              <div class="bom-price" style="font-size:14px;color:var(--pcb)">{item.roleTag}</div>
               <p class="bom-tagline">{item.tagline}</p>
               <ul class="bom-list">
                 {item.points.map((point) => (
@@ -649,7 +649,7 @@ Chọn lệnh điều khiển bên dưới:</div>
         <div class="sec-kicker">TRIỂN KHAI // 15 GIÂY</div>
         <h2>Có mạch rồi? Bắt đầu nạp trong 15 giây</h2>
         <p>
-          Đặt mua ESP8266 4MB (~50K) → Tải công cụ Windows <strong>ESP-WOL-Flasher</strong> miễn phí →
+          Đặt mua mạch ESP8266 4MB → Tải công cụ Windows <strong>ESP-WOL-Flasher</strong> miễn phí →
           Cắm cáp data nạp firmware và bật Wake-on-LAN trong BIOS là xong.
         </p>
         <div class="diy-start-actions">

@@ -38,7 +38,7 @@ export interface AffiliateItem {
   id: AffiliateItemId;
   name: string;
   category: "bom" | "alternative";
-  priceRange: string;
+  roleTag: string;
   tagline: string;
   badge?: string;
   badgeTone?: "ok" | "info" | "warn";
@@ -68,7 +68,7 @@ export const AFFILIATE_ITEMS: AffiliateItem[] = [
     id: "esp8266",
     name: "Mạch ESP8266 4MB (Wemos D1 Mini / NodeMCU)",
     category: "bom",
-    priceRange: "~45.000đ – 65.000đ",
+    roleTag: "Mạch chính · 4MB Flash",
     tagline: "Linh kiện chính duy nhất cần mua để tự làm bộ bật PC Telegram",
     badge: "Bắt buộc",
     badgeTone: "info",
@@ -87,7 +87,7 @@ export const AFFILIATE_ITEMS: AffiliateItem[] = [
     id: "usbDataCable",
     name: "Cáp USB Truyền Dữ Liệu (Data)",
     category: "bom",
-    priceRange: "~15.000đ – 30.000đ",
+    roleTag: "Bắt buộc khi nạp",
     tagline: "Dùng để kết nối mạch ESP8266 với PC khi nạp firmware lần đầu",
     badge: "Dễ mua nhầm",
     badgeTone: "warn",
@@ -104,7 +104,7 @@ export const AFFILIATE_ITEMS: AffiliateItem[] = [
     id: "charger5v",
     name: "Củ Sạc 5V Ổn Định (1A – 2A)",
     category: "bom",
-    priceRange: "~25.000đ – 50.000đ",
+    roleTag: "Tùy chọn · Nguồn 24/7",
     tagline: "Cấp nguồn độc lập cho mạch chạy bền bỉ 24/7 khi tắt PC",
     badge: "Tùy chọn",
     badgeTone: "ok",
@@ -120,7 +120,7 @@ export const AFFILIATE_ITEMS: AffiliateItem[] = [
     id: "tuyaPcie",
     name: "Card PCIe Tuya Bật PC Từ Xa",
     category: "alternative",
-    priceRange: "~150.000đ – 250.000đ",
+    roleTag: "Thay thế · Kích nút PWR_SW",
     tagline: "Giải pháp thay thế cho PC không dùng dây mạng LAN",
     badge: "Không cần LAN / WOL",
     badgeTone: "warn",
@@ -135,7 +135,7 @@ export const AFFILIATE_ITEMS: AffiliateItem[] = [
     id: "smartPlug",
     name: "Ổ Cắm Thông Minh WiFi (Tuya/Tapo)",
     category: "alternative",
-    priceRange: "~100.000đ – 150.000đ",
+    roleTag: "Thay thế · AC Power Loss",
     tagline: "Đơn giản nhất nếu không muốn chỉnh Wake-on-LAN",
     badge: "Không tháo máy",
     badgeTone: "info",

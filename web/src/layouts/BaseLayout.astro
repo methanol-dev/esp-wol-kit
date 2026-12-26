@@ -49,7 +49,7 @@ const switchHref = isEn
 const ogImageUrl = new URL(isEn ? "/og-cover-en.png" : "/og-cover.png", SITE.url).toString();
 const ogAlt = isEn
   ? "ESP-WOL-Kit — Build a Telegram Wake-on-LAN PC Power Switch with an ESP8266"
-  : "ESP-WOL-Kit — Tự làm bộ bật máy tính từ xa qua Telegram chỉ ~60K";
+  : "ESP-WOL-Kit — Tự làm bộ bật máy tính từ xa qua Telegram bằng ESP8266";
 const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 
@@ -157,7 +157,7 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
               href={isEn ? "/en/#parts" : "/#linh-kien"}
               class="btn btn-shopee btn-sm btn-nav-hide"
             >
-              {isEn ? "Parts List" : "Linh kiện ~60K"}
+              {isEn ? "Parts List" : "Danh sách linh kiện"}
             </a>
             <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileNav">
               Menu
@@ -182,11 +182,11 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
               <a href="/">Trang chủ</a>
               <a href="/#tinh-nang">Cơ chế &amp; Cài đặt</a>
               <a href="/#so-sanh">So sánh phần cứng</a>
-              <a href="/#linh-kien">Linh kiện ~60K</a>
+              <a href="/#linh-kien">Linh kiện (BOM)</a>
               <a href="/huong-dan/">Hướng dẫn BIOS &amp; WOL</a>
               <a href="/download/">Tải Tool Windows v{SITE.version}</a>
               <a href={switchHref} hreflang="en" lang="en">English (EN)</a>
-              <a href="/#linh-kien" class="btn btn-shopee btn-sm">Linh kiện ~60K</a>
+              <a href="/#linh-kien" class="btn btn-shopee btn-sm">Danh sách linh kiện</a>
             </>
           )}
         </nav>
@@ -254,7 +254,7 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
                   <span class="brand-ver">v{SITE.version}</span>
                 </a>
                 <p style="margin:8px 0 12px;max-width:360px;color:var(--ink-soft)">
-                  Dự án DIY mã nguồn mở bật máy tính từ xa qua Telegram dùng mạch ESP8266 (~50K).
+                  Dự án DIY mã nguồn mở bật máy tính từ xa qua Telegram dùng mạch ESP8266.
                   Miễn phí 100% Firmware &amp; Tool Windows <code>.exe</code> tự nạp, tự bắt MAC.
                 </p>
                 <p style="margin:0;font-size:12.5px;color:var(--muted);max-width:380px">{AFFILIATE_DISCLOSURE}</p>
@@ -274,7 +274,7 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
               <div>
                 <h4>Linh kiện &amp; Hỗ trợ</h4>
                 <ul class="footer-links">
-                  <li><a href="/#linh-kien">Danh sách linh kiện (~60K)</a></li>
+                  <li><a href="/#linh-kien">Danh sách linh kiện (BOM)</a></li>
                   <li><a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="esp8266">Mua mạch ESP8266 (Shopee)</a></li>
                   <li><a href={AFFILIATE_BY_ID.usbDataCable.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="usbDataCable">Mua cáp USB Data (Shopee)</a></li>
                   <li><a href={SITE.zaloUrl} target="_blank" rel="noopener noreferrer">Hỗ trợ Zalo: {SITE.zaloPhone}</a></li>
