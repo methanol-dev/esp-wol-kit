@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import RelatedGuides from "../../../components/RelatedGuides.astro";
 import { EN_AFFILIATE_BY_ID, EN_SITE } from "../../../config/site-en";
 
 const jsonLd = [
@@ -43,6 +44,8 @@ const jsonLd = [
   description="Why Wake-on-LAN port forwarding fails on Starlink, 5G Home Internet, and fiber CGNAT (100.64.0.0/10), and how a ~$5 ESP8266 Telegram bridge fixes it."
   canonicalPath="/en/guides/wake-pc-behind-cgnat-starlink/"
   ogType="article"
+  publishedTime="2026-12-26"
+  modifiedTime="2026-12-26"
   jsonLd={jsonLd}
 >
   <article class="container article-wrap">
@@ -60,6 +63,13 @@ const jsonLd = [
         On Starlink, T-Mobile/Verizon 5G Home Internet, and most modern fiber ISPs, that breaks immediately because of <strong>CGNAT</strong>.
       </p>
     </header>
+
+    <div class="tldr-box">
+      <span class="tldr-kicker">TL;DR // QUICK ANSWER</span>
+      <p>
+        You cannot reliably port-forward Wake-on-LAN over CGNAT, Starlink, or 5G Home Internet because inbound UDP port 9 packets are blocked at the ISP gateway. Place an ESP8266 on your home 2.4GHz Wi-Fi running outbound HTTPS TLS 1.2 to the Telegram Bot API so it broadcasts Magic Packets locally on your LAN with zero open ports.
+      </p>
+    </div>
 
     <div class="prose">
       <h2>30-second test: Are you behind CGNAT?</h2>
@@ -128,6 +138,8 @@ const jsonLd = [
         and make sure you run through the <a href="/en/guides/fix-windows-11-wake-on-lan-fast-startup/">Windows 11 Fast Startup &amp; BIOS checklist</a>.
       </div>
     </div>
+
+    <RelatedGuides lang="en" currentSlug="/en/guides/wake-pc-behind-cgnat-starlink/" />
 
     <div class="cta-box">
       <div>

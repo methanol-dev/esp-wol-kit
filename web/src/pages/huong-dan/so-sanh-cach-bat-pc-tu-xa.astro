@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import RelatedGuides from "../../components/RelatedGuides.astro";
 import { AFFILIATE_BY_ID, AFFILIATE_DISCLOSURE, SITE } from "../../config/site";
 
 const jsonLd = [
@@ -42,6 +43,8 @@ const jsonLd = [
   description="So sánh ESP8266 Telegram, Card PCIe Tuya và Ổ cắm thông minh WiFi để bật máy tính từ xa: ưu nhược điểm, giá tiền, bảo mật và rủi ro cúp điện."
   canonicalPath="/huong-dan/so-sanh-cach-bat-pc-tu-xa/"
   ogType="article"
+  publishedTime="2026-12-20"
+  modifiedTime="2026-12-20"
   jsonLd={jsonLd}
 >
   <article class="container article-wrap">
@@ -133,6 +136,8 @@ const jsonLd = [
       </div>
       <p class="aff-disclosure" style="text-align:left">{AFFILIATE_DISCLOSURE}</p>
     </div>
+
+    <RelatedGuides lang="vi" currentSlug="/huong-dan/so-sanh-cach-bat-pc-tu-xa/" />
 
     <div class="cta-box">
       <div>

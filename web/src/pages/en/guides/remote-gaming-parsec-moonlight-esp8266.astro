@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import RelatedGuides from "../../../components/RelatedGuides.astro";
 import { EN_AFFILIATE_BY_ID, EN_SITE } from "../../../config/site-en";
 
 const jsonLd = [
@@ -71,6 +72,8 @@ const jsonLd = [
   description="Shut down your gaming PC to 0W, wake it from 4G/5G via Telegram and an ESP8266, and connect smoothly with Sunshine/Moonlight, Parsec, or RustDesk."
   canonicalPath="/en/guides/remote-gaming-parsec-moonlight-esp8266/"
   ogType="article"
+  publishedTime="2026-12-26"
+  modifiedTime="2026-12-26"
   jsonLd={jsonLd}
 >
   <article class="container article-wrap">
@@ -155,6 +158,8 @@ const jsonLd = [
         If your home connection uses Starlink or 5G Home Internet, read <a href="/en/guides/wake-pc-behind-cgnat-starlink/">how the bridge beats CGNAT</a>.
       </div>
     </div>
+
+    <RelatedGuides lang="en" currentSlug="/en/guides/remote-gaming-parsec-moonlight-esp8266/" />
 
     <div class="cta-box">
       <div>

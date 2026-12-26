@@ -1,0 +1,312 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import RelatedGuides from "../../../components/RelatedGuides.astro";
+import { EN_AFFILIATE_BY_ID, EN_SITE } from "../../../config/site-en";
+
+const faqs = [
+  {
+    q: "Why must ErP Ready (or Deep Sleep) be disabled for Wake-on-LAN?",
+    a: "ErP Ready and ASRock Deep Sleep cut standby +5VSB power to PCIe lanes and the onboard Ethernet controller in S4/S5 shutdown states to stay under 1W EU standby limits. With ErP enabled, the NIC cannot power its link LED or listen for Magic Packets.",
+  },
+  {
+    q: "Should BIOS Fast Boot also be disabled if WOL fails after shutdown?",
+    a: "Usually ErP Ready and Windows Fast Startup are the main culprits, but enabling Ultra Fast Boot on some boards skips full PCIe/LAN standby initialization. If your Ethernet LED stays dark after shutdown, switch BIOS Fast Boot to Disabled while testing.",
+  },
+  {
+    q: "What if my Ethernet link LED is still completely dark after changing BIOS settings?",
+    a: "First confirm the PSU rear rocker switch stays ON and your smart power strip is not cutting wall power. Then double-check ErP Ready / Deep Sleep is Disabled, save with F10, and check if your router or switch turns off unused ports with Energy Efficient Ethernet (Green Ethernet).",
+  },
+  {
+    q: "Do I still need Windows changes after enabling Wake-on-LAN in BIOS?",
+    a: "Yes. Windows 10 and 11 turn on Fast Startup by default, putting the PC into hybrid S4 hibernation instead of clean S5 shutdown. Disable Fast Startup and enable Wake on Magic Packet in Device Manager (or run ESP-WOL-Flasher's 1-click helper).",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${EN_SITE.url}/en/` },
+      { "@type": "ListItem", position: 2, name: "Guides", item: `${EN_SITE.url}/en/guides/` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "Wake-on-LAN BIOS Settings",
+        item: `${EN_SITE.url}/en/guides/wake-on-lan-bios-asus-msi-gigabyte-asrock/`,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "Wake-on-LAN BIOS Settings: ASUS, MSI, Gigabyte & ASRock (Disable ErP Ready)",
+    description:
+      "Exact UEFI/BIOS menu paths to disable ErP Ready / Deep Sleep and enable Power On By PCI-E on ASUS, MSI, Gigabyte, and ASRock motherboards.",
+    inLanguage: "en-US",
+    datePublished: "2026-12-26",
+    dateModified: "2026-12-26",
+    image: `${EN_SITE.url}/og-cover-en.png`,
+    author: { "@type": "Organization", name: EN_SITE.name },
+    publisher: { "@type": "Organization", name: EN_SITE.name },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${EN_SITE.url}/en/guides/wake-on-lan-bios-asus-msi-gigabyte-asrock/`,
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: "Enable Wake-on-LAN in UEFI/BIOS on ASUS, MSI, Gigabyte, and ASRock",
+    description:
+      "Enter UEFI BIOS, disable ErP Ready or Deep Sleep, enable PCI-E Wake-on-LAN, and verify Ethernet standby LEDs after shutdown.",
+    step: [
+      {
+        "@type": "HowToStep",
+        name: "Enter UEFI/BIOS setup",
+        text: "Restart your PC and repeatedly press Del or F2 as soon as the motherboard splash screen appears.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Switch to Advanced Mode",
+        text: "Press F7 (ASUS/MSI), F2 (Gigabyte), or F6 (ASRock) to reveal full power management menus.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Disable ErP Ready or Deep Sleep",
+        text: "Set ErP Ready (ASUS/MSI), ErP (Gigabyte), or Deep Sleep (ASRock) to Disabled so the LAN chip keeps standby power.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Enable Power On By PCI-E and save with F10",
+        text: "Enable Power On By PCI-E / Resume By PCI-E Device / Wake on LAN Enable / PCIE Devices Power On, then press F10 to save and exit.",
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.a,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  lang="en"
+  title="Wake-on-LAN BIOS: ASUS, MSI, Gigabyte, ASRock | ESP-WOL-Kit"
+  description="Exact UEFI/BIOS menu paths to disable ErP Ready / Deep Sleep and enable Power On By PCI-E on ASUS, MSI, Gigabyte, and ASRock motherboards."
+  canonicalPath="/en/guides/wake-on-lan-bios-asus-msi-gigabyte-asrock/"
+  ogType="article"
+  publishedTime="2026-12-26"
+  modifiedTime="2026-12-26"
+  jsonLd={jsonLd}
+>
+  <article class="container article-wrap">
+    <div class="breadcrumb">
+      <a href="/en/">Home</a> <span>/</span>
+      <a href="/en/guides/">Guides</a> <span>/</span>
+      <span>Wake-on-LAN BIOS Setup</span>
+    </div>
+
+    <header class="article-header">
+      <p class="sec-kicker">DOC-04 // BIOS SETUP · 5 MIN READ</p>
+      <h1>Wake-on-LAN BIOS Settings: ASUS, MSI, Gigabyte &amp; ASRock (Disable ErP Ready)</h1>
+      <p class="article-lead">
+        To wake a desktop from full S5 shutdown, your motherboard must keep standby power on the onboard Ethernet port and allow PCIe devices to trigger boot. Pick your motherboard brand below for the exact UEFI menu path.
+      </p>
+    </header>
+
+    <div class="tldr-box">
+      <span class="tldr-kicker">TL;DR // QUICK ANSWER</span>
+      <p>
+        Enter UEFI BIOS (<code>Del</code> or <code>F2</code>), open Advanced Mode, set <strong>ErP Ready</strong> (or ASRock <strong>Deep Sleep</strong>) to <code>Disabled</code>, and set <strong>Power On By PCI-E</strong> / <strong>Resume By PCI-E Device</strong> / <strong>Wake on LAN Enable</strong> to <code>Enabled</code>. Press <code>F10</code> to save and verify an Ethernet link LED stays lit after shutting Windows down.
+      </p>
+    </div>
+
+    <div class="bios-tabs" role="tablist" aria-label="Choose motherboard brand">
+      <button type="button" class="bios-tab active" id="tab-asus" data-brand="asus" role="tab" aria-selected="true" aria-controls="panel-asus" tabindex="0">ASUS</button>
+      <button type="button" class="bios-tab" id="tab-msi" data-brand="msi" role="tab" aria-selected="false" aria-controls="panel-msi" tabindex="-1">MSI</button>
+      <button type="button" class="bios-tab" id="tab-gigabyte" data-brand="gigabyte" role="tab" aria-selected="false" aria-controls="panel-gigabyte" tabindex="-1">Gigabyte</button>
+      <button type="button" class="bios-tab" id="tab-asrock" data-brand="asrock" role="tab" aria-selected="false" aria-controls="panel-asrock" tabindex="-1">ASRock</button>
+    </div>
+
+    <div class="bios-panel active" id="panel-asus" role="tabpanel" aria-labelledby="tab-asus">
+      <h2 style="margin-top:0">ASUS (TUF, ROG Strix, Prime)</h2>
+      <ol>
+        <li>Reboot and tap <code>Del</code> or <code>F2</code> repeatedly, then press <code>F7</code> to enter <strong>Advanced Mode</strong>.</li>
+        <li>Open <strong>Advanced</strong> → <strong>APM Configuration</strong>.</li>
+        <li>Set <strong>ErP Ready</strong> → <code>Disabled</code>.</li>
+        <li>Set <strong>Power On By PCI-E</strong> → <code>Enabled</code>.</li>
+        <li>Press <code>F10</code> → select <strong>OK</strong> to save changes and reboot.</li>
+      </ol>
+    </div>
+
+    <div class="bios-panel" id="panel-msi" role="tabpanel" aria-labelledby="tab-msi">
+      <h2 style="margin-top:0">MSI (MAG, MPG, PRO, Tomahawk)</h2>
+      <ol>
+        <li>Reboot and tap <code>Del</code> repeatedly, then press <code>F7</code> for <strong>Advanced Mode</strong>.</li>
+        <li>Go to <strong>Settings</strong> → <strong>Advanced</strong> → <strong>Power Management Setup</strong>.</li>
+        <li>Set <strong>ErP Ready</strong> → <code>Disabled</code>.</li>
+        <li>Go back to <strong>Settings</strong> → <strong>Advanced</strong> → <strong>Wake Up Event Setup</strong>.</li>
+        <li>Set <strong>Resume By PCI-E Device</strong> → <code>Enabled</code>.</li>
+        <li>Press <code>F10</code> → confirm <strong>Yes</strong> to save and reboot.</li>
+      </ol>
+    </div>
+
+    <div class="bios-panel" id="panel-gigabyte" role="tabpanel" aria-labelledby="tab-gigabyte">
+      <h2 style="margin-top:0">Gigabyte (AORUS, Gaming X, UD)</h2>
+      <ol>
+        <li>Reboot and tap <code>Del</code> repeatedly, then press <code>F2</code> for <strong>Advanced Mode</strong>.</li>
+        <li>Open <strong>Settings</strong> → <strong>Platform Power</strong>.</li>
+        <li>Set <strong>ErP</strong> → <code>Disabled</code>.</li>
+        <li>Open <strong>IO Ports</strong> → <strong>Wake on LAN Enable</strong> → <code>Enabled</code> (on older boards, check <em>Power → Power On By PCI-E</em>).</li>
+        <li>Press <code>F10</code> to save and exit.</li>
+      </ol>
+    </div>
+
+    <div class="bios-panel" id="panel-asrock" role="tabpanel" aria-labelledby="tab-asrock">
+      <h2 style="margin-top:0">ASRock (Steel Legend, Pro RS, Phantom Gaming)</h2>
+      <ol>
+        <li>Reboot and tap <code>F2</code> or <code>Del</code> repeatedly, then press <code>F6</code> for <strong>Advanced Mode</strong>.</li>
+        <li>Open <strong>Advanced</strong> → <strong>Chipset Configuration</strong> → set <strong>Deep Sleep</strong> → <code>Disabled</code>.</li>
+        <li>Open <strong>Advanced</strong> → <strong>ACPI Configuration</strong>.</li>
+        <li>Set <strong>PCIE Devices Power On</strong> → <code>Enabled</code>.</li>
+        <li>Press <code>F10</code> to save and exit.</li>
+      </ol>
+    </div>
+
+    <div class="prose">
+      <h2>Quick reference: BIOS menu names by vendor</h2>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th>Vendor</th>
+              <th>Advanced Key</th>
+              <th>Disable (Standby Cut)</th>
+              <th>Enable (WOL Trigger)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ASUS</strong></td>
+              <td><code>F7</code></td>
+              <td>ErP Ready</td>
+              <td>Power On By PCI-E</td>
+            </tr>
+            <tr>
+              <td><strong>MSI</strong></td>
+              <td><code>F7</code></td>
+              <td>ErP Ready</td>
+              <td>Resume By PCI-E Device</td>
+            </tr>
+            <tr>
+              <td><strong>Gigabyte</strong></td>
+              <td><code>F2</code></td>
+              <td>ErP</td>
+              <td>Wake on LAN Enable</td>
+            </tr>
+            <tr>
+              <td><strong>ASRock</strong></td>
+              <td><code>F6</code></td>
+              <td>Deep Sleep</td>
+              <td>PCIE Devices Power On</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Post-shutdown Ethernet LED sanity check</h2>
+      <p>
+        After saving BIOS with <code>F10</code>, boot into Windows once, shut down completely (<strong>Start → Power → Shut down</strong>), and inspect the RJ45 port at the back of your PC:
+      </p>
+      <ul>
+        <li><span class="ok">Amber or green LED stays solid/blinking:</span> The NIC has +5VSB standby power and is listening for Magic Packets.</li>
+        <li><span class="bad">Both LEDs are completely dark:</span> Standby power is still being cut — revisit the pitfalls below before blaming your Telegram bot or Magic Packet sender.</li>
+      </ul>
+
+      <h2>3 common BIOS &amp; hardware pitfalls</h2>
+      <ul>
+        <li><strong>Fast Boot / Ultra Fast Boot:</strong> Some motherboards skip proper PCIe/LAN standby init when Ultra Fast Boot is enabled. Turn BIOS Fast Boot to <code>Disabled</code> if S5 wake ignores Magic Packets.</li>
+        <li><strong>PSU switch or smart power strip:</strong> Flipping the rear PSU rocker switch OFF or cutting AC power at a wall strip removes +5VSB standby power entirely — Wake-on-LAN requires continuous wall power to the PSU.</li>
+        <li><strong>S5 standby vs Windows Fast Startup (S4):</strong> Even with flawless BIOS settings, Windows 10/11 defaults to hybrid Fast Startup hibernation, which locks the Ethernet driver against WOL.</li>
+      </ul>
+
+      <div class="alert alert-info">
+        Next steps: finish the Windows side in
+        <a href="/en/guides/fix-windows-11-wake-on-lan-fast-startup/">Fix Windows 11 Wake-on-LAN Fast Startup</a>,
+        or learn how to trigger Magic Packets remotely from 4G/5G in
+        <a href="/en/guides/wake-pc-behind-cgnat-starlink/">Wake Your PC Behind CGNAT &amp; Starlink</a>.
+      </div>
+
+      <h2>BIOS Wake-on-LAN FAQ</h2>
+      <div class="faq-inline" aria-label="Frequently asked questions about Wake-on-LAN BIOS">
+        {faqs.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+
+    <RelatedGuides lang="en" currentSlug="/en/guides/wake-on-lan-bios-asus-msi-gigabyte-asrock/" />
+
+    <div class="cta-box">
+      <div>
+        <h3>BIOS configured? Add a Telegram Wake button</h3>
+        <p>Flash a 4MB ESP8266 in 15 seconds with the free Windows tool — works behind CGNAT, Starlink, and 5G Home Internet.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href="/en/download/" class="btn btn-primary btn-lg">Download Tool v{EN_SITE.version}</a>
+        <a href={EN_AFFILIATE_BY_ID.esp8266.amazonUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="en-esp8266-amazon" class="btn btn-shopee btn-lg">Check price on Amazon ↗</a>
+      </div>
+    </div>
+  </article>
+
+  <script>
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>(".bios-tab"));
+    const panels = document.querySelectorAll(".bios-panel");
+
+    function activateTab(index: number, moveFocus = false) {
+      const next = tabs[index];
+      if (!next) return;
+      const brand = next.getAttribute("data-brand");
+      tabs.forEach((t, i) => {
+        const active = i === index;
+        t.classList.toggle("active", active);
+        t.setAttribute("aria-selected", String(active));
+        t.setAttribute("tabindex", active ? "0" : "-1");
+      });
+      panels.forEach((p) => p.classList.remove("active"));
+      document.getElementById(`panel-${brand}`)?.classList.add("active");
+      if (moveFocus) next.focus();
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => activateTab(index));
+      tab.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          activateTab((index + 1) % tabs.length, true);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          activateTab((index - 1 + tabs.length) % tabs.length, true);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          activateTab(0, true);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          activateTab(tabs.length - 1, true);
+        }
+      });
+    });
+  </script>
+</BaseLayout>

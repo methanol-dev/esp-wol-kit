@@ -15,6 +15,8 @@ interface Props {
   ogType?: "website" | "article";
   noindex?: boolean;
   lang?: "vi" | "en";
+  publishedTime?: string;
+  modifiedTime?: string;
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
@@ -25,6 +27,8 @@ const {
   ogType = "website",
   noindex = false,
   lang = "vi",
+  publishedTime,
+  modifiedTime,
   jsonLd,
 } = Astro.props;
 
@@ -50,7 +54,18 @@ const ogImageUrl = new URL(isEn ? "/og-cover-en.png" : "/og-cover.png", SITE.url
 const ogAlt = isEn
   ? "ESP-WOL-Kit — Build a Telegram Wake-on-LAN PC Power Switch with an ESP8266"
   : "ESP-WOL-Kit — Tự làm bộ bật máy tính từ xa qua Telegram bằng ESP8266";
-const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const fontsHref =
+  "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap";
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "ESP-WOL-Kit",
+  url: new URL("/", SITE.url).toString(),
+  logo: new URL("/apple-touch-icon.png", SITE.url).toString(),
+  sameAs: [SITE.githubRepo],
+};
+const pageSchemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const schemas = noindex ? pageSchemas : [organizationSchema, ...pageSchemas];
 ---
 
 <!doctype html>
@@ -73,10 +88,8 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
-    />
+    <link rel="preload" as="style" href={fontsHref} />
+    <link rel="stylesheet" href={fontsHref} />
     <meta name="theme-color" content="#f4f1ea" />
     <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
     <meta name="google-adsense-account" content={SITE.adsenseClient} />
@@ -90,7 +103,16 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     )}
 
     <meta property="og:locale" content={isEn ? "en_US" : SITE.locale} />
+    {!noindex && pair && (
+      <meta property="og:locale:alternate" content={isEn ? "vi_VN" : "en_US"} />
+    )}
     <meta property="og:type" content={ogType} />
+    {ogType === "article" && publishedTime && (
+      <>
+        <meta property="article:published_time" content={publishedTime} />
+        <meta property="article:modified_time" content={modifiedTime || publishedTime} />
+      </>
+    )}
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

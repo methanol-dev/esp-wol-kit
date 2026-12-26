@@ -252,4 +252,13 @@ export const GUIDES: GuideItem[] = [
     readingTime: "5 phút đọc",
     updatedAt: "2026-12-25",
   },
+  {
+    slug: "/huong-dan/cach-xem-dia-chi-mac-may-tinh-windows/",
+    title: "Cách xem địa chỉ MAC máy tính Windows 10/11 chuẩn nhất (tránh nhầm card ảo)",
+    description:
+      "3 cách xem địa chỉ MAC Ethernet thật trên Windows 10/11 bằng CMD, Settings và Tool tự lọc card ảo VMware/Tailscale để cấu hình Wake-on-LAN không bị lỗi.",
+    category: "Cài đặt Windows",
+    readingTime: "4 phút đọc",
+    updatedAt: "2026-12-26",
+  },
 ];

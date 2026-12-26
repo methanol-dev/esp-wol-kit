@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import RelatedGuides from "../../components/RelatedGuides.astro";
 import { AFFILIATE_BY_ID, SITE } from "../../config/site";
 
 const jsonLd = [
@@ -66,6 +67,8 @@ const jsonLd = [
   description="Khắc phục dứt điểm 90% lỗi Wake-on-LAN không chạy sau khi Shutdown trên Windows 10/11: tắt Fast Startup, bật Magic Packet và tắt Green Ethernet."
   canonicalPath="/huong-dan/sua-loi-wake-on-lan-windows-10-11/"
   ogType="article"
+  publishedTime="2026-12-20"
+  modifiedTime="2026-12-20"
   jsonLd={jsonLd}
 >
   <article class="container article-wrap">
@@ -83,6 +86,13 @@ const jsonLd = [
         là do Windows bật sẵn tính năng Fast Startup hoặc driver card mạng tắt Magic Packet.
       </p>
     </header>
+
+    <div class="tldr-box">
+      <span class="tldr-kicker">TL;DR // TRẢ LỜI NHANH</span>
+      <p>
+        Để sửa lỗi Wake-on-LAN không bật được sau khi Shutdown trên Windows 10/11, hãy tắt <strong>Fast Startup</strong> trong Control Panel Power Options, sau đó bật <strong>Wake on Magic Packet</strong> và tích <em>Allow this device to wake the computer</em> trong Device Manager. Cuối cùng xác nhận mục <strong>ErP Ready</strong> trong BIOS đã đặt <code>Disabled</code>.
+      </p>
+    </div>
 
     <div class="alert alert-success">
       <strong>Cách nhanh nhất (1 cú bấm):</strong> Tải <a href="/download/">ESP-WOL-Flasher v{SITE.version}</a>,
@@ -129,12 +139,16 @@ const jsonLd = [
         <li><strong>Energy Efficient Ethernet / Green Ethernet</strong> → <code>Disabled</code> (tránh card mạng ngủ sâu mất tín hiệu)</li>
       </ul>
 
-      <h2>Bước 4: Kiểm tra lại BIOS &amp; Đổi cáp mạng</h2>
+      <h2>Bước 4: Kiểm tra lại BIOS &amp; Đúng địa chỉ MAC</h2>
       <p>
         Nếu vẫn chưa bật được sau 3 bước trên, hãy đối chiếu lại mục <strong>ErP Ready = Disabled</strong>
-        trong bài <a href="/huong-dan/bat-wake-on-lan-bios/">Hướng dẫn bật Wake-on-LAN trong BIOS</a>.
+        trong bài <a href="/huong-dan/bat-wake-on-lan-bios/">Hướng dẫn bật Wake-on-LAN trong BIOS</a>
+        và kiểm tra chắc chắn bạn không dán nhầm card ảo theo
+        <a href="/huong-dan/cach-xem-dia-chi-mac-may-tinh-windows/">cách xem địa chỉ MAC Windows 10/11 chuẩn</a>.
       </p>
     </div>
+
+    <RelatedGuides lang="vi" currentSlug="/huong-dan/sua-loi-wake-on-lan-windows-10-11/" />
 
     <div class="cta-box">
       <div>

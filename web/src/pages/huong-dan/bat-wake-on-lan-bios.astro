@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import RelatedGuides from "../../components/RelatedGuides.astro";
 import { AFFILIATE_BY_ID, SITE } from "../../config/site";
 
 const jsonLd = [
@@ -67,10 +68,12 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="Bật Wake-on-LAN BIOS ASUS/MSI/Gigabyte | ESP-WOL-Kit"
+  title="Bật Wake-on-LAN BIOS ASUS/MSI/Gigabyte/ASRock | ESP-WOL-Kit"
   description="Đường dẫn chi tiết cách bật Wake-on-LAN (Power On By PCI-E) và tắt ErP Ready trong BIOS ASUS, MSI, Gigabyte, ASRock để bật máy tính từ xa ổn định."
   canonicalPath="/huong-dan/bat-wake-on-lan-bios/"
   ogType="article"
+  publishedTime="2026-12-20"
+  modifiedTime="2026-12-20"
   jsonLd={jsonLd}
 >
   <article class="container article-wrap">
@@ -88,6 +91,13 @@ const jsonLd = [
         phải được cấp điện chờ và cho phép đánh thức hệ thống. Chọn đúng hãng mainboard của bạn bên dưới.
       </p>
     </header>
+
+    <div class="tldr-box">
+      <span class="tldr-kicker">TL;DR // TRẢ LỜI NHANH</span>
+      <p>
+        Vào BIOS/UEFI (<code>Del</code> hoặc <code>F2</code>), chuyển sang Advanced Mode, đặt <strong>ErP Ready</strong> (hoặc <strong>Deep Sleep</strong> trên ASRock) thành <code>Disabled</code> và bật <strong>Power On By PCI-E</strong> / <strong>Resume By PCI-E Device</strong> / <strong>Wake on LAN Enable</strong> sang <code>Enabled</code>. Nhấn <code>F10</code> lưu lại rồi tắt máy kiểm tra đèn LED cổng mạng LAN còn sáng hay không.
+      </p>
+    </div>
 
     <div class="bios-tabs" role="tablist" aria-label="Chọn hãng mainboard">
       <button type="button" class="bios-tab active" id="tab-asus" data-brand="asus" role="tab" aria-selected="true" aria-controls="panel-asus" tabindex="0">ASUS</button>
@@ -160,6 +170,8 @@ const jsonLd = [
         hoặc dùng nút sửa tự động trong <a href="/download/">ESP-WOL-Flasher v{SITE.version}</a>.
       </p>
     </div>
+
+    <RelatedGuides lang="vi" currentSlug="/huong-dan/bat-wake-on-lan-bios/" />
 
     <div class="cta-box">
       <div>

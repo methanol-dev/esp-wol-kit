@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import RelatedGuides from "../../components/RelatedGuides.astro";
 import { AFFILIATE_BY_ID, SITE } from "../../config/site";
 
 const jsonLd = [
@@ -42,6 +43,8 @@ const jsonLd = [
   description="Vì sao Wake-on-LAN qua Internet hay lỗi do CGNAT và ARP timeout? Xem cách dùng cầu nối ESP8266 + Telegram để bật PC từ xa qua 4G ổn định 100%."
   canonicalPath="/huong-dan/bat-may-tinh-tu-xa-qua-dien-thoai/"
   ogType="article"
+  publishedTime="2026-12-20"
+  modifiedTime="2026-12-20"
   jsonLd={jsonLd}
 >
   <article class="container article-wrap">
@@ -59,6 +62,13 @@ const jsonLd = [
         Dưới đây là nguyên nhân thật sự và cách xử lý triệt để chỉ với 1 mạch ESP8266 nhỏ bằng ngón tay cái.
       </p>
     </header>
+
+    <div class="tldr-box">
+      <span class="tldr-kicker">TL;DR // TRẢ LỜI NHANH</span>
+      <p>
+        Để bật máy tính từ xa qua 4G/5G mà không cần mở port, bạn đặt 1 mạch ESP8266 nằm sẵn trong WiFi 2.4GHz nhà mình để tự kết nối ra Telegram Bot API qua HTTPS. Khi bạn bấm nút trên điện thoại, ESP khóa đúng <code>Chat ID</code> sẽ phát gói Magic Packet trực tiếp trong mạng LAN, xuyên qua mọi CGNAT Viettel, FPT, VNPT.
+      </p>
+    </div>
 
     <div class="prose">
       <h2>Tại sao Wake-on-LAN qua Internet (mở port) hay "lúc được lúc xịt"?</h2>
@@ -92,6 +102,8 @@ const jsonLd = [
         <a href="/huong-dan/sua-loi-wake-on-lan-windows-10-11/">Tắt Fast Startup Windows 10/11</a>.
       </div>
     </div>
+
+    <RelatedGuides lang="vi" currentSlug="/huong-dan/bat-may-tinh-tu-xa-qua-dien-thoai/" />
 
     <div class="cta-box">
       <div>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import RelatedGuides from "../../components/RelatedGuides.astro";
 import { AFFILIATE_BY_ID, SITE } from "../../config/site";
 
 const jsonLd = [
@@ -65,6 +66,8 @@ const jsonLd = [
   description="Hướng dẫn bật WOL trên laptop Dell/HP/Lenovo/ASUS và cấu hình cố định Wake-on-LAN trên Ubuntu/Debian bằng ethtool, Netplan, NetworkManager."
   canonicalPath="/huong-dan/bat-wake-on-lan-laptop-ubuntu-linux/"
   ogType="article"
+  publishedTime="2026-12-25"
+  modifiedTime="2026-12-25"
   jsonLd={jsonLd}
 >
   <article class="container article-wrap">
@@ -170,6 +173,8 @@ const jsonLd = [
         <a href="/huong-dan/sua-loi-wake-on-lan-windows-10-11/">sửa lỗi Fast Startup Windows 10/11</a>.
       </div>
     </div>
+
+    <RelatedGuides lang="vi" currentSlug="/huong-dan/bat-wake-on-lan-laptop-ubuntu-linux/" />
 
     <div class="cta-box">
       <div>

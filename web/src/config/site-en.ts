@@ -242,6 +242,16 @@ export const EN_GUIDES: EnGuideItem[] = [
     readingTime: "6 min read",
     updatedAt: "2026-12-26",
   },
+  {
+    code: "DOC-04",
+    slug: "/en/guides/wake-on-lan-bios-asus-msi-gigabyte-asrock/",
+    title: "Wake-on-LAN BIOS Settings: ASUS, MSI, Gigabyte & ASRock (Disable ErP Ready)",
+    description:
+      "Exact UEFI/BIOS menu paths to disable ErP Ready / Deep Sleep and enable Power On By PCI-E on ASUS, MSI, Gigabyte, and ASRock motherboards.",
+    category: "BIOS Setup",
+    readingTime: "5 min read",
+    updatedAt: "2026-12-26",
+  },
 ];
 
 export interface RoutePair {
@@ -265,5 +275,9 @@ export const ROUTE_PAIRS: RoutePair[] = [
   {
     vi: "/huong-dan/sua-loi-wake-on-lan-windows-10-11/",
     en: "/en/guides/fix-windows-11-wake-on-lan-fast-startup/",
+  },
+  {
+    vi: "/huong-dan/bat-wake-on-lan-bios/",
+    en: "/en/guides/wake-on-lan-bios-asus-msi-gigabyte-asrock/",
   },
 ];

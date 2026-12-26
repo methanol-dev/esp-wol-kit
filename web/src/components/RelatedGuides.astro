@@ -1,0 +1,71 @@
+---
+import { GUIDES } from "../config/site";
+import { EN_GUIDES } from "../config/site-en";
+
+interface Props {
+  lang?: "vi" | "en";
+  currentSlug: string;
+  max?: number;
+}
+
+const { lang = "vi", currentSlug, max = 3 } = Astro.props;
+const isEn = lang === "en";
+
+const normalizeSlug = (slug: string) =>
+  slug === "/" ? "/" : slug.endsWith("/") ? slug : `${slug}/`;
+
+const target = normalizeSlug(currentSlug);
+
+const allGuides = isEn
+  ? EN_GUIDES.map((g, i) => ({
+      code: g.code || `DOC-${String(i + 1).padStart(2, "0")}`,
+      slug: g.slug,
+      title: g.title,
+      description: g.description,
+      category: g.category,
+      readingTime: g.readingTime,
+    }))
+  : GUIDES.map((g, i) => ({
+      code: `DOC-${String(i + 1).padStart(2, "0")}`,
+      slug: g.slug,
+      title: g.title,
+      description: g.description,
+      category: g.category,
+      readingTime: g.readingTime,
+    }));
+
+const currentIndex = allGuides.findIndex((g) => normalizeSlug(g.slug) === target);
+const orderedSiblings =
+  currentIndex >= 0
+    ? [...allGuides.slice(currentIndex + 1), ...allGuides.slice(0, currentIndex)]
+    : allGuides.filter((g) => normalizeSlug(g.slug) !== target);
+
+const limit = Math.max(0, Math.min(max, orderedSiblings.length));
+const related = orderedSiblings.slice(0, limit);
+---
+
+{related.length > 0 && (
+  <aside
+    class="related-section"
+    aria-label={isEn ? "Related guides" : "Bài viết liên quan"}
+  >
+    <p class="sec-kicker">
+      {isEn ? "NEXT // RELATED GUIDES" : "ĐỌC TIẾP // BÀI VIẾT LIÊN QUAN"}
+    </p>
+    <h2>{isEn ? "Related Guides" : "Bài viết liên quan"}</h2>
+    <div class="grid-3">
+      {related.map((g) => (
+        <a href={g.slug} class="guide-card">
+          <div class="guide-meta">
+            <span class="guide-code">{g.code}</span>
+            <span class="badge badge-info">{g.category}</span>
+            <span>{g.readingTime}</span>
+          </div>
+          <h3>{g.title}</h3>
+          <p>{g.description}</p>
+          <span class="guide-more">{isEn ? "Read guide →" : "Đọc tiếp →"}</span>
+        </a>
+      ))}
+    </div>
+  </aside>
+)}

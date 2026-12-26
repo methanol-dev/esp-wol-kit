@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import RelatedGuides from "../../components/RelatedGuides.astro";
 import { AFFILIATE_BY_ID, SITE } from "../../config/site";
 
 const jsonLd = [
@@ -67,10 +68,12 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="Combo bật PC từ xa + Parsec/Moonlight/RustDesk | ESP-WOL-Kit"
-  description="Ghép ESP8266 Telegram bật PC từ xa rồi remote mượt bằng Parsec, Moonlight (Sunshine) hoặc RustDesk qua 4G/5G."
+  title="Bật PC từ xa + Parsec, Moonlight, RustDesk | ESP-WOL-Kit"
+  description="Cách ghép ESP8266 Telegram đánh thức PC tắt hẳn rồi remote mượt bằng Parsec, Moonlight (Sunshine) hoặc RustDesk qua 4G/5G không bị lỗi màn hình đen."
   canonicalPath="/huong-dan/combo-bat-pc-tu-xa-parsec-moonlight-rustdesk/"
   ogType="article"
+  publishedTime="2026-12-25"
+  modifiedTime="2026-12-25"
   jsonLd={jsonLd}
 >
   <article class="container article-wrap">
@@ -171,6 +174,8 @@ const jsonLd = [
         <a href="/huong-dan/wake-on-lan-cgnat-viettel-fpt-vnpt/">cách xử lý CGNAT Viettel/FPT/VNPT</a>.
       </div>
     </div>
+
+    <RelatedGuides lang="vi" currentSlug="/huong-dan/combo-bat-pc-tu-xa-parsec-moonlight-rustdesk/" />
 
     <div class="cta-box">
       <div>

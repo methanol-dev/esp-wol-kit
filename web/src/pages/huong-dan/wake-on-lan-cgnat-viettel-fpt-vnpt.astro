@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import RelatedGuides from "../../components/RelatedGuides.astro";
 import { AFFILIATE_BY_ID, SITE } from "../../config/site";
 
 const jsonLd = [
@@ -42,6 +43,8 @@ const jsonLd = [
   description="Cách kiểm tra mạng nhà có dính CGNAT (100.64.x.x) và lý do mở port UDP 9/DDNS lỗi trên Viettel, FPT, VNPT — giải pháp cầu nối ESP8266 + Telegram."
   canonicalPath="/huong-dan/wake-on-lan-cgnat-viettel-fpt-vnpt/"
   ogType="article"
+  publishedTime="2026-12-25"
+  modifiedTime="2026-12-25"
   jsonLd={jsonLd}
 >
   <article class="container article-wrap">
@@ -126,6 +129,8 @@ const jsonLd = [
         hoặc xem <a href="/huong-dan/so-sanh-cach-bat-pc-tu-xa/">so sánh ESP8266 vs Card PCIe Tuya vs Ổ cắm WiFi</a>.
       </div>
     </div>
+
+    <RelatedGuides lang="vi" currentSlug="/huong-dan/wake-on-lan-cgnat-viettel-fpt-vnpt/" />
 
     <div class="cta-box">
       <div>

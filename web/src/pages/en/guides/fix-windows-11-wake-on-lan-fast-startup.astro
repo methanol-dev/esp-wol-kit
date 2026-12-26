@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import RelatedGuides from "../../../components/RelatedGuides.astro";
 import { EN_AFFILIATE_BY_ID, EN_SITE } from "../../../config/site-en";
 
 const jsonLd = [
@@ -62,10 +63,12 @@ const jsonLd = [
 
 <BaseLayout
   lang="en"
-  title="Fix Windows 11 Wake-on-LAN Fast Startup & BIOS | ESP-WOL-Kit"
-  description="Step-by-step fix for Wake-on-LAN failing after Shutdown on Windows 10/11: disable Fast Startup, enable Magic Packet, BIOS ErP Ready guide, and Linux ethtool."
+  title="Fix Windows 11 Wake-on-LAN Fast Startup | ESP-WOL-Kit"
+  description="Fix Wake-on-LAN failing after Shutdown on Windows 10/11: disable Fast Startup, enable Magic Packet, switch off BIOS ErP Ready, and Linux ethtool."
   canonicalPath="/en/guides/fix-windows-11-wake-on-lan-fast-startup/"
   ogType="article"
+  publishedTime="2026-12-26"
+  modifiedTime="2026-12-26"
   jsonLd={jsonLd}
 >
   <article class="container article-wrap">
@@ -121,7 +124,7 @@ const jsonLd = [
       </ol>
 
       <h2>Step 3: UEFI / BIOS Settings by Motherboard Brand</h2>
-      <p>Select your motherboard brand below, then save changes with <code>F10</code>:</p>
+      <p>Select your motherboard brand below, then save changes with <code>F10</code> (or open our dedicated <a href="/en/guides/wake-on-lan-bios-asus-msi-gigabyte-asrock/">Wake-on-LAN BIOS setup guide</a> for pitfalls and FAQ):</p>
 
       <div class="bios-tabs" role="tablist" aria-label="Choose motherboard brand">
         <button type="button" class="bios-tab active" id="tab-asus" data-brand="asus" role="tab" aria-selected="true" aria-controls="panel-asus" tabindex="0">ASUS</button>
@@ -181,6 +184,8 @@ const jsonLd = [
         <code>/ping</code> command checks TCP port <code>22</code> (SSH) in addition to Windows ports <code>445/135/3389</code>.
       </p>
     </div>
+
+    <RelatedGuides lang="en" currentSlug="/en/guides/fix-windows-11-wake-on-lan-fast-startup/" />
 
     <div class="cta-box">
       <div>

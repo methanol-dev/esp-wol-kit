@@ -1,0 +1,259 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import RelatedGuides from "../../components/RelatedGuides.astro";
+import { AFFILIATE_BY_ID, SITE } from "../../config/site";
+
+const faqs = [
+  {
+    q: "Nên dùng dấu hai chấm (:) hay dấu gạch ngang (-) khi nhập địa chỉ MAC?",
+    a: "Cả hai đều là cùng một địa chỉ MAC 48-bit. Windows hiển thị dấu gạch ngang (AA-BB-CC-DD-EE-FF), còn router và đa số tool Wake-on-LAN dùng dấu hai chấm (AA:BB:CC:DD:EE:FF). ESP-WOL-Flasher tự động chuẩn hóa cả hai định dạng.",
+  },
+  {
+    q: "Tại sao nhập đúng MAC rồi mà Wake-on-LAN vẫn không bật được PC?",
+    a: "Nguyên nhân phổ biến nhất là dán nhầm MAC của card Wi-Fi hoặc card mạng ảo (VMware, Hyper-V, Tailscale) thay vì card dây Ethernet thật. Nếu đã đúng MAC Ethernet, hãy kiểm tra thêm ErP Ready trong BIOS và Fast Startup trên Windows 10/11.",
+  },
+  {
+    q: "Đổi dây mạng sang cổng khác trên router có làm đổi địa chỉ MAC không?",
+    a: "Không. Địa chỉ MAC được gắn cố định trên chip mạng Ethernet của mainboard nên đổi cổng router hay reset modem đều giữ nguyên. MAC chỉ thay đổi nếu bạn cắm thêm card mạng rời hoặc dock USB-to-LAN khác.",
+  },
+  {
+    q: "Có thể dùng địa chỉ MAC của card Wi-Fi để bật máy tính từ xa không?",
+    a: "Không nên. Đa số PC máy bàn và mainboard ATX ngắt hoàn toàn nguồn cấp cho card Wi-Fi khi Shutdown (trạng thái S5), nên Magic Packet gửi tới MAC Wi-Fi sẽ không đánh thức được máy.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Trang chủ", item: `${SITE.url}/` },
+      { "@type": "ListItem", position: 2, name: "Hướng dẫn", item: `${SITE.url}/huong-dan/` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "Cách xem địa chỉ MAC Windows 10/11",
+        item: `${SITE.url}/huong-dan/cach-xem-dia-chi-mac-may-tinh-windows/`,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "Cách xem địa chỉ MAC máy tính Windows 10/11 chuẩn nhất (tránh nhầm card ảo)",
+    description:
+      "3 cách xem địa chỉ MAC Ethernet thật trên Windows 10/11 bằng CMD, Settings và Tool tự lọc card ảo VMware/Tailscale để cấu hình Wake-on-LAN không bị lỗi.",
+    inLanguage: "vi-VN",
+    datePublished: "2026-12-26",
+    dateModified: "2026-12-26",
+    image: `${SITE.url}/og-cover.png`,
+    author: { "@type": "Organization", name: SITE.name },
+    publisher: { "@type": "Organization", name: SITE.name },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${SITE.url}/huong-dan/cach-xem-dia-chi-mac-may-tinh-windows/`,
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: "Cách xem địa chỉ MAC Ethernet thật trên Windows 10/11 cho Wake-on-LAN",
+    description:
+      "3 cách tra địa chỉ MAC vật lý của card mạng dây trên Windows 10/11 và loại trừ card mạng ảo.",
+    step: [
+      {
+        "@type": "HowToStep",
+        name: "Xem nhanh bằng lệnh getmac /v /fo list",
+        text: "Mở CMD (Win + R -> cmd), chạy getmac /v /fo list và đọc dòng Physical Address của Connection Name là Ethernet.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Đối chiếu bằng lệnh ipconfig /all",
+        text: "Chạy ipconfig /all để xác nhận địa chỉ MAC đi kèm IPv4 Address LAN thật (ví dụ 192.168.1.x).",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Kiểm tra trực quan trong Windows Settings",
+        text: "Mở Settings -> Network & internet -> Ethernet -> xem mục Physical address (MAC) và tránh lấy nhầm VMware, Hyper-V, Tailscale hay Wi-Fi.",
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.a,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Cách xem địa chỉ MAC Windows 10/11 chuẩn | ESP-WOL-Kit"
+  description="3 cách xem địa chỉ MAC Ethernet thật trên Windows 10/11 bằng CMD, Settings và Tool tự lọc card ảo VMware/Tailscale để cấu hình Wake-on-LAN chuẩn."
+  canonicalPath="/huong-dan/cach-xem-dia-chi-mac-may-tinh-windows/"
+  ogType="article"
+  publishedTime="2026-12-26"
+  modifiedTime="2026-12-26"
+  jsonLd={jsonLd}
+>
+  <article class="container article-wrap">
+    <div class="breadcrumb">
+      <a href="/">Trang chủ</a> <span>/</span>
+      <a href="/huong-dan/">Hướng dẫn</a> <span>/</span>
+      <span>Xem địa chỉ MAC Windows 10/11</span>
+    </div>
+
+    <header class="article-header">
+      <p class="sec-kicker">DOC-10 // CÀI ĐẶT WINDOWS · 4 PHÚT ĐỌC</p>
+      <h1>Cách xem địa chỉ MAC máy tính Windows 10/11 chuẩn nhất (tránh nhầm card ảo)</h1>
+      <p class="article-lead">
+        Nhập sai địa chỉ MAC — đặc biệt là dán nhầm MAC của VMware, Hyper-V, Tailscale hoặc Wi-Fi —
+        là lý do rất nhiều bạn bật đúng BIOS rồi mà Wake-on-LAN vẫn im re. Dưới đây là 3 cách lấy đúng MAC Ethernet thật trong chưa tới 30 giây.
+      </p>
+    </header>
+
+    <div class="tldr-box">
+      <span class="tldr-kicker">TL;DR // TRẢ LỜI NHANH</span>
+      <p>
+        Nhấn <code>Win + R</code>, gõ <code>cmd</code> rồi chạy
+        <code>getmac /v /fo list</code> để xem ngay địa chỉ MAC máy tính Windows 10/11.
+        Chọn dòng <strong>Physical Address</strong> thuộc card mạng dây thật (<code>Ethernet</code>, Intel hoặc Realtek PCIe GbE) — tuyệt đối bỏ qua VMware, Hyper-V, Tailscale, ZeroTier và Wi-Fi.
+      </p>
+    </div>
+
+    <div class="prose">
+      <h2>Cách 1: Dùng lệnh <code>getmac /v /fo list</code> trong CMD (Nhanh &amp; rõ nhất)</h2>
+      <ol>
+        <li>Nhấn tổ hợp phím <code>Win + R</code>, gõ <code>cmd</code> rồi nhấn <strong>Enter</strong>.</li>
+        <li>Dán chính xác lệnh dưới đây và nhấn <strong>Enter</strong>:</li>
+      </ol>
+      <pre class="code-block">getmac /v /fo list</pre>
+      <p>Kết quả sẽ liệt kê từng card mạng theo từng khối riêng, rất dễ đọc:</p>
+      <pre class="code-block">Connection Name:  Ethernet
+Network Adapter:  Realtek PCIe GbE Family Controller
+Physical Address: D8-BB-C1-12-34-56
+Transport Name:   \Device\Tcpip_&#123;...&#125;</pre>
+      <p>
+        Chỉ cần lấy đúng chuỗi 12 ký tự hex ở dòng <code>Physical Address</code> (ví dụ <code>D8-BB-C1-12-34-56</code>)
+        của card có tên <strong>Realtek PCIe GbE</strong>, <strong>Intel(R) Ethernet</strong> hoặc <strong>Killer E2xxx</strong>.
+      </p>
+
+      <h2>Cách 2: Dùng lệnh <code>ipconfig /all</code> để đối chiếu IP LAN &amp; MAC</h2>
+      <p>
+        Nếu máy cài nhiều card mạng hoặc có 2 cổng LAN trên mainboard, hãy chạy thêm <code>ipconfig /all</code> để biết chắc cổng nào đang cắm dây mạng thật:
+      </p>
+      <pre class="code-block">ipconfig /all</pre>
+      <ol>
+        <li>Cuộn tìm mục <code>Ethernet adapter Ethernet:</code> (bỏ qua <em>Wireless LAN adapter</em> và <em>vEthernet</em>).</li>
+        <li>Kiểm tra dòng <code>IPv4 Address</code> phải là IP mạng nhà (thường dạng <code>192.168.1.x</code> hoặc <code>192.168.0.x</code>).</li>
+        <li>Copy dòng <code>Physical Address</code> ngay phía trên — đây chính là <strong>địa chỉ MAC Wake-on-LAN</strong> chính xác của PC.</li>
+      </ol>
+
+      <h2>Cách 3: Xem trong Windows Settings (Không cần gõ lệnh)</h2>
+      <ul>
+        <li>
+          <strong>Windows 11:</strong> Mở <strong>Settings</strong> (<code>Win + I</code>) → <strong>Network &amp; internet</strong> →
+          <strong>Ethernet</strong> → cuộn xuống đọc dòng <strong>Physical address (MAC)</strong>.
+        </li>
+        <li>
+          <strong>Windows 10:</strong> Mở <strong>Settings</strong> (<code>Win + I</code>) → <strong>Network &amp; Internet</strong> →
+          <strong>Ethernet</strong> → bấm vào tên kết nối đang <em>Connected</em> → xem dòng <strong>Physical address (MAC)</strong>.
+        </li>
+      </ul>
+
+      <h2>Bảng nhận diện card mạng ảo cần tránh khi cấu hình Wake-on-LAN</h2>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th>Tên card hiển thị</th>
+              <th>Loại adapter</th>
+              <th>Dùng cho WOL?</th>
+              <th>Ghi chú thực tế</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-esp"><strong>Realtek PCIe GbE / Intel Ethernet / Killer LAN</strong></td>
+              <td class="col-esp">Card mạng dây vật lý</td>
+              <td class="col-esp"><span class="ok">NÊN CHỌN</span></td>
+              <td class="col-esp">Ổn định nhất khi PC tắt hẳn (Shutdown S5)</td>
+            </tr>
+            <tr>
+              <td>VMware Network Adapter (VMnet1 / VMnet8)</td>
+              <td>Card ảo máy ảo</td>
+              <td><span class="bad">Tránh</span></td>
+              <td>Không tồn tại cổng RJ45 thật</td>
+            </tr>
+            <tr>
+              <td>Hyper-V Virtual Ethernet (vEthernet / Default Switch)</td>
+              <td>Card ảo Docker / WSL2</td>
+              <td><span class="bad">Tránh</span></td>
+              <td>Chỉ định tuyến nội bộ giữa Windows và container/VM</td>
+            </tr>
+            <tr>
+              <td>Tailscale / ZeroTier / WireGuard / TAP-Windows</td>
+              <td>Card ảo VPN</td>
+              <td><span class="bad">Tránh</span></td>
+              <td>Tắt máy là tunnel VPN ngừng hoạt động</td>
+            </tr>
+            <tr>
+              <td>Bluetooth Device (Personal Area Network)</td>
+              <td>Bluetooth PAN</td>
+              <td><span class="bad">Tránh</span></td>
+              <td>Không hỗ trợ Magic Packet đánh thức máy</td>
+            </tr>
+            <tr>
+              <td>Wi-Fi / Intel Wi-Fi 6 / Wireless-AC</td>
+              <td>Card không dây</td>
+              <td><span class="warn-txt">Hạn chế</span></td>
+              <td>Đa số mainboard PC ngắt điện Wi-Fi khi Shutdown S5</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="alert alert-success">
+        <strong>Tự bắt MAC 1 cú bấm (không sợ dán nhầm):</strong> Mở
+        <a href="/download/">ESP-WOL-Flasher v{SITE.version}</a> — Tool Windows miễn phí tự quét toàn bộ adapter,
+        tự loại sạch VMware, Hyper-V, Tailscale, ZeroTier, WireGuard, Bluetooth và điền đúng địa chỉ MAC Ethernet thật
+        theo chuẩn <code>AA:BB:CC:DD:EE:FF</code>. Bạn cũng có thể bấm nút <em>Kiểm tra &amp; Tự bật WOL Windows</em> ngay tại Bước 1.
+      </div>
+
+      <div class="alert alert-info">
+        Lấy xong MAC rồi? Hoàn tất 2 bước còn lại để PC nhận Magic Packet ổn định:
+        <a href="/huong-dan/bat-wake-on-lan-bios/">Bật Wake-on-LAN trong BIOS (ASUS/MSI/Gigabyte/ASRock)</a> và
+        <a href="/huong-dan/sua-loi-wake-on-lan-windows-10-11/">tắt Fast Startup Windows 10/11</a>.
+      </div>
+
+      <h2>Câu hỏi thường gặp về địa chỉ MAC &amp; Wake-on-LAN</h2>
+      <div class="faq-inline" aria-label="Câu hỏi thường gặp về địa chỉ MAC">
+        {faqs.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+
+    <RelatedGuides lang="vi" currentSlug="/huong-dan/cach-xem-dia-chi-mac-may-tinh-windows/" />
+
+    <div class="cta-box">
+      <div>
+        <h3>Lấy đúng MAC xong? Nạp vào ESP8266 trong 15 giây</h3>
+        <p>Tải ESP-WOL-Flasher v{SITE.version} miễn phí — tự lọc card ảo, tự nạp firmware và khóa cứng Chat ID Telegram của riêng bạn.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href="/download/" class="btn btn-primary btn-lg">Tải Tool v{SITE.version}</a>
+        <a href={AFFILIATE_BY_ID.esp8266.shopeeUrl} target="_blank" rel="sponsored noopener noreferrer" data-aff-id="esp8266" class="btn btn-shopee btn-lg">Mua ESP8266 trên Shopee ↗</a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

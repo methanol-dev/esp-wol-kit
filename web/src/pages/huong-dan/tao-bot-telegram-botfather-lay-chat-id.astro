@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import RelatedGuides from "../../components/RelatedGuides.astro";
 import { AFFILIATE_BY_ID, SITE } from "../../config/site";
 
 const jsonLd = [
@@ -66,10 +67,12 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="Tạo Bot Telegram (@BotFather) & lấy Chat ID | ESP-WOL-Kit"
-  description="Hướng dẫn tạo Bot Token trên @BotFather, bấm /start đúng cách và lấy Chat ID cá nhân để điều khiển ESP8266 bật PC từ xa."
+  title="Tạo Bot Telegram @BotFather & lấy Chat ID | ESP-WOL-Kit"
+  description="Hướng dẫn tạo Bot Token trên @BotFather, bấm /start đúng cách và lấy Chat ID số nguyên bảo mật để điều khiển mạch ESP8266 bật PC từ xa qua 4G."
   canonicalPath="/huong-dan/tao-bot-telegram-botfather-lay-chat-id/"
   ogType="article"
+  publishedTime="2026-12-25"
+  modifiedTime="2026-12-25"
   jsonLd={jsonLd}
 >
   <article class="container article-wrap">
@@ -135,6 +138,8 @@ const jsonLd = [
         Nếu máy không nhận cổng COM, xem <a href="/huong-dan/cai-driver-ch340-cp2102-esp8266-windows/">hướng dẫn cài driver CH340/CP2102</a>.
       </div>
     </div>
+
+    <RelatedGuides lang="vi" currentSlug="/huong-dan/tao-bot-telegram-botfather-lay-chat-id/" />
 
     <div class="cta-box">
       <div>

@@ -1,0 +1,62 @@
+# ESP-WOL-Kit
+
+> Open-source (~$5) ESP8266 Telegram Wake-on-LAN kit with a 1-click Windows x64 `.exe` flasher. Wake a shut-down PC over 4G/5G from anywhere without port forwarding, cloud accounts, or case opening — works behind CGNAT, Starlink, and 5G Home Internet. MIT licensed. Bilingual Vietnamese and English.
+
+## Canonical Sites & Resources
+
+- [Vietnamese Home](https://wol.methanol.io.vn/): Overview, BOM hardware list, comparison matrix, FAQ, and interactive Telegram demo.
+- [English Home](https://wol.methanol.io.vn/en/): International overview, BOM list, comparison table, and interactive Telegram demo.
+- [Vietnamese Download Page](https://wol.methanol.io.vn/download/): Windows flasher and firmware v1.3.0 downloads with SHA-256 verification.
+- [English Download Page](https://wol.methanol.io.vn/en/download/): Windows flasher and firmware v1.3.0 downloads with SHA-256 checksums.
+- [Vietnamese Guides Hub](https://wol.methanol.io.vn/huong-dan/): Index of all 10 Vietnamese Wake-on-LAN, BIOS, Windows, driver, Telegram, Linux, and CGNAT guides.
+- [English Guides Hub](https://wol.methanol.io.vn/en/guides/): Index of all 4 English CGNAT, remote gaming, Windows 11, and BIOS guides.
+- [Vietnamese Privacy Policy](https://wol.methanol.io.vn/chinh-sach-bao-mat/)
+- [English Privacy Policy](https://wol.methanol.io.vn/en/privacy/)
+- [Sitemap Index](https://wol.methanol.io.vn/sitemap-index.xml)
+- [GitHub Repository](https://github.com/methanol-dev/esp-wol-kit)
+- [GitHub Issues](https://github.com/methanol-dev/esp-wol-kit/issues)
+
+## Hardware Specifications
+
+- **Supported MCUs:** ESP8266 4MB Flash boards with onboard USB-to-Serial (Wemos D1 Mini Type-C recommended, or NodeMCU v2/v3 with CH340/CP2102). Avoid ESP-01 (1MB Flash, no USB bridge).
+- **Flashing Cable:** 4-wire USB data transfer cable (USB-C or Micro-USB matching the board). Charge-only cables will not enumerate a COM port.
+- **Wireless & Power:** 2.4GHz Wi-Fi only (no 5GHz). Less than 0.5W idle draw; powered via spare 5V 1A–2A USB adapter or always-on router USB port for 24/7 operation.
+- **Flash Layout & Firmware:** DOUT flash mode, 4MB total flash with 1MB LittleFS partition. Atomic configuration writes via `/config.tmp` renamed to `/config.json`.
+- **Telegram Controls & Probes:** Inline buttons for **Wake PC** (`wake`), **ESP Status** (`status`), and **Check PC Online** (`ping` / `/ping`). Post-wake and `/ping` LAN TCP probes check ports `445`, `135`, `3389`, and `22` (Windows SMB/RPC/RDP and Linux/macOS SSH).
+- **Target PC Requirements:** Wired Ethernet connected to the same LAN as the ESP8266, Wake-on-LAN enabled in UEFI/BIOS (with ErP Ready / Deep Sleep disabled), and Windows Fast Startup disabled (or `ethtool` WOL persistent on Linux).
+
+## Security Model
+
+- **Direct TLS 1.2 Transport:** Connects directly from the ESP8266 to the Telegram Bot API (`https://api.telegram.org`) using BearSSL TLS 1.2 with pinned Root CAs and NTP time synchronization.
+- **Locked Chat ID Authorization:** Every incoming Telegram command and inline button callback is checked on-device against the owner's configured integer `chat_id`; unauthorized senders are rejected.
+- **Zero Cloud Credential Storage:** Wi-Fi credentials, target MAC address, Bot Token, and `chat_id` remain exclusively on the device's local LittleFS storage. No vendor cloud account or relay server is used.
+- **Hardened SoftAP Captive Portal:** `ESP-WOL-Setup-XXXX` runs only when unconfigured, when Wi-Fi fails at boot, or when the `FLASH` (GPIO0) button is held for 5 seconds. Each device generates a random 12-character WPA2 password emitted over Serial.
+- **Desktop Flasher Safety (Tauri v2 + Rust):** Offline/strict-CSP Windows x64 app with embedded `firmware.bin` and built-in SLIP ROM bootloader flasher. Config readback (`CFG:get`) masks secrets, factory reset (`CFG:factory_reset`) requires confirmation, and UAC elevation is requested only when explicitly clicking the Windows WOL auto-fix action.
+
+## Releases & Downloads (v1.3.0)
+
+- [Release Page (v1.3.0)](https://github.com/methanol-dev/esp-wol-kit/releases/tag/v1.3.0)
+- [ESP-WOL-Flasher-Portable-x64.exe](https://github.com/methanol-dev/esp-wol-kit/releases/download/v1.3.0/ESP-WOL-Flasher-Portable-x64.exe) — ~5.2 MB (5,200,896 B) portable Windows x64 flasher with embedded firmware. SHA-256: `4561902be4b894e099b0235279f5bdc1d5774c867c7542f790266950813b305c`
+- [ESP.WOL.Flasher_1.3.0_x64-setup.exe](https://github.com/methanol-dev/esp-wol-kit/releases/download/v1.3.0/ESP.WOL.Flasher_1.3.0_x64-setup.exe) — ~2.2 MB (2,167,531 B) Windows x64 installer. SHA-256: `a0f7215cbcfbc710e690edc69ca49869b483f9bf3a1ca31e76b5e7b0016eaac2`
+- [esp8266-wol-firmware.bin](https://github.com/methanol-dev/esp-wol-kit/releases/download/v1.3.0/esp8266-wol-firmware.bin) — ~514 KB (514,400 B) standalone ESP8266 4MB firmware binary. SHA-256: `4c9fd53640de48f37312d96208624cd7507c308a291d9345e1d6c6b887b22da9`
+- [SHA256SUMS.txt](https://github.com/methanol-dev/esp-wol-kit/releases/download/v1.3.0/SHA256SUMS.txt) — Official checksum manifest.
+
+## Vietnamese Guides (10)
+
+- [DOC-01: Cách bật máy tính từ xa bằng điện thoại 4G/WiFi không cần mở port](https://wol.methanol.io.vn/huong-dan/bat-may-tinh-tu-xa-qua-dien-thoai/): Why internet WOL breaks on Vietnamese home connections (CGNAT, ARP flush) and how the ESP8266 + Telegram bridge solves it.
+- [DOC-02: Hướng dẫn bật Wake-on-LAN trong BIOS ASUS, MSI, Gigabyte, ASRock](https://wol.methanol.io.vn/huong-dan/bat-wake-on-lan-bios/): Exact BIOS paths to enable Power On By PCI-E and disable ErP Ready so the Ethernet port keeps standby power.
+- [DOC-03: Sửa lỗi Wake-on-LAN không hoạt động trên Windows 10/11 (Fast Startup)](https://wol.methanol.io.vn/huong-dan/sua-loi-wake-on-lan-windows-10-11/): Checklist to disable Fast Startup, enable Wake on Magic Packet, and disable Energy Efficient Ethernet.
+- [DOC-04: So sánh 3 cách bật PC từ xa: ESP8266 Telegram vs Card PCIe Tuya vs Ổ cắm WiFi](https://wol.methanol.io.vn/huong-dan/so-sanh-cach-bat-pc-tu-xa/): Trade-offs in cost, motherboard safety, and power-outage auto-boot risk across the three common options.
+- [DOC-05: Combo bật PC từ xa + chơi game & làm việc bằng Parsec, Moonlight, RustDesk](https://wol.methanol.io.vn/huong-dan/combo-bat-pc-tu-xa-parsec-moonlight-rustdesk/): Pairing Telegram WOL with Parsec, Moonlight (Sunshine), or RustDesk over 4G/5G.
+- [DOC-06: Cài driver CH340 / CP2102 cho ESP8266 trên Windows 10/11 & sửa lỗi không nhận cổng COM](https://wol.methanol.io.vn/huong-dan/cai-driver-ch340-cp2102-esp8266-windows/): Identifying CH340 vs CP2102 USB-serial chips, driver installation, and missing COM port fixes.
+- [DOC-07: Cách tạo Bot Telegram bằng @BotFather và lấy Chat ID cá nhân trong 60 giây](https://wol.methanol.io.vn/huong-dan/tao-bot-telegram-botfather-lay-chat-id/): Creating a Bot Token via @BotFather, finding your numeric Chat ID, and securing the token for ESP8266 use.
+- [DOC-08: Hướng dẫn bật Wake-on-LAN trên Laptop (Dell, HP, Lenovo, ASUS) và Ubuntu / Linux](https://wol.methanol.io.vn/huong-dan/bat-wake-on-lan-laptop-ubuntu-linux/): Enabling WOL on Ethernet-equipped laptops/USB-C docks and persisting `ethtool` WOL settings on Ubuntu/Debian.
+- [DOC-09: Xử lý Wake-on-LAN dính CGNAT mạng Viettel, FPT, VNPT không cần mở Port](https://wol.methanol.io.vn/huong-dan/wake-on-lan-cgnat-viettel-fpt-vnpt/): Detecting `100.64.x.x` CGNAT on Viettel/FPT/VNPT routers, why UDP port 9 forwarding and DDNS fail, and bypassing CGNAT with ESP8266.
+- [DOC-10: Cách xem địa chỉ MAC máy tính Windows 10/11 chuẩn nhất (tránh nhầm card ảo)](https://wol.methanol.io.vn/huong-dan/cach-xem-dia-chi-mac-may-tinh-windows/): Finding the real physical Ethernet MAC via CMD (`getmac` / `ipconfig`), Windows Settings, or the flasher's virtual-adapter filter (VMware, Hyper-V, Tailscale, ZeroTier).
+
+## English Guides (4)
+
+- [DOC-01: Wake Your PC Behind CGNAT, Starlink, or 5G Home Internet (No Port Forwarding)](https://wol.methanol.io.vn/en/guides/wake-pc-behind-cgnat-starlink/): Why UDP port 9 forwarding and DDNS fail on Starlink, T-Mobile 5G, and fiber CGNAT — and how the ESP8266 Telegram bridge bypasses NAT.
+- [DOC-02: Remote Gaming Setup: Wake a Shut-Down PC for Moonlight, Parsec, or RustDesk](https://wol.methanol.io.vn/en/guides/remote-gaming-parsec-moonlight-esp8266/): Keeping a gaming rig at 0W until needed, waking via Telegram in ~20 seconds, and avoiding Lock Screen / headless GPU traps.
+- [DOC-03: Fix Wake-on-LAN Not Working After Shutdown on Windows 10/11 (Fast Startup & BIOS)](https://wol.methanol.io.vn/en/guides/fix-windows-11-wake-on-lan-fast-startup/): Checklist for S5 Wake-on-LAN failures: disable Fast Startup, enable Magic Packet, disable ErP Ready, and Linux `ethtool` tip.
+- [DOC-04: Wake-on-LAN BIOS Settings: ASUS, MSI, Gigabyte & ASRock (Disable ErP Ready)](https://wol.methanol.io.vn/en/guides/wake-on-lan-bios-asus-msi-gigabyte-asrock/): Exact UEFI/BIOS menu paths to disable ErP Ready / Deep Sleep and enable Power On By PCI-E on ASUS, MSI, Gigabyte, and ASRock motherboards.
