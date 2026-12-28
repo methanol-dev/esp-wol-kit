@@ -1,0 +1,370 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { SITE } from "../../config/site";
+
+const faqs = [
+  {
+    q: "Vì sao Wake-on-LAN bật được ngay sau khi tắt máy nhưng 15 phút sau lại hết tác dụng?",
+    a: "Đó là dấu hiệu kinh điển của Router xóa bảng ARP (ARP cache timeout) hoặc tính năng Energy Efficient Ethernet (Green Ethernet) đưa cổng LAN vào chế độ ngủ sâu. Nếu bật qua Internet, gói forward theo IP bị modem vứt bỏ vì không còn biết IP đó thuộc MAC nào.",
+  },
+  {
+    q: "Làm sao kiểm tra nhanh Windows 11 có đang bật Fast Startup hay không?",
+    a: "Mở PowerShell chạy lệnh (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power').HiberbootEnabled. Nếu kết quả bằng 1 thì Fast Startup đang bật và cần tắt đi để Wake-on-LAN từ Shutdown S5 hoạt động.",
+  },
+  {
+    q: "PC chỉ dùng WiFi (không kéo được dây LAN) thì sửa BIOS có bật được không?",
+    a: "Đa số PC để bàn dùng card WiFi rời/USB không hỗ trợ Wake-on-LAN ổn định ở trạng thái S5. Trường hợp này giải pháp gọn nhất là dùng Card PCIe Tuya kích chân PWR_SW hoặc ổ cắm thông minh.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Trang chủ", item: `${SITE.url}/` },
+      { "@type": "ListItem", position: 2, name: "Công cụ", item: `${SITE.url}/cong-cu/` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "Chẩn đoán lỗi WOL",
+        item: `${SITE.url}/cong-cu/chan-doan-loi-wol/`,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "Công cụ chẩn đoán lỗi Wake-on-LAN tương tác",
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any (Browser)",
+    url: `${SITE.url}/cong-cu/chan-doan-loi-wol/`,
+    inLanguage: "vi-VN",
+    offers: { "@type": "Offer", price: 0, priceCurrency: "VND" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Chẩn Đoán & Sửa Lỗi Wake-on-LAN Online | ESP-WOL-Kit"
+  description="Công cụ chẩn đoán lỗi Wake-on-LAN tương tác: xác định nguyên nhân Fast Startup, BIOS ErP, CGNAT Viettel/FPT/VNPT và tạo lệnh kiểm tra trong 10 giây."
+  canonicalPath="/cong-cu/chan-doan-loi-wol/"
+  jsonLd={jsonLd}
+>
+  <section class="section">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="/">Trang chủ</a> <span>/</span>
+        <a href="/cong-cu/">Công cụ</a> <span>/</span>
+        <span>Chẩn đoán lỗi WOL</span>
+      </div>
+
+      <header class="page-header">
+        <p class="sec-kicker">TOOL-02 // INTERACTIVE DIAGNOSTICS · 10 GIÂY KHOANH VÙNG</p>
+        <h1>Chẩn Đoán &amp; Sửa Lỗi Wake-on-LAN Online</h1>
+        <p class="sec-lead">
+          Chọn đúng triệu chứng, hệ điều hành, hãng mainboard và loại mạng nhà bạn — công cụ sẽ chỉ ra đúng nguyên
+          nhân gốc, đường dẫn BIOS tương ứng và xuất lệnh kiểm tra sẵn để copy.
+        </p>
+      </header>
+
+      <div class="tool-grid" id="wolDiagApp">
+        <div class="tool-panel">
+          <h2>1. Chọn tình trạng máy</h2>
+
+          <div class="field-group">
+            <span class="field-label">Triệu chứng đang gặp</span>
+            <div class="option-pills" data-group="symptom">
+              <button type="button" class="pill-btn active" data-val="s5">Không bật được sau khi Shutdown</button>
+              <button type="button" class="pill-btn" data-val="wan">LAN bật được, ra 4G/Internet tạch</button>
+              <button type="button" class="pill-btn" data-val="lan">Trong LAN cũng không bật (đèn tắt)</button>
+              <button type="button" class="pill-btn" data-val="arp">Tắt 5–15 phút đầu được, sau đó tạch</button>
+              <button type="button" class="pill-btn" data-val="com">Cắm ESP8266 không hiện cổng COM</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Hệ điều hành</span>
+            <div class="option-pills" data-group="os">
+              <button type="button" class="pill-btn active" data-val="win">Windows 11 / 10</button>
+              <button type="button" class="pill-btn" data-val="linux">Ubuntu / Debian Linux</button>
+              <button type="button" class="pill-btn" data-val="proxmox">Proxmox / Server</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Hãng Mainboard / Laptop</span>
+            <div class="option-pills" data-group="brand">
+              <button type="button" class="pill-btn active" data-val="asus">ASUS</button>
+              <button type="button" class="pill-btn" data-val="msi">MSI</button>
+              <button type="button" class="pill-btn" data-val="gigabyte">Gigabyte / AORUS</button>
+              <button type="button" class="pill-btn" data-val="asrock">ASRock</button>
+              <button type="button" class="pill-btn" data-val="laptop">Laptop (Dell/HP/Lenovo)</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Mạng / Nhà mạng</span>
+            <div class="option-pills" data-group="net">
+              <button type="button" class="pill-btn active" data-val="cgnat">Viettel / FPT / VNPT (CGNAT)</button>
+              <button type="button" class="pill-btn" data-val="starlink">Starlink / 5G Home</button>
+              <button type="button" class="pill-btn" data-val="public">IP Public / Router thường</button>
+              <button type="button" class="pill-btn" data-val="wifi">Chỉ dùng WiFi (không dây LAN)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="diag-result sev-critical" id="diagCard" aria-live="polite">
+          <span class="diag-badge" id="diagBadge">MỨC CAO // CHẨN ĐOÁN CHÍNH</span>
+          <h2 id="diagTitle" style="margin:0 0 8px;font-size:19px"></h2>
+          <p id="diagSummary" style="margin:0;color:var(--ink-soft);font-size:14.2px"></p>
+
+          <div class="diag-bios-box" id="diagBios"></div>
+
+          <h3 style="margin:14px 0 6px;font-size:14.5px">Checklist xử lý theo thứ tự</h3>
+          <ol class="diag-steps" id="diagSteps"></ol>
+
+          <h3 style="margin:14px 0 6px;font-size:14.5px">Lệnh kiểm tra nhanh</h3>
+          <pre style="margin:0"><code id="diagCmd"></code></pre>
+          <div class="copy-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btnCopyDiagCmd">Copy lệnh kiểm tra</button>
+            <a id="diagGuideLink" href="/huong-dan/sua-loi-wake-on-lan-windows-10-11/" class="btn btn-secondary btn-sm">Mở bài hướng dẫn chi tiết →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="prose" style="margin-top:34px;max-width:860px">
+        <h2>Câu hỏi thường gặp</h2>
+        <div class="faq-inline">
+          {faqs.map((item) => (
+            <details class="faq-item">
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+
+      <div class="cta-box">
+        <div>
+          <h3>Lười chỉnh tay Fast Startup &amp; Magic Packet trên Windows 11?</h3>
+          <p>
+            Tool miễn phí <strong>ESP-WOL-Flasher v{SITE.version}</strong> tích hợp sẵn nút 1-click kiểm tra &amp; tắt
+            Fast Startup, bật Magic Packet — không cần nạp ESP cũng dùng được.
+          </p>
+        </div>
+        <div class="diy-start-actions">
+          <a href="/download/" class="btn btn-primary">Tải Tool v{SITE.version}</a>
+          <a href="/cong-cu/tao-goi-wol/" class="btn btn-secondary">Tạo gói Magic Packet</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const state = {
+      symptom: "s5",
+      os: "win",
+      brand: "asus",
+      net: "cgnat",
+    };
+
+    const BIOS_MAP: Record<string, string> = {
+      asus: "ASUS (F7 Advanced): Advanced → APM Configuration → ErP Ready = Disabled & Power On By PCI-E = Enabled (F10 lưu).",
+      msi: "MSI (F7 Advanced): Power Management Setup → ErP Ready = Disabled · Wake Up Event Setup → Resume By PCI-E Device = Enabled.",
+      gigabyte: "Gigabyte (F2 Advanced): Platform Power → ErP = Disabled · IO Ports → Wake on LAN Enable = Enabled.",
+      asrock: "ASRock (F6 Advanced): Chipset Configuration → Deep Sleep = Disabled · ACPI Configuration → PCIE Devices Power On = Enabled.",
+      laptop: "Laptop (Dell/HP/Lenovo/ASUS): Bật Wake on LAN in BIOS (thường mục Power Management), bắt buộc cắm sạc AC và dây LAN/Dock hỗ trợ WOL.",
+    };
+
+    const CMD_MAP: Record<string, string> = {
+      win: "powershell -NoProfile -Command \"Write-Host 'FastStartup:' (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power').HiberbootEnabled; Get-NetAdapter -Physical | Where-Object {$_.Status -eq 'Up'} | Select-Object Name,MacAddress,LinkSpeed; Get-NetAdapterAdvancedProperty -Name '*Ethernet*' -DisplayName '*Magic*','*Energy*','*Wake*' -ErrorAction SilentlyContinue | Format-Table Name,DisplayName,DisplayValue\"",
+      linux: "ip -br link; sudo ethtool $(ip route show default | awk '/default/ {print $5}') | grep -iE 'wake-on|link detected'",
+      proxmox: "cat /etc/network/interfaces | grep -E 'iface|bridge-ports'; sudo ethtool $(ip -o link show | awk -F': ' '/enp|eth|eno/{print $2; exit}') | grep -iE 'wake-on|link'",
+    };
+
+    const card = document.getElementById("diagCard");
+    const badge = document.getElementById("diagBadge");
+    const title = document.getElementById("diagTitle");
+    const summary = document.getElementById("diagSummary");
+    const biosBox = document.getElementById("diagBios");
+    const stepsEl = document.getElementById("diagSteps");
+    const cmdEl = document.getElementById("diagCmd");
+    const guideLink = document.getElementById("diagGuideLink") as HTMLAnchorElement | null;
+    const copyBtn = document.getElementById("btnCopyDiagCmd") as HTMLButtonElement | null;
+
+    function render() {
+      if (!card || !badge || !title || !summary || !biosBox || !stepsEl || !cmdEl || !guideLink) return;
+
+      let sev = "sev-critical";
+      let bTxt = "NGUYÊN NHÂN CHÍNH";
+      let tTxt = "";
+      let sTxt = "";
+      let steps: string[] = [];
+      let href = "/huong-dan/sua-loi-wake-on-lan-windows-10-11/";
+      let linkTxt = "Xem bài sửa lỗi Windows 11 →";
+
+      if (state.net === "wifi" && state.symptom !== "com") {
+        sev = "sev-warn";
+        bTxt = "GIỚI HẠN PHẦN CỨNG // WIFI ONLY";
+        tTxt = "PC chỉ dùng WiFi nên hầu như không nghe được Magic Packet khi tắt nguồn S5";
+        sTxt = "Card WiFi PCIe/USB thường ngắt nguồn hoàn toàn khi Shutdown để tiết kiệm điện. Giải pháp phần mềm trên BIOS/Windows hiếm khi ổn định.";
+        steps = [
+          "Ưu tiên kéo dây mạng Ethernet từ router/mesh phụ về cổng RJ45 máy tính nếu muốn dùng WOL chuẩn.",
+          "Nếu không kéo được dây, chuyển sang Card PCIe Tuya kích chân PWR_SW hoặc ổ cắm thông minh.",
+          "Trường hợp dùng Laptop WiFi đời mới hỗ trợ WoWLAN, chỉ ngủ Sleep (S3) mới dễ gọi dậy.",
+        ];
+        href = "/huong-dan/so-sanh-cach-bat-pc-tu-xa/";
+        linkTxt = "Xem so sánh ESP8266 vs Card Tuya →";
+      } else if (state.symptom === "com") {
+        sev = "sev-warn";
+        bTxt = "PHẦN CỨNG // USB SERIAL";
+        tTxt = "Cáp USB sạc thuần hoặc thiếu driver CH340 / CP2102 nên không hiện cổng COM";
+        sTxt = "Trên 80% trường hợp cắm Wemos D1 Mini/NodeMCU không thấy COM đến từ sợi cáp micro/Type-C đi kèm quạt mini chỉ có 2 lõi nguồn, không có dây D+/D-.";
+        steps = [
+          "Đổi sang dây cáp sạc zin theo điện thoại có hỗ trợ truyền dữ liệu (4 lõi).",
+          "Mở Device Manager → Ports (COM & LPT) xem có hiện dấu chấm than vàng hay không.",
+          "Cài đúng driver CH340 hoặc Silicon Labs CP2102 tùy mặt lưng chip cạnh cổng USB.",
+          "Đảm bảo mạch là ESP8266 4MB có cổng USB (không phải module trần ESP-01).",
+        ];
+        href = "/huong-dan/cai-driver-ch340-cp2102-esp8266-windows/";
+        linkTxt = "Xem hướng dẫn cài driver CH340/CP2102 →";
+      } else if (state.symptom === "wan") {
+        sev = "sev-critical";
+        bTxt = "MẠNG // CHẶN NAT & CGNAT";
+        tTxt =
+          state.net === "public"
+            ? "Router chặn Directed Broadcast hoặc đã xóa bảng ARP sau khi tắt PC"
+            : "Mạng nhà dính CGNAT (IP 100.64.x.x) nên mở port UDP 9 & DDNS hoàn toàn vô tác dụng";
+        sTxt =
+          state.net === "public"
+            ? "Kể cả khi có IP Public, modem ONT thường chặn forward gói UDP 9 từ WAN vào 192.168.1.255."
+            : "Nhà mạng gom nhiều thuê bao chung 1 IP Public nên mọi kết nối đi vào từ 4G/5G đều bị drop ở trạm ISP trước khi chạm tới modem nhà bạn.";
+        steps = [
+          "Đăng nhập modem (192.168.1.1) kiểm tra WAN IPv4 có nằm trong dải 100.64.x.x – 100.127.x.x hoặc khác ifconfig.me không.",
+          "Gán IP LAN tĩnh (DHCP Reservation) cho PC để dễ theo dõi trạng thái online bằng /ping.",
+          "Chuyển sang cơ chế Outbound TLS (ESP8266 + Telegram Bot) để mạch tự hỏi Telegram từ bên trong LAN — bỏ hẳn mở port/DDNS.",
+        ];
+        href = "/huong-dan/wake-on-lan-cgnat-viettel-fpt-vnpt/";
+        linkTxt = "Xem cách vượt CGNAT Viettel/FPT/VNPT →";
+      } else if (state.symptom === "arp") {
+        sev = "sev-warn";
+        bTxt = "ROUTER // ARP TIMEOUT & EEE";
+        tTxt = "Router xóa bảng ARP hoặc Energy Efficient Ethernet ngủ sâu sau 5–15 phút";
+        sTxt = "Ngay sau khi tắt máy router còn nhớ cặp IP↔MAC nên bật được. Sau vài phút entry ARP hết hạn, hoặc cổng LAN bị Green Ethernet hạ tốc độ/ngắt chờ.";
+        steps = [
+          "Gán DHCP Static IP (IP tĩnh) cho PC trên modem Viettel/FPT/VNPT.",
+          "Trong Device Manager → Advanced (hoặc ethtool): tắt Energy Efficient Ethernet / Green Ethernet / Power Saving Mode.",
+          "Dùng ESP8266 phát trực tiếp Magic Packet broadcast Layer-2 (UDP 9 & 7, 3 bursts) ngay trong LAN để không phụ thuộc bảng ARP WAN.",
+        ];
+        href = "/huong-dan/cau-hinh-router-viettel-fpt-vnpt-wake-on-lan/";
+        linkTxt = "Xem cách cấu hình modem nhà mạng →";
+      } else if (state.symptom === "lan") {
+        sev = "sev-critical";
+        bTxt = "PHẦN CỨNG // MẤT NGUỒN CHỜ +5VSB";
+        tTxt = "Cổng LAN bị cắt điện khi tắt PC (ErP Ready / Deep Sleep chưa tắt hoặc sai MAC)";
+        sTxt = "Nếu cả 2 đèn LED cổng RJ45 phía sau thùng máy tắt đen sau khi Shutdown thì Magic Packet gửi kiểu gì card mạng cũng không nhận được.";
+        steps = [
+          "Kiểm tra công tắc nguồn PSU vẫn BẬT và ổ điện không cắt nguồn AC của PC.",
+          "Vào BIOS tắt ErP Ready / Deep Sleep và bật Power On By PCI-E theo đúng hãng main bên trên.",
+          "Xác nhận địa chỉ MAC đang gửi đúng là card Ethernet vật lý (không phải VMware/Tailscale/Hyper-V).",
+          "Tắt thử BIOS Fast Boot / Ultra Fast Boot rồi shutdown kiểm tra đèn RJ45 sáng/nháy cam-xanh.",
+        ];
+        href = "/huong-dan/bat-wake-on-lan-bios/";
+        linkTxt = "Xem hướng dẫn BIOS từng hãng →";
+      } else {
+        sev = "sev-critical";
+        bTxt = state.os === "win" ? "WINDOWS // FAST STARTUP (S4)" : "LINUX // ETHTOOL KHÔNG LƯU";
+        tTxt =
+          state.os === "win"
+            ? "Windows 11/10 bật Fast Startup mặc định làm khóa card LAN sau Shutdown"
+            : "ethtool chưa bật flag Wake-on: g hoặc bị reset về d sau mỗi lần khởi động lại";
+        sTxt =
+          state.os === "win"
+            ? "90% lỗi bật được từ Sleep nhưng chết ở Shutdown đến từ Fast Startup (Hybrid S4) hoặc chưa tích Wake on Magic Packet."
+            : "Linux mặc định thường reset chế độ Wake-on-LAN của NIC về d (disabled) sau khi boot nếu chưa cấu hình Netplan/nmcli/systemd.";
+        steps =
+          state.os === "win"
+            ? [
+                "Tắt Turn on fast startup (HiberbootEnabled = 0) — hoặc bấm 1 click trong ESP-WOL-Flasher.",
+                "Device Manager → card Ethernet → Advanced: bật Wake on Magic Packet, tắt Energy Efficient Ethernet.",
+                "Tab Power Management: tích Allow this device to wake the computer + Only allow a magic packet.",
+                "Áp dụng thêm bước tắt ErP Ready trong BIOS (xem khung trên) rồi Shutdown kiểm tra.",
+              ]
+            : [
+                "Kiểm tra bằng ethtool: dòng Wake-on phải hiển thị chữ g (MagicPacket).",
+                "Nếu đang là d, bật tạm bằng sudo ethtool -s <iface> wol g rồi cố định bằng Netplan hoặc systemd.",
+                "Với Proxmox VE, cấu hình WOL trên card vật lý (ví dụ enp3s0), KHÔNG gắn lên bridge vmbr0.",
+                "Kiểm tra BIOS ErP Ready / Deep Sleep đã Disabled.",
+              ];
+        href =
+          state.os === "win"
+            ? "/huong-dan/sua-loi-wake-on-lan-windows-10-11/"
+            : "/huong-dan/bat-wake-on-lan-laptop-ubuntu-linux/";
+        linkTxt =
+          state.os === "win"
+            ? "Xem checklist Windows 10/11 →"
+            : "Xem hướng dẫn Ubuntu / Linux →";
+      }
+
+      card.className = `diag-result ${sev}`;
+      badge.textContent = bTxt;
+      title.textContent = tTxt;
+      summary.textContent = sTxt;
+      biosBox.innerHTML = "";
+      const bStrong = document.createElement("strong");
+      bStrong.textContent = "Đường dẫn BIOS: ";
+      biosBox.appendChild(bStrong);
+      biosBox.appendChild(document.createTextNode(BIOS_MAP[state.brand] || BIOS_MAP.asus));
+
+      stepsEl.innerHTML = "";
+      for (const s of steps) {
+        const li = document.createElement("li");
+        li.textContent = s;
+        stepsEl.appendChild(li);
+      }
+      cmdEl.textContent = CMD_MAP[state.os] || CMD_MAP.win;
+      guideLink.href = href;
+      guideLink.textContent = linkTxt;
+    }
+
+    document.querySelectorAll<HTMLElement>("[data-group]").forEach((groupEl) => {
+      const key = groupEl.dataset.group as keyof typeof state;
+      groupEl.querySelectorAll<HTMLButtonElement>(".pill-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.val;
+          if (!val || !key) return;
+          state[key] = val;
+          groupEl.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          render();
+        });
+      });
+    });
+
+    copyBtn?.addEventListener("click", async () => {
+      if (!cmdEl?.textContent) return;
+      const orig = copyBtn.textContent || "Copy lệnh kiểm tra";
+      try {
+        await navigator.clipboard.writeText(cmdEl.textContent);
+        copyBtn.textContent = "Đã copy!";
+      } catch {
+        copyBtn.textContent = "Lỗi copy";
+      }
+      setTimeout(() => {
+        copyBtn.textContent = orig;
+      }, 1400);
+    });
+
+    render();
+  </script>
+</BaseLayout>

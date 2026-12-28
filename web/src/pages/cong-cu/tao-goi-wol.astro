@@ -1,0 +1,494 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { SITE } from "../../config/site";
+
+const faqs = [
+  {
+    q: "Gói Magic Packet Wake-on-LAN có cấu trúc byte như thế nào?",
+    a: "Magic Packet luôn dài đúng 102 byte: 6 byte đầu là 0xFF (dòng đồng bộ FF FF FF FF FF FF), theo sau là 6 byte địa chỉ MAC card mạng đích lặp lại liên tiếp 16 lần (6 + 16 × 6 = 102 byte). Gói này được gửi qua giao thức UDP tới cổng 9 hoặc 7.",
+  },
+  {
+    q: "Vì sao file .bat hoặc PowerShell không bật được PC khi ra ngoài dùng 4G/5G?",
+    a: "Lệnh Wake-on-LAN chạy ở tầng Ethernet/LAN nội bộ. Khi ra khỏi WiFi nhà, hầu hết mạng Viettel/FPT/VNPT đều dính CGNAT (IP WAN 100.64.x.x) và router tự xóa bảng ARP sau khi PC tắt nên gói UDP từ ngoài Internet không tới được card mạng.",
+  },
+  {
+    q: "Nên chọn cổng UDP 9 hay UDP 7 và gửi tới Broadcast nào?",
+    a: "Mặc định nên dùng UDP 9 và IP Directed Broadcast của subnet (ví dụ 192.168.1.255 cho mạng /24). Nếu router hoặc switch chặn directed broadcast, hãy thử địa chỉ 255.255.255.255 hoặc cổng UDP 7.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Trang chủ", item: `${SITE.url}/` },
+      { "@type": "ListItem", position: 2, name: "Công cụ", item: `${SITE.url}/cong-cu/` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "Tạo gói Magic Packet",
+        item: `${SITE.url}/cong-cu/tao-goi-wol/`,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "Công cụ tạo gói Magic Packet Wake-on-LAN",
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any (Browser)",
+    url: `${SITE.url}/cong-cu/tao-goi-wol/`,
+    inLanguage: "vi-VN",
+    offers: { "@type": "Offer", price: 0, priceCurrency: "VND" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Tạo Gói Magic Packet, File .bat & Lệnh WOL | ESP-WOL-Kit"
+  description="Công cụ tạo gói Magic Packet 102-byte, tính IP Broadcast và xuất file .bat, PowerShell, Linux, code ESP8266 Wake-on-LAN miễn phí trên trình duyệt."
+  canonicalPath="/cong-cu/tao-goi-wol/"
+  jsonLd={jsonLd}
+>
+  <section class="section">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="/">Trang chủ</a> <span>/</span>
+        <a href="/cong-cu/">Công cụ</a> <span>/</span>
+        <span>Tạo gói Magic Packet</span>
+      </div>
+
+      <header class="page-header">
+        <p class="sec-kicker">TOOL-01 // PACKET &amp; SCRIPT GENERATOR · 100% CLIENT-SIDE</p>
+        <h1>Tạo Gói Magic Packet, Tính IP Broadcast &amp; Xuất File .bat / Script WOL</h1>
+        <p class="sec-lead">
+          Nhập địa chỉ MAC card mạng LAN (hỗ trợ cả dấu <code>:</code>, <code>-</code>, Cisco hoặc viết liền) để
+          kiểm tra hợp lệ, tính đúng IP Broadcast, tải file nhị phân <code>magic-packet.bin</code> (102 byte) và xuất
+          lệnh bật máy Windows <code>.bat</code>, PowerShell, Linux hoặc code ESP8266.
+        </p>
+      </header>
+
+      <div class="tool-grid" id="wolGenApp">
+        <div class="tool-panel">
+          <h2>1. Thông số đầu vào</h2>
+
+          <div class="field-group">
+            <label class="field-label" for="macInput">
+              <span>Địa chỉ MAC card LAN</span>
+              <button type="button" class="tool-mini-btn" id="btnSampleMac">Dùng MAC mẫu</button>
+            </label>
+            <input
+              type="text"
+              id="macInput"
+              class="field-input"
+              value="70:85:C2:4A:19:EF"
+              placeholder="AA:BB:CC:DD:EE:FF"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <p class="field-msg ok" id="macStatus">MAC hợp lệ (Unicast Ethernet).</p>
+          </div>
+
+          <div class="field-group">
+            <div class="field-row">
+              <div>
+                <label class="field-label" for="ipInput">IP máy tính (IPv4 LAN)</label>
+                <input
+                  type="text"
+                  id="ipInput"
+                  class="field-input"
+                  value="192.168.1.100"
+                  placeholder="192.168.1.100"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+              <div>
+                <label class="field-label" for="cidrSelect">Subnet Mask / CIDR</label>
+                <select id="cidrSelect" class="field-select">
+                  <option value="24" selected>/24 (255.255.255.0)</option>
+                  <option value="23">/23 (255.255.254.0)</option>
+                  <option value="22">/22 (255.255.252.0)</option>
+                  <option value="25">/25 (255.255.255.128)</option>
+                  <option value="26">/26 (255.255.255.192)</option>
+                  <option value="28">/28 (255.255.255.240)</option>
+                  <option value="16">/16 (255.255.0.0)</option>
+                </select>
+              </div>
+            </div>
+            <p class="field-msg" id="ipStatus">Tự tính IP Directed Broadcast gửi gói UDP trong LAN.</p>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="portSelect">Cổng UDP đích</label>
+            <select id="portSelect" class="field-select">
+              <option value="9" selected>UDP 9 (Chuẩn mặc định — khuyến nghị)</option>
+              <option value="7">UDP 7 (Echo / dự phòng)</option>
+            </select>
+          </div>
+
+          <div class="calc-stats" aria-live="polite">
+            <div class="calc-stat">
+              <div class="calc-stat-k">Directed Broadcast</div>
+              <div class="calc-stat-v highlight" id="statBroadcast">192.168.1.255</div>
+            </div>
+            <div class="calc-stat">
+              <div class="calc-stat-k">Địa chỉ mạng</div>
+              <div class="calc-stat-v" id="statNetwork">192.168.1.0</div>
+            </div>
+            <div class="calc-stat">
+              <div class="calc-stat-k">Dải IP khả dụng</div>
+              <div class="calc-stat-v" id="statRange">192.168.1.1 – .254</div>
+            </div>
+            <div class="calc-stat">
+              <div class="calc-stat-k">Subnet Mask</div>
+              <div class="calc-stat-v" id="statMask">255.255.255.0</div>
+            </div>
+          </div>
+
+          <h3 style="margin-top:20px">Định dạng MAC chuẩn hóa</h3>
+          <table class="copy-table" aria-label="Bảng định dạng địa chỉ MAC">
+            <tbody>
+              <tr>
+                <th>Colon</th>
+                <td id="fmtColon">70:85:C2:4A:19:EF</td>
+                <td class="copy-act"><button type="button" class="tool-mini-btn" data-copy-target="fmtColon">Copy</button></td>
+              </tr>
+              <tr>
+                <th>Hyphen</th>
+                <td id="fmtHyphen">70-85-C2-4A-19-EF</td>
+                <td class="copy-act"><button type="button" class="tool-mini-btn" data-copy-target="fmtHyphen">Copy</button></td>
+              </tr>
+              <tr>
+                <th>Bare</th>
+                <td id="fmtBare">7085C24A19EF</td>
+                <td class="copy-act"><button type="button" class="tool-mini-btn" data-copy-target="fmtBare">Copy</button></td>
+              </tr>
+              <tr>
+                <th>Cisco</th>
+                <td id="fmtCisco">7085.c24a.19ef</td>
+                <td class="copy-act"><button type="button" class="tool-mini-btn" data-copy-target="fmtCisco">Copy</button></td>
+              </tr>
+              <tr>
+                <th>C / ESP8266</th>
+                <td id="fmtC">const uint8_t TARGET_MAC[6] = &#123; 0x70, 0x85, 0xC2, 0x4A, 0x19, 0xEF &#125;;</td>
+                <td class="copy-act"><button type="button" class="tool-mini-btn" data-copy-target="fmtC">Copy</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+          <div class="tool-panel">
+            <h2>2. Xuất Script chạy ngay (LAN)</h2>
+            <div class="tab-row" role="tablist" aria-label="Chọn loại script Wake-on-LAN">
+              <button type="button" class="tab-btn active" data-script-tab="bat" role="tab" aria-selected="true">Windows .bat</button>
+              <button type="button" class="tab-btn" data-script-tab="ps1" role="tab" aria-selected="false">PowerShell</button>
+              <button type="button" class="tab-btn" data-script-tab="linux" role="tab" aria-selected="false">Linux / macOS</button>
+              <button type="button" class="tab-btn" data-script-tab="esp" role="tab" aria-selected="false">ESP8266 C++</button>
+            </div>
+
+            <div class="tool-code-wrap">
+              <pre><code id="scriptOutput"></code></pre>
+            </div>
+
+            <div class="copy-row">
+              <button type="button" class="btn btn-primary btn-sm" id="btnCopyScript">Copy lệnh / script</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnDownloadScript">Tải file wake-pc.bat</button>
+            </div>
+          </div>
+
+          <div class="tool-panel tool-panel-dark">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+              <h2 style="margin:0">3. Hex Dump Magic Packet (102 byte)</h2>
+              <button type="button" class="tool-mini-btn" id="btnDownloadBin">Tải magic-packet.bin</button>
+            </div>
+            <pre class="hex-dump" id="hexDump" aria-label="Bảng hex dump 102 byte Magic Packet"></pre>
+            <p style="margin:10px 0 0;font-size:12px;color:#b8b4aa;font-family:var(--mono)">
+              <span class="hex-sync">■ 6 byte đồng bộ (FF×6)</span> &nbsp;·&nbsp; <span class="hex-mac">■ 96 byte MAC × 16</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="prose" style="margin-top:34px;max-width:860px">
+        <h2>Chưa biết địa chỉ MAC thật của PC?</h2>
+        <p>
+          Mở CMD gõ <code>getmac /v /fo list</code> hoặc xem chi tiết cách phân biệt card Ethernet thật với
+          VMware / Hyper-V / Tailscale tại bài
+          <a href="/huong-dan/cach-xem-dia-chi-mac-may-tinh-windows/">cách xem địa chỉ MAC máy tính Windows 10/11</a>.
+          Nếu gửi Magic Packet trong LAN mà PC vẫn im lìm, chuyển qua
+          <a href="/cong-cu/chan-doan-loi-wol/">công cụ chẩn đoán lỗi Wake-on-LAN</a>.
+        </p>
+
+        <h2>Câu hỏi thường gặp</h2>
+        <div class="faq-inline">
+          {faqs.map((item) => (
+            <details class="faq-item">
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+
+      <div class="cta-box">
+        <div>
+          <h3>Muốn bật PC từ quán cafe bằng 4G mà không dính CGNAT?</h3>
+          <p>
+            File <code>.bat</code> chỉ hoạt động khi chung WiFi/LAN. Nạp firmware ESP-WOL-Kit v{SITE.version} lên mạch
+            ESP8266 4MB để nhận lệnh qua Telegram vượt CGNAT Viettel/FPT/VNPT.
+          </p>
+        </div>
+        <div class="diy-start-actions">
+          <a href="/download/" class="btn btn-primary">Tải Tool v{SITE.version}</a>
+          <a href="/huong-dan/wake-on-lan-cgnat-viettel-fpt-vnpt/" class="btn btn-secondary">Xem bài CGNAT</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import {
+      buildEsp8266Snippet,
+      buildLinuxScript,
+      buildMagicPacketBytes,
+      buildPowerShellScript,
+      buildWindowsBat,
+      calcSubnet,
+      parseMac,
+    } from "../../lib/wolTools";
+
+    type ScriptTab = "bat" | "ps1" | "linux" | "esp";
+
+    const macInput = document.getElementById("macInput") as HTMLInputElement | null;
+    const ipInput = document.getElementById("ipInput") as HTMLInputElement | null;
+    const cidrSelect = document.getElementById("cidrSelect") as HTMLSelectElement | null;
+    const portSelect = document.getElementById("portSelect") as HTMLSelectElement | null;
+    const macStatus = document.getElementById("macStatus");
+    const ipStatus = document.getElementById("ipStatus");
+    const scriptOutput = document.getElementById("scriptOutput");
+    const hexDump = document.getElementById("hexDump");
+    const btnDownloadScript = document.getElementById("btnDownloadScript") as HTMLButtonElement | null;
+    const btnCopyScript = document.getElementById("btnCopyScript") as HTMLButtonElement | null;
+    const btnDownloadBin = document.getElementById("btnDownloadBin") as HTMLButtonElement | null;
+    const btnSampleMac = document.getElementById("btnSampleMac") as HTMLButtonElement | null;
+
+    let activeTab: ScriptTab = "bat";
+    let lastBytes: Uint8Array | null = null;
+    let lastScriptText = "";
+
+    function setText(id: string, val: string) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+
+    function renderHex(pkt: Uint8Array) {
+      if (!hexDump) return;
+      hexDump.textContent = "";
+      for (let off = 0; off < pkt.length; off += 12) {
+        const offSpan = document.createElement("span");
+        offSpan.className = "hex-off";
+        offSpan.textContent = off.toString(16).padStart(4, "0").toUpperCase() + ": ";
+        hexDump.appendChild(offSpan);
+
+        const end = Math.min(off + 12, pkt.length);
+        for (let i = off; i < end; i++) {
+          const byteSpan = document.createElement("span");
+          byteSpan.className = i < 6 ? "hex-sync" : "hex-mac";
+          byteSpan.textContent = pkt[i].toString(16).toUpperCase().padStart(2, "0") + (i === end - 1 ? "" : " ");
+          hexDump.appendChild(byteSpan);
+        }
+        if (end < pkt.length) {
+          hexDump.appendChild(document.createTextNode("\n"));
+        }
+      }
+    }
+
+    function updateAll() {
+      if (!macInput || !ipInput || !cidrSelect || !portSelect || !macStatus || !ipStatus) return;
+
+      const mac = parseMac(macInput.value);
+      const sub = calcSubnet(ipInput.value, cidrSelect.value);
+      const port = Number(portSelect.value) === 7 ? 7 : 9;
+
+      if (!mac.ok) {
+        macInput.classList.add("is-error");
+        macStatus.className = "field-msg error";
+        if (mac.error === "empty") macStatus.textContent = "Hãy nhập địa chỉ MAC 12 ký tự hex.";
+        else if (mac.error === "invalid_chars") macStatus.textContent = "Chứa ký tự không hợp lệ (chỉ chấp nhận 0-9, A-F, :, -, .).";
+        else macStatus.textContent = "Độ dài MAC chưa đúng (cần đủ 12 ký tự hex / 6 byte).";
+      } else {
+        macInput.classList.remove("is-error");
+        if (mac.isBroadcast) {
+          macStatus.className = "field-msg warn";
+          macStatus.textContent = "Cảnh báo: FF:FF:FF:FF:FF:FF là MAC broadcast, không phải địa chỉ card LAN thật.";
+        } else if (mac.isMulticast) {
+          macStatus.className = "field-msg warn";
+          macStatus.textContent = "Lưu ý: Bit multicast bật ở byte đầu tiên — kiểm tra lại nếu dùng cho PC thông thường.";
+        } else {
+          macStatus.className = "field-msg ok";
+          macStatus.textContent = "MAC hợp lệ (Unicast Ethernet).";
+        }
+      }
+
+      if (!sub.ok) {
+        ipInput.classList.add("is-error");
+        ipStatus.className = "field-msg error";
+        ipStatus.textContent = "IPv4 chưa đúng định dạng (ví dụ 192.168.1.100).";
+      } else {
+        ipInput.classList.remove("is-error");
+        ipStatus.className = "field-msg";
+        ipStatus.textContent = `Dùng ${sub.broadcast} để phát broadcast qua UDP:${port} (${sub.hostCount} host).`;
+        setText("statBroadcast", sub.broadcast);
+        setText("statNetwork", sub.network);
+        setText("statRange", `${sub.firstHost} – ${sub.lastHost}`);
+        setText("statMask", sub.mask);
+      }
+
+      if (!mac.ok) {
+        lastBytes = null;
+        lastScriptText = "";
+        if (scriptOutput) scriptOutput.textContent = "# Nhập địa chỉ MAC hợp lệ để tạo script.";
+        if (hexDump) hexDump.textContent = "Chờ địa chỉ MAC hợp lệ...";
+        return;
+      }
+
+      setText("fmtColon", mac.colon);
+      setText("fmtHyphen", mac.hyphen);
+      setText("fmtBare", mac.bare);
+      setText("fmtCisco", mac.cisco);
+      setText("fmtC", mac.cArray);
+
+      const pkt = buildMagicPacketBytes(mac.bytes);
+      lastBytes = pkt;
+      renderHex(pkt);
+
+      const bcast = sub.ok ? sub.broadcast : "255.255.255.255";
+      if (activeTab === "bat") {
+        lastScriptText = buildWindowsBat(mac.colon, bcast, port);
+        if (btnDownloadScript) {
+          btnDownloadScript.textContent = "Tải file wake-pc.bat";
+          btnDownloadScript.hidden = false;
+        }
+      } else if (activeTab === "ps1") {
+        lastScriptText = buildPowerShellScript(mac.colon, bcast, port);
+        if (btnDownloadScript) {
+          btnDownloadScript.textContent = "Tải file wake-pc.ps1";
+          btnDownloadScript.hidden = false;
+        }
+      } else if (activeTab === "linux") {
+        lastScriptText = buildLinuxScript(mac.colon, bcast, port);
+        if (btnDownloadScript) {
+          btnDownloadScript.textContent = "Tải file wake-pc.sh";
+          btnDownloadScript.hidden = false;
+        }
+      } else {
+        lastScriptText = buildEsp8266Snippet(mac.bytes, bcast, port);
+        if (btnDownloadScript) {
+          btnDownloadScript.textContent = "Tải snippet .ino";
+          btnDownloadScript.hidden = false;
+        }
+      }
+      if (scriptOutput) scriptOutput.textContent = lastScriptText;
+    }
+
+    function flashBtn(btn: HTMLButtonElement | null, tempLabel: string) {
+      if (!btn) return;
+      const orig = btn.textContent || "";
+      btn.textContent = tempLabel;
+      setTimeout(() => {
+        btn.textContent = orig;
+      }, 1400);
+    }
+
+    function triggerDownload(blob: Blob, filename: string) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    document.querySelectorAll<HTMLButtonElement>("[data-script-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = btn.dataset.scriptTab as ScriptTab;
+        if (!next) return;
+        activeTab = next;
+        document.querySelectorAll<HTMLButtonElement>("[data-script-tab]").forEach((b) => {
+          const isAct = b === btn;
+          b.classList.toggle("active", isAct);
+          b.setAttribute("aria-selected", String(isAct));
+        });
+        updateAll();
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>("[data-copy-target]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const id = btn.dataset.copyTarget;
+        const target = id ? document.getElementById(id) : null;
+        if (!target?.textContent) return;
+        try {
+          await navigator.clipboard.writeText(target.textContent);
+          flashBtn(btn, "Đã copy");
+        } catch {
+          flashBtn(btn, "Lỗi copy");
+        }
+      });
+    });
+
+    btnCopyScript?.addEventListener("click", async () => {
+      if (!lastScriptText) return;
+      try {
+        await navigator.clipboard.writeText(lastScriptText);
+        flashBtn(btnCopyScript, "Đã copy!");
+      } catch {
+        flashBtn(btnCopyScript, "Không copy được");
+      }
+    });
+
+    btnDownloadScript?.addEventListener("click", () => {
+      if (!lastScriptText) return;
+      const extMap: Record<ScriptTab, string> = {
+        bat: "wake-pc.bat",
+        ps1: "wake-pc.ps1",
+        linux: "wake-pc.sh",
+        esp: "esp8266-wol-snippet.ino",
+      };
+      triggerDownload(new Blob([lastScriptText], { type: "text/plain;charset=utf-8" }), extMap[activeTab]);
+    });
+
+    btnDownloadBin?.addEventListener("click", () => {
+      if (!lastBytes) return;
+      triggerDownload(
+        new Blob([lastBytes.buffer as ArrayBuffer], { type: "application/octet-stream" }),
+        "magic-packet.bin"
+      );
+    });
+
+    btnSampleMac?.addEventListener("click", () => {
+      if (macInput) {
+        macInput.value = "70:85:C2:4A:19:EF";
+        updateAll();
+      }
+    });
+
+    [macInput, ipInput].forEach((el) => el?.addEventListener("input", updateAll));
+    [cidrSelect, portSelect].forEach((el) => el?.addEventListener("change", updateAll));
+    updateAll();
+  </script>
+</BaseLayout>

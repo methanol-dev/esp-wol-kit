@@ -1,0 +1,194 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import RelatedGuides from "../../../components/RelatedGuides.astro";
+import { EN_AFFILIATE_BY_ID, EN_SITE } from "../../../config/site-en";
+
+const faqs = [
+  {
+    q: "Why does ethtool Wake-on revert from g back to d after rebooting Ubuntu?",
+    a: "Many Linux NIC drivers initialize Wake-on-LAN to disabled (d) during boot unless configured persistently via Netplan (wakeonlan: true), NetworkManager (nmcli), or a systemd oneshot service calling ethtool -s <iface> wol g.",
+  },
+  {
+    q: "Why does Proxmox VE ignore Wake-on-LAN when configured on vmbr0?",
+    a: "vmbr0 is a software Linux bridge, not the physical Ethernet NIC. You must apply ethtool wol g (or post-up in /etc/network/interfaces) directly to the underlying physical interface such as enp3s0 or eno1.",
+  },
+  {
+    q: "How does ESP-WOL-Kit v1.3.0 verify a Linux host is online after wake?",
+    a: "The firmware /ping probe checks TCP ports 445, 135, 3389, and 22. On Ubuntu, Debian, or Proxmox, as soon as OpenSSH (port 22) starts listening, Telegram confirms the server is online.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${EN_SITE.url}/en/` },
+      { "@type": "ListItem", position: 2, name: "Guides", item: `${EN_SITE.url}/en/guides/` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "Ubuntu & Linux Wake-on-LAN",
+        item: `${EN_SITE.url}/en/guides/wake-on-lan-ubuntu-linux-ethtool-systemd/`,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "Ubuntu & Linux Wake-on-LAN Persistent After Reboot (Netplan, nmcli, systemd)",
+    description:
+      "Keep ethtool Wake-on-LAN enabled across reboots on Ubuntu, Debian, and Proxmox VE (vmbr0 bridge tip), plus Telegram /ping SSH port 22 checks.",
+    inLanguage: "en-US",
+    datePublished: "2026-12-28",
+    dateModified: "2026-12-28",
+    image: `${EN_SITE.url}/og-cover-en.png`,
+    author: { "@type": "Organization", name: EN_SITE.name },
+    publisher: { "@type": "Organization", name: EN_SITE.name },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${EN_SITE.url}/en/guides/wake-on-lan-ubuntu-linux-ethtool-systemd/`,
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  lang="en"
+  title="Ubuntu & Proxmox WOL (ethtool / systemd) | ESP-WOL-Kit"
+  description="Keep ethtool Wake-on-LAN persistent across reboots on Ubuntu, Debian, and Proxmox VE (Netplan, nmcli, systemd unit) plus Telegram /ping SSH port 22 checks."
+  canonicalPath="/en/guides/wake-on-lan-ubuntu-linux-ethtool-systemd/"
+  ogType="article"
+  publishedTime="2026-12-28"
+  modifiedTime="2026-12-28"
+  jsonLd={jsonLd}
+>
+  <article class="container article-wrap">
+    <div class="breadcrumb">
+      <a href="/en/">Home</a> <span>/</span>
+      <a href="/en/guides/">Guides</a> <span>/</span>
+      <span>Ubuntu &amp; Linux Wake-on-LAN</span>
+    </div>
+
+    <header class="article-header">
+      <p class="sec-kicker">DOC-06 // LINUX &amp; PROXMOX · 6 MIN READ</p>
+      <h1>Ubuntu &amp; Linux Wake-on-LAN Persistent After Reboot (Netplan, nmcli, systemd)</h1>
+      <p class="article-lead">
+        Running <code>ethtool -s enp3s0 wol g</code> works once — until the next reboot resets your Ethernet adapter
+        back to <code>Wake-on: d</code>. Here are all three clean ways to persist Magic Packet Wake-on-LAN on Ubuntu,
+        Debian, and Proxmox VE servers, plus how to pair it with Telegram <code>/ping</code> port <code>22</code> checks.
+      </p>
+    </header>
+
+    <div class="tldr-box">
+      <span class="tldr-kicker">TL;DR // PERSIST WOL G</span>
+      <p>
+        First disable <strong>ErP Ready / Deep Sleep</strong> in BIOS. Verify your physical NIC supports <code>g</code>
+        with <code>sudo ethtool &lt;iface&gt; | grep Wake-on</code>, then persist it using <strong>Netplan</strong>
+        (<code>wakeonlan: true</code>), <strong>nmcli</strong> (<code>802-3-ethernet.wake-on-lan magic</code>), or a
+        <strong>systemd</strong> oneshot unit. On Proxmox, target the physical NIC (<code>enp3s0</code>), not <code>vmbr0</code>.
+      </p>
+    </div>
+
+    <div class="prose">
+      <h2>1. Find Your Physical Interface &amp; Verify Support</h2>
+      <pre><code>ip -br link
+sudo apt update &amp;&amp; sudo apt install -y ethtool
+sudo ethtool enp3s0 | grep -i wake-on</code></pre>
+      <p>
+        Check both lines in the output:
+      </p>
+      <ul>
+        <li><code>Supports Wake-on: pumbg</code> — the letter <strong><code>g</code></strong> confirms Magic Packet support.</li>
+        <li><code>Wake-on: g</code> — currently armed. If it shows <code>d</code>, persist it using one of the methods below.</li>
+      </ul>
+
+      <h2>2. Method A — Ubuntu Server (Netplan)</h2>
+      <p>Edit your YAML file in <code>/etc/netplan/</code> (for example <code>00-installer-config.yaml</code>):</p>
+      <pre><code>network:
+  version: 2
+  ethernets:
+    enp3s0:
+      dhcp4: true
+      wakeonlan: true</code></pre>
+      <p>Validate and apply: <code>sudo netplan try &amp;&amp; sudo netplan apply</code>.</p>
+
+      <h2>3. Method B — Ubuntu Desktop / Fedora (NetworkManager <code>nmcli</code>)</h2>
+      <pre><code>nmcli connection show
+sudo nmcli connection modify "Wired connection 1" 802-3-ethernet.wake-on-lan magic
+sudo nmcli connection up "Wired connection 1"</code></pre>
+
+      <h2>4. Method C — Universal <code>systemd</code> Service (Debian / Any Distro)</h2>
+      <p>Create <code>/etc/systemd/system/wol@.service</code>:</p>
+      <pre><code>[Unit]
+Description=Enable Wake-on-LAN on %i
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/sbin/ethtool -s %i wol g
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+      <p>Enable for your NIC: <code>sudo systemctl enable --now wol@enp3s0.service</code>.</p>
+
+      <h2>5. Proxmox VE Gotcha (<code>vmbr0</code> Bridge)</h2>
+      <p>
+        Proxmox attaches your physical NIC (e.g., <code>enp3s0</code> or <code>eno1</code>) to bridge <code>vmbr0</code>.
+        Add <code>post-up /sbin/ethtool -s enp3s0 wol g</code> under the <strong>physical interface stanza</strong> in
+        <code>/etc/network/interfaces</code>, not under <code>vmbr0</code>:
+      </p>
+      <pre><code>iface enp3s0 inet manual
+    post-up /sbin/ethtool -s enp3s0 wol g</code></pre>
+
+      <h2>6. Pair With ESP-WOL-Kit &amp; <code>/ping</code> TCP Port 22</h2>
+      <p>
+        When using <code>ESP-WOL-Flasher</code> on Windows to flash your ESP8266, manually enter the Linux server's
+        MAC address and static LAN IP. After waking over Telegram behind CGNAT, the firmware <code>/ping</code> probe
+        checks TCP ports <code>445, 135, 3389, 22</code> — so OpenSSH automatically triggers an Online confirmation.
+        Test your Magic Packet bytes first with our <a href="/en/tools/wol-packet-generator/">Magic Packet &amp; Linux Script Generator</a>
+        or confirm BIOS settings in <a href="/en/guides/wake-on-lan-bios-asus-msi-gigabyte-asrock/">ASUS/MSI/Gigabyte/ASRock BIOS Setup</a>.
+      </p>
+
+      <h2>FAQ</h2>
+      <div class="faq-inline">
+        {faqs.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+
+    <RelatedGuides lang="en" currentSlug="/en/guides/wake-on-lan-ubuntu-linux-ethtool-systemd/" />
+
+    <div class="cta-box">
+      <div>
+        <h3>Wake your homelab or Ubuntu workstation over Telegram</h3>
+        <p>Keep idle servers powered off at 0W and wake them behind CGNAT using a ~$5 ESP8266 bridge.</p>
+      </div>
+      <div class="diy-start-actions">
+        <a href="/en/download/" class="btn btn-primary btn-lg">Download Tool v{EN_SITE.version}</a>
+        <a
+          href={EN_AFFILIATE_BY_ID.esp8266.amazonUrl}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          data-aff-id="en-esp8266-amazon"
+          class="btn btn-shopee btn-lg"
+        >
+          Check price on Amazon ↗
+        </a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

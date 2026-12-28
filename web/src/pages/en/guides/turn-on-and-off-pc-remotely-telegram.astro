@@ -1,0 +1,232 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import RelatedGuides from "../../../components/RelatedGuides.astro";
+import { EN_AFFILIATE_BY_ID, EN_SITE } from "../../../config/site-en";
+
+const faqs = [
+  {
+    q: "Can one Telegram bot handle both ESP8266 wake and a PC shutdown script?",
+    a: "Do not share one Bot Token across two polling clients — both calling getUpdates causes HTTP 409 Conflict drops. Keep one dedicated bot for ESP-WOL-Kit and shut down inside Moonlight/Parsec/RustDesk, via OpenSSH, or with a second locked bot token.",
+  },
+  {
+    q: "Is shutdown /s /t 10 safe for NVMe SSDs and open Windows files?",
+    a: "Yes. It triggers a standard graceful OS shutdown, letting Windows flush disk caches and close services cleanly instead of cutting AC power like a smart plug.",
+  },
+  {
+    q: "How do I confirm my PC actually finished booting or shutting down?",
+    a: "In ESP-WOL-Kit v1.3.0, tap Check PC Online (or send /ping). The ESP8266 probes TCP ports 445 (SMB), 135 (RPC), 3389 (RDP), and 22 (SSH) against your PC's static LAN IP.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${EN_SITE.url}/en/` },
+      { "@type": "ListItem", position: 2, name: "Guides", item: `${EN_SITE.url}/en/guides/` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "Turn On & Off PC via Telegram",
+        item: `${EN_SITE.url}/en/guides/turn-on-and-off-pc-remotely-telegram/`,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "Turn On and Off Your PC Remotely via Telegram (Safe Shutdown + Wake)",
+    description:
+      "Pair ESP-WOL-Kit hardware wake (0W standby, CGNAT-proof) with safe remote shutdown via Moonlight/Parsec, OpenSSH, or a Chat-ID-locked Telegram script.",
+    inLanguage: "en-US",
+    datePublished: "2026-12-28",
+    dateModified: "2026-12-28",
+    image: `${EN_SITE.url}/og-cover-en.png`,
+    author: { "@type": "Organization", name: EN_SITE.name },
+    publisher: { "@type": "Organization", name: EN_SITE.name },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${EN_SITE.url}/en/guides/turn-on-and-off-pc-remotely-telegram/`,
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  lang="en"
+  title="Turn On & Off PC Remotely via Telegram | ESP-WOL-Kit"
+  description="Pair ESP-WOL-Kit hardware wake (0W standby, CGNAT-proof) with safe remote shutdown via Moonlight/Parsec, OpenSSH, or a Chat-ID-locked Telegram script."
+  canonicalPath="/en/guides/turn-on-and-off-pc-remotely-telegram/"
+  ogType="article"
+  publishedTime="2026-12-28"
+  modifiedTime="2026-12-28"
+  jsonLd={jsonLd}
+>
+  <article class="container article-wrap">
+    <div class="breadcrumb">
+      <a href="/en/">Home</a> <span>/</span>
+      <a href="/en/guides/">Guides</a> <span>/</span>
+      <span>Turn On &amp; Off PC via Telegram</span>
+    </div>
+
+    <header class="article-header">
+      <p class="sec-kicker">DOC-05 // TELEGRAM &amp; AUTOMATION · 6 MIN READ</p>
+      <h1>Turn On and Off Your PC Remotely via Telegram (Safe Shutdown + Wake)</h1>
+      <p class="article-lead">
+        Most "control your PC with Telegram" tutorials only run a Python script on Windows — great for shutting down,
+        useless once the machine is off. Combining an external <code>&lt;0.5W</code> ESP8266 bridge for waking with a
+        graceful OS shutdown method gives you the full power cycle without ever cutting AC power.
+      </p>
+    </header>
+
+    <div class="tldr-box">
+      <span class="tldr-kicker">TL;DR // FULL POWER CYCLE</span>
+      <p>
+        <strong>Wake (0W → ON):</strong> use ESP-WOL-Kit v{EN_SITE.version} on a 4MB ESP8266 sending outbound TLS 1.2
+        polls to Telegram behind CGNAT/Starlink. <strong>Verify boot:</strong> tap <code>/ping</code> (TCP 445, 135,
+        3389, 22). <strong>Shutdown safely:</strong> use Moonlight/Parsec/RustDesk Start → Shut down, OpenSSH over
+        Tailscale, or a separate Chat-ID-locked Python Telegram bot.
+      </p>
+    </div>
+
+    <div class="prose">
+      <h2>1. Power On: Outbound Hardware Wake (No Port Forwarding)</h2>
+      <p>
+        When a desktop enters S5 shutdown, OS scripts stop executing. An external ESP8266 board powered by a 5V USB
+        charger stays online on 2.4GHz Wi-Fi drawing less than 0.5W:
+      </p>
+      <ul>
+        <li>Polls <code>api.telegram.org</code> over pinned BearSSL TLS 1.2 — immune to CGNAT, Starlink, and 5G Home NAT.</li>
+        <li>Rejects any sender whose numeric <code>chat_id</code> does not match the owner configured in LittleFS.</li>
+        <li>Fires 3 bursts of 102-byte Magic Packets on UDP ports <code>9</code> and <code>7</code>, then checks TCP <code>445, 135, 3389, 22</code> via <code>/ping</code>.</li>
+      </ul>
+
+      <h2>2. Comparing 3 Safe Remote Shutdown Options</h2>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th>Shutdown Method</th>
+              <th>SSD / Data Safety</th>
+              <th>Setup Effort</th>
+              <th>Best For</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-esp"><strong>Shut down inside Moonlight / Parsec / RustDesk</strong></td>
+              <td class="col-esp"><span class="ok">Excellent</span></td>
+              <td class="col-esp">Zero extra setup</td>
+              <td class="col-esp">Remote gaming &amp; desktop sessions</td>
+            </tr>
+            <tr>
+              <td>Dedicated Python Telegram Bot (locked <code>CHAT_ID</code>)</td>
+              <td><span class="ok">High</span> (graceful OS)</td>
+              <td>5 minutes</td>
+              <td>One-tap shutdown without launching remote viewer</td>
+            </tr>
+            <tr>
+              <td>OpenSSH + Tailscale (<code>shutdown /s /t 10</code>)</td>
+              <td><span class="ok">Excellent</span></td>
+              <td>Moderate</td>
+              <td>Homelab servers, Linux rigs, CLI power users</td>
+            </tr>
+            <tr>
+              <td>Cutting power via Wi-Fi smart plug</td>
+              <td><span class="bad">Unsafe</span></td>
+              <td>Low</td>
+              <td>Not recommended (risks filesystem/SSD corruption)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>3. Optional Chat-ID-Locked Python Shutdown Script</h2>
+      <div class="alert alert-warn">
+        <strong>Avoid HTTP 409 conflicts:</strong> Create a <strong>second Bot Token</strong> via <code>@BotFather</code>
+        for the PC shutdown script. Never run two polling clients against the same Telegram token as your ESP8266.
+      </div>
+      <p>Install <code>pip install pyTelegramBotAPI</code>, export <code>SHUTDOWN_BOT_TOKEN</code> and <code>OWNER_CHAT_ID</code> in your environment, and run:</p>
+      <pre><code>import os
+import platform
+import telebot
+
+BOT_TOKEN = os.environ["SHUTDOWN_BOT_TOKEN"]
+ALLOWED_CHAT_ID = int(os.environ["OWNER_CHAT_ID"])
+bot = telebot.TeleBot(BOT_TOKEN)
+
+def authorized(msg):
+    return msg.chat.id == ALLOWED_CHAT_ID
+
+@bot.message_handler(commands=["shutdown"])
+def shutdown_pc(msg):
+    if not authorized(msg):
+        return
+    bot.reply_to(msg, "Graceful shutdown scheduled in 10s (/cancel to abort).")
+    if platform.system() == "Windows":
+        os.system("shutdown /s /t 10")
+    else:
+        os.system("sudo shutdown -h +0")
+
+@bot.message_handler(commands=["cancel"])
+def cancel_shutdown(msg):
+    if not authorized(msg):
+        return
+    if platform.system() == "Windows":
+        os.system("shutdown /a")
+    else:
+        os.system("sudo shutdown -c")
+    bot.reply_to(msg, "Shutdown cancelled.")
+
+bot.infinity_polling()</code></pre>
+
+      <h2>4. Check Your Network Before Building</h2>
+      <p>
+        Need to inspect your exact 102-byte Magic Packet or export a quick LAN <code>.bat</code>/PowerShell test script?
+        Open the <a href="/en/tools/wol-packet-generator/">Wake-on-LAN Magic Packet Generator</a>. If your PC ignores
+        shutdown wake packets, run the <a href="/en/tools/wol-troubleshooter/">interactive WOL Troubleshooter</a>.
+      </p>
+
+      <h2>FAQ</h2>
+      <div class="faq-inline">
+        {faqs.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+
+    <RelatedGuides lang="en" currentSlug="/en/guides/turn-on-and-off-pc-remotely-telegram/" />
+
+    <div class="cta-box">
+      <div>
+        <h3>Build the CGNAT-proof Telegram wake switch in 15 seconds</h3>
+        <p>Download the portable Windows flasher v{EN_SITE.version} (MIT) and grab any 4MB ESP8266 board.</p>
+      </div>
+      <div class="diy-start-actions">
+        <a href="/en/download/" class="btn btn-primary btn-lg">Download Tool v{EN_SITE.version}</a>
+        <a
+          href={EN_AFFILIATE_BY_ID.esp8266.amazonUrl}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          data-aff-id="en-esp8266-amazon"
+          class="btn btn-shopee btn-lg"
+        >
+          Check price on Amazon ↗
+        </a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

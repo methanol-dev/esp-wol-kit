@@ -8,6 +8,9 @@ const ROUTE_PAIRS = [
   { vi: "/download/", en: "/en/download/" },
   { vi: "/huong-dan/", en: "/en/guides/" },
   { vi: "/chinh-sach-bao-mat/", en: "/en/privacy/" },
+  { vi: "/cong-cu/", en: "/en/tools/" },
+  { vi: "/cong-cu/tao-goi-wol/", en: "/en/tools/wol-packet-generator/" },
+  { vi: "/cong-cu/chan-doan-loi-wol/", en: "/en/tools/wol-troubleshooter/" },
   {
     vi: "/huong-dan/wake-on-lan-cgnat-viettel-fpt-vnpt/",
     en: "/en/guides/wake-pc-behind-cgnat-starlink/",
@@ -23,6 +26,14 @@ const ROUTE_PAIRS = [
   {
     vi: "/huong-dan/bat-wake-on-lan-bios/",
     en: "/en/guides/wake-on-lan-bios-asus-msi-gigabyte-asrock/",
+  },
+  {
+    vi: "/huong-dan/bat-tat-may-tinh-tu-xa-qua-telegram/",
+    en: "/en/guides/turn-on-and-off-pc-remotely-telegram/",
+  },
+  {
+    vi: "/huong-dan/bat-wake-on-lan-laptop-ubuntu-linux/",
+    en: "/en/guides/wake-on-lan-ubuntu-linux-ethtool-systemd/",
   },
 ];
 

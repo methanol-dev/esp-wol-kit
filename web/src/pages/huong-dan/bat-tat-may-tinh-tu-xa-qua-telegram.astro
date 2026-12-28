@@ -1,0 +1,235 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import RelatedGuides from "../../components/RelatedGuides.astro";
+import { AFFILIATE_BY_ID, SITE } from "../../config/site";
+
+const faqs = [
+  {
+    q: "Có thể dùng chung đúng 1 Bot Telegram để vừa bật vừa tắt PC không?",
+    a: "Được, nhưng không nên chạy song song 2 chương trình cùng gọi getUpdates trên 1 Bot Token vì chúng sẽ tranh giành tin nhắn (conflict 409). Cách chuẩn là dùng ESP8266 với Bot bật máy riêng, còn lệnh tắt máy chạy qua nút Shutdown trong Moonlight/Parsec/RustDesk hoặc 1 Bot tắt máy riêng trên PC.",
+  },
+  {
+    q: "Tắt PC bằng lệnh shutdown /s /t 5 có làm hại ổ SSD hay mất dữ liệu không?",
+    a: "Không. Đó là lệnh tắt máy mềm chuẩn của Windows (tương đương bấm Start → Shut down), tự đóng ứng dụng và xả cache ổ đĩa sạch sẽ — an toàn hơn hẳn việc cắt điện đột ngột bằng ổ cắm thông minh.",
+  },
+  {
+    q: "Lệnh /ping của ESP-WOL-Kit biết PC đã tắt xong hay chưa bằng cách nào?",
+    a: "Firmware ESP-WOL-Kit v1.3.0 quét lần lượt các cổng TCP 445 (SMB), 135 (RPC), 3389 (RDP) và 22 (SSH) tới IP LAN của PC. Sau khi bạn gửi lệnh tắt máy 15–20 giây, bấm /ping nếu thấy báo chưa phản hồi nghĩa là máy đã tắt sạch.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Trang chủ", item: `${SITE.url}/` },
+      { "@type": "ListItem", position: 2, name: "Hướng dẫn", item: `${SITE.url}/huong-dan/` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "Bật tắt PC từ xa qua Telegram",
+        item: `${SITE.url}/huong-dan/bat-tat-may-tinh-tu-xa-qua-telegram/`,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "Cách bật và tắt máy tính từ xa qua Telegram an toàn (không sập nguồn nóng)",
+    description:
+      "Kết hợp ESP8266 đánh thức PC từ trạng thái 0W + 3 cách tắt máy mềm an toàn (Remote App, SSH, Telegram script) khóa đúng Chat ID không hại SSD.",
+    inLanguage: "vi-VN",
+    datePublished: "2026-12-28",
+    dateModified: "2026-12-28",
+    image: `${SITE.url}/og-cover.png`,
+    author: { "@type": "Organization", name: SITE.name },
+    publisher: { "@type": "Organization", name: SITE.name },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${SITE.url}/huong-dan/bat-tat-may-tinh-tu-xa-qua-telegram/`,
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Bật Tắt Máy Tính Từ Xa Qua Telegram An Toàn | ESP-WOL-Kit"
+  description="Kết hợp ESP8266 đánh thức PC từ trạng thái 0W + 3 cách tắt máy mềm an toàn (Remote App, SSH, script Telegram) khóa đúng Chat ID, không sập nguồn nóng."
+  canonicalPath="/huong-dan/bat-tat-may-tinh-tu-xa-qua-telegram/"
+  ogType="article"
+  publishedTime="2026-12-28"
+  modifiedTime="2026-12-28"
+  jsonLd={jsonLd}
+>
+  <article class="container article-wrap">
+    <div class="breadcrumb">
+      <a href="/">Trang chủ</a> <span>/</span>
+      <a href="/huong-dan/">Hướng dẫn</a> <span>/</span>
+      <span>Bật tắt PC qua Telegram</span>
+    </div>
+
+    <header class="article-header">
+      <p class="sec-kicker">DOC-11 // TELEGRAM &amp; TỰ ĐỘNG HÓA · 6 PHÚT ĐỌC</p>
+      <h1>Cách bật và tắt máy tính từ xa qua Telegram an toàn (không sập nguồn nóng)</h1>
+      <p class="article-lead">
+        Rất nhiều hướng dẫn trên mạng chỉ bạn dùng Python Bot để <strong>tắt máy</strong> qua Telegram nhưng quên mất
+        lúc PC đã tắt rồi thì Python cũng chết theo — không thể tự bật lại. Bài này ghép đủ <strong>vòng đời Bật + Hậu kiểm + Tắt mềm</strong>
+        an toàn tuyệt đối cho ổ SSD và nguồn PSU.
+      </p>
+    </header>
+
+    <div class="tldr-box">
+      <span class="tldr-kicker">TL;DR // KIẾN TRÚC CHUẨN</span>
+      <p>
+        <strong>Bật máy:</strong> dùng mạch ESP8266 (<code>&lt; 0.5W</code>) chạy ESP-WOL-Kit v{SITE.version} gửi Magic Packet
+        UDP 9/7 qua Telegram vượt CGNAT. <strong>Kiểm tra lên Win:</strong> bấm <code>/ping</code>. <strong>Tắt mềm:</strong>
+        bấm Shut down trong Moonlight/Parsec/RustDesk, chạy <code>shutdown /s /t 5</code> qua OpenSSH/Tailscale, hoặc dùng
+        script Python khóa cứng đúng <code>Chat ID</code> — tuyệt đối không ngắt điện đột ngột bằng ổ cắm WiFi.
+      </p>
+    </div>
+
+    <div class="prose">
+      <h2>1. Phần Bật máy (0W Standby → Online)</h2>
+      <p>
+        Khi PC đã tắt hẳn (trạng thái S5), không có phần mềm nào trên Windows hay Linux còn chạy để lắng nghe Internet.
+        Đặt một mạch ESP8266 4MB ăn điện củ sạc 5V bên ngoài:
+      </p>
+      <ul>
+        <li>Tự giữ kết nối <strong>Outbound TLS 1.2</strong> tới <code>api.telegram.org</code> — không cần mở port router, không dính CGNAT Viettel/FPT/VNPT.</li>
+        <li>Khóa cứng duy nhất <code>chat_id</code> số nguyên của chủ máy trong LittleFS.</li>
+        <li>Bấm nút <strong>Bật PC</strong> → bắn 3 burst Magic Packet (UDP 9 &amp; 7) → sau đó <code>/ping</code> tự quét cổng TCP <code>445, 135, 3389, 22</code> để báo máy đã vào hệ điều hành.</li>
+      </ul>
+
+      <h2>2. So sánh 3 cách Tắt máy mềm từ xa an toàn</h2>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th>Cách tắt máy</th>
+              <th>Độ an toàn dữ liệu</th>
+              <th>Độ phức tạp</th>
+              <th>Khuyên dùng cho</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-esp"><strong>Tắt ngay trong Parsec / Moonlight / RustDesk</strong></td>
+              <td class="col-esp"><span class="ok">Rất cao</span></td>
+              <td class="col-esp">Không cần cài thêm</td>
+              <td class="col-esp">Đa số người chơi game &amp; làm việc từ xa</td>
+            </tr>
+            <tr>
+              <td>Script Python Bot tắt máy riêng (khóa <code>CHAT_ID</code>)</td>
+              <td><span class="ok">Cao</span> (tắt mềm OS)</td>
+              <td>Trung bình (5 phút)</td>
+              <td>Muốn tắt nhanh bằng nút Telegram, không cần mở remote app</td>
+            </tr>
+            <tr>
+              <td>OpenSSH + Tailscale (<code>shutdown /s /t 5</code>)</td>
+              <td><span class="ok">Rất cao</span></td>
+              <td>Khá</td>
+              <td>Homelab, Linux server, dev đã quen SSH</td>
+            </tr>
+            <tr>
+              <td>Ngắt điện bằng ổ cắm WiFi thông minh</td>
+              <td><span class="bad">Rất nguy hiểm</span></td>
+              <td>Thấp</td>
+              <td>Không khuyên dùng (dễ lỗi Windows, corrupt SSD)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>3. Script Python tắt máy qua Telegram có khóa Chat ID (tránh xung đột)</h2>
+      <div class="alert alert-warn">
+        <strong>Quan trọng:</strong> Tạo <strong>1 Bot Token thứ hai</strong> trên <code>@BotFather</code> riêng cho script
+        tắt máy này. Không dùng chung Token với ESP8266 vì 2 thiết bị cùng gọi <code>getUpdates</code> sẽ gây lỗi HTTP 409 Conflict.
+      </div>
+      <p>Cài thư viện: <code>pip install pyTelegramBotAPI</code> rồi lưu file <code>pc_power_off.py</code>:</p>
+      <pre><code>import os
+import platform
+import telebot
+
+BOT_TOKEN = os.environ["SHUTDOWN_BOT_TOKEN"]
+ALLOWED_CHAT_ID = int(os.environ["OWNER_CHAT_ID"])
+bot = telebot.TeleBot(BOT_TOKEN)
+
+def authorized(msg):
+    return msg.chat.id == ALLOWED_CHAT_ID
+
+@bot.message_handler(commands=["shutdown"])
+def shutdown_pc(msg):
+    if not authorized(msg):
+        return
+    bot.reply_to(msg, "Đang tắt mềm PC sau 10 giây (gửi /cancel để hủy).")
+    if platform.system() == "Windows":
+        os.system("shutdown /s /t 10")
+    else:
+        os.system("sudo shutdown -h +0")
+
+@bot.message_handler(commands=["cancel"])
+def cancel_shutdown(msg):
+    if not authorized(msg):
+        return
+    if platform.system() == "Windows":
+        os.system("shutdown /a")
+    else:
+        os.system("sudo shutdown -c")
+    bot.reply_to(msg, "Đã hủy lệnh tắt máy.")
+
+bot.infinity_polling()</code></pre>
+      <p>
+        Đừng bao giờ commit <code>BOT_TOKEN</code> lên Git hoặc bỏ qua kiểm tra <code>ALLOWED_CHAT_ID</code> — nếu
+        không người lạ dò ra username bot có thể tắt ngang PC khi bạn đang làm việc.
+      </p>
+
+      <h2>4. Mẹo giữ lệnh <code>/ping</code> báo chính xác khi bật &amp; tắt</h2>
+      <p>
+        Gán cho PC một địa chỉ IP LAN cố định (DHCP Reservation) trên router để ESP8266 luôn kiểm tra đúng IP mục tiêu.
+        Xem hướng dẫn từng nhà mạng tại <a href="/huong-dan/cau-hinh-router-viettel-fpt-vnpt-wake-on-lan/">cấu hình modem Viettel, FPT, VNPT gán IP tĩnh Wake-on-LAN</a>
+        và công cụ kiểm tra nhanh tại <a href="/cong-cu/chan-doan-loi-wol/">Chẩn đoán lỗi Wake-on-LAN online</a>.
+      </p>
+
+      <h2>Câu hỏi thường gặp</h2>
+      <div class="faq-inline">
+        {faqs.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+
+    <RelatedGuides lang="vi" currentSlug="/huong-dan/bat-tat-may-tinh-tu-xa-qua-telegram/" />
+
+    <div class="cta-box">
+      <div>
+        <h3>Sẵn sàng dựng bộ bật máy 0W standby bằng ESP8266?</h3>
+        <p>Tải Tool Windows v{SITE.version} miễn phí để nạp firmware trong 15 giây — không cần Arduino IDE.</p>
+      </div>
+      <div class="diy-start-actions">
+        <a href="/download/" class="btn btn-primary btn-lg">Tải Tool v{SITE.version}</a>
+        <a
+          href={AFFILIATE_BY_ID.esp8266.shopeeUrl}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          data-aff-id="esp8266"
+          class="btn btn-shopee btn-lg"
+        >
+          Mua ESP8266 trên Shopee ↗
+        </a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

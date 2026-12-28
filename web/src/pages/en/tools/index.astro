@@ -1,0 +1,75 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { EN_AFFILIATE_BY_ID, EN_SITE, EN_TOOLS } from "../../../config/site-en";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: `${EN_SITE.url}/en/` },
+    { "@type": "ListItem", position: 2, name: "Tools", item: `${EN_SITE.url}/en/tools/` },
+  ],
+};
+---
+
+<BaseLayout
+  lang="en"
+  title="Free Wake-on-LAN Online Tools | ESP-WOL-Kit"
+  description="Free client-side Wake-on-LAN browser tools: generate 102-byte Magic Packets (.bat, PowerShell, Linux, ESP8266) and diagnose BIOS, Windows 11, or CGNAT issues."
+  canonicalPath="/en/tools/"
+  jsonLd={jsonLd}
+>
+  <section class="section">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="/en/">Home</a> <span>/</span> <span>Tools</span>
+      </div>
+
+      <header class="page-header">
+        <p class="sec-kicker">BROWSER UTILITIES // ZERO SERVER UPLOADS</p>
+        <h1>Free Wake-on-LAN Tools</h1>
+        <p class="sec-lead">
+          100% client-side — your MAC addresses and LAN subnets never leave your browser. Generate 102-byte Magic
+          Packets, export ready-to-run <code>.bat</code>/PowerShell/Linux scripts, or diagnose S5/CGNAT failures.
+        </p>
+      </header>
+
+      <div class="grid-2">
+        {EN_TOOLS.map((tool) => (
+          <a href={tool.slug} class="guide-card">
+            <div class="guide-meta">
+              <span class="guide-code">{tool.code}</span>
+              <span class="badge badge-info">{tool.category}</span>
+              <span>Client-side</span>
+            </div>
+            <h2>{tool.title}</h2>
+            <p>{tool.description}</p>
+            <span class="guide-more">{tool.ctaLabel}</span>
+          </a>
+        ))}
+      </div>
+
+      <div class="cta-box">
+        <div>
+          <h3>Need to wake your PC over 4G/5G behind CGNAT or Starlink?</h3>
+          <p>
+            LAN scripts only work on your local subnet. Pair an ESP8266 4MB board with our free Windows flasher to
+            wake your PC securely from anywhere via Telegram.
+          </p>
+        </div>
+        <div class="diy-start-actions">
+          <a href="/en/download/" class="btn btn-primary">Download Tool v{EN_SITE.version}</a>
+          <a
+            href={EN_AFFILIATE_BY_ID.esp8266.amazonUrl}
+            target="_blank"
+            rel="sponsored noopener noreferrer"
+            data-aff-id="en-esp8266-amazon"
+            class="btn btn-shopee"
+          >
+            Check price on Amazon ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,481 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { EN_SITE } from "../../../config/site-en";
+
+const faqs = [
+  {
+    q: "What is inside a 102-byte Wake-on-LAN Magic Packet?",
+    a: "Every standard Magic Packet starts with 6 bytes of 0xFF (FF FF FF FF FF FF) followed by the target NIC's 6-byte MAC address repeated 16 consecutive times (6 + 96 = 102 bytes). It is typically broadcast over UDP port 9 (or port 7).",
+  },
+  {
+    q: "Why do .bat and PowerShell WOL scripts fail over 4G/5G?",
+    a: "Magic Packets operate on your local Layer-2 LAN segment. Over cellular internet, CGNAT (Starlink, 5G Home Internet, fiber ISPs), blocked directed broadcasts, and router ARP timeouts prevent inbound UDP port 9 packets from reaching a shut-down PC.",
+  },
+  {
+    q: "Should I use UDP port 9 or port 7 and directed broadcast?",
+    a: "Start with UDP port 9 and your subnet's directed broadcast IP (such as 192.168.1.255 for /24). If your router drops directed broadcasts, fall back to 255.255.255.255 or UDP port 7.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${EN_SITE.url}/en/` },
+      { "@type": "ListItem", position: 2, name: "Tools", item: `${EN_SITE.url}/en/tools/` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "Magic Packet Generator",
+        item: `${EN_SITE.url}/en/tools/wol-packet-generator/`,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "Wake-on-LAN Magic Packet & Script Generator",
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any (Browser)",
+    url: `${EN_SITE.url}/en/tools/wol-packet-generator/`,
+    inLanguage: "en-US",
+    offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  lang="en"
+  title="Wake-on-LAN Magic Packet, .bat & Script Generator"
+  description="Free browser tool to validate MAC addresses, calculate subnet broadcast IPs, inspect 102-byte WOL Magic Packets, and export PowerShell, .bat & Linux scripts."
+  canonicalPath="/en/tools/wol-packet-generator/"
+  jsonLd={jsonLd}
+>
+  <section class="section">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="/en/">Home</a> <span>/</span>
+        <a href="/en/tools/">Tools</a> <span>/</span>
+        <span>Magic Packet Generator</span>
+      </div>
+
+      <header class="page-header">
+        <p class="sec-kicker">TOOL-01 // PACKET &amp; SCRIPT GENERATOR · 100% CLIENT-SIDE</p>
+        <h1>Wake-on-LAN Magic Packet, Subnet Broadcast &amp; Script Generator</h1>
+        <p class="sec-lead">
+          Paste any MAC format (colon, hyphen, bare, or Cisco dot notation) to validate it, compute your directed
+          broadcast IP, inspect and download the exact 102-byte <code>magic-packet.bin</code>, and generate ready-to-run
+          Windows <code>.bat</code>, PowerShell, Linux/macOS, or ESP8266 C++ code.
+        </p>
+      </header>
+
+      <div class="tool-grid" id="wolGenApp">
+        <div class="tool-panel">
+          <h2>1. Target Inputs</h2>
+
+          <div class="field-group">
+            <label class="field-label" for="macInput">
+              <span>Target Ethernet MAC</span>
+              <button type="button" class="tool-mini-btn" id="btnSampleMac">Load Sample</button>
+            </label>
+            <input
+              type="text"
+              id="macInput"
+              class="field-input"
+              value="70:85:C2:4A:19:EF"
+              placeholder="AA:BB:CC:DD:EE:FF"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <p class="field-msg ok" id="macStatus">Valid unicast Ethernet MAC.</p>
+          </div>
+
+          <div class="field-group">
+            <div class="field-row">
+              <div>
+                <label class="field-label" for="ipInput">PC IPv4 Address</label>
+                <input
+                  type="text"
+                  id="ipInput"
+                  class="field-input"
+                  value="192.168.1.100"
+                  placeholder="192.168.1.100"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+              <div>
+                <label class="field-label" for="cidrSelect">Subnet Mask / CIDR</label>
+                <select id="cidrSelect" class="field-select">
+                  <option value="24" selected>/24 (255.255.255.0)</option>
+                  <option value="23">/23 (255.255.254.0)</option>
+                  <option value="22">/22 (255.255.252.0)</option>
+                  <option value="25">/25 (255.255.255.128)</option>
+                  <option value="26">/26 (255.255.255.192)</option>
+                  <option value="28">/28 (255.255.255.240)</option>
+                  <option value="16">/16 (255.255.0.0)</option>
+                </select>
+              </div>
+            </div>
+            <p class="field-msg" id="ipStatus">Automatically computes your directed LAN broadcast IP.</p>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="portSelect">UDP Destination Port</label>
+            <select id="portSelect" class="field-select">
+              <option value="9" selected>UDP 9 (Standard default — recommended)</option>
+              <option value="7">UDP 7 (Echo / fallback)</option>
+            </select>
+          </div>
+
+          <div class="calc-stats" aria-live="polite">
+            <div class="calc-stat">
+              <div class="calc-stat-k">Directed Broadcast</div>
+              <div class="calc-stat-v highlight" id="statBroadcast">192.168.1.255</div>
+            </div>
+            <div class="calc-stat">
+              <div class="calc-stat-k">Network Address</div>
+              <div class="calc-stat-v" id="statNetwork">192.168.1.0</div>
+            </div>
+            <div class="calc-stat">
+              <div class="calc-stat-k">Usable Host Range</div>
+              <div class="calc-stat-v" id="statRange">192.168.1.1 – .254</div>
+            </div>
+            <div class="calc-stat">
+              <div class="calc-stat-k">Subnet Mask</div>
+              <div class="calc-stat-v" id="statMask">255.255.255.0</div>
+            </div>
+          </div>
+
+          <h3 style="margin-top:20px">Normalized MAC Formats</h3>
+          <table class="copy-table" aria-label="Normalized MAC formats">
+            <tbody>
+              <tr>
+                <th>Colon</th>
+                <td id="fmtColon">70:85:C2:4A:19:EF</td>
+                <td class="copy-act"><button type="button" class="tool-mini-btn" data-copy-target="fmtColon">Copy</button></td>
+              </tr>
+              <tr>
+                <th>Hyphen</th>
+                <td id="fmtHyphen">70-85-C2-4A-19-EF</td>
+                <td class="copy-act"><button type="button" class="tool-mini-btn" data-copy-target="fmtHyphen">Copy</button></td>
+              </tr>
+              <tr>
+                <th>Bare</th>
+                <td id="fmtBare">7085C24A19EF</td>
+                <td class="copy-act"><button type="button" class="tool-mini-btn" data-copy-target="fmtBare">Copy</button></td>
+              </tr>
+              <tr>
+                <th>Cisco</th>
+                <td id="fmtCisco">7085.c24a.19ef</td>
+                <td class="copy-act"><button type="button" class="tool-mini-btn" data-copy-target="fmtCisco">Copy</button></td>
+              </tr>
+              <tr>
+                <th>C / ESP8266</th>
+                <td id="fmtC">const uint8_t TARGET_MAC[6] = &#123; 0x70, 0x85, 0xC2, 0x4A, 0x19, 0xEF &#125;;</td>
+                <td class="copy-act"><button type="button" class="tool-mini-btn" data-copy-target="fmtC">Copy</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+          <div class="tool-panel">
+            <h2>2. Ready-to-Run Scripts (LAN)</h2>
+            <div class="tab-row" role="tablist" aria-label="Choose script type">
+              <button type="button" class="tab-btn active" data-script-tab="bat" role="tab" aria-selected="true">Windows .bat</button>
+              <button type="button" class="tab-btn" data-script-tab="ps1" role="tab" aria-selected="false">PowerShell</button>
+              <button type="button" class="tab-btn" data-script-tab="linux" role="tab" aria-selected="false">Linux / macOS</button>
+              <button type="button" class="tab-btn" data-script-tab="esp" role="tab" aria-selected="false">ESP8266 C++</button>
+            </div>
+
+            <div class="tool-code-wrap">
+              <pre><code id="scriptOutput"></code></pre>
+            </div>
+
+            <div class="copy-row">
+              <button type="button" class="btn btn-primary btn-sm" id="btnCopyScript">Copy script</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnDownloadScript">Download wake-pc.bat</button>
+            </div>
+          </div>
+
+          <div class="tool-panel tool-panel-dark">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+              <h2 style="margin:0">3. 102-Byte Magic Packet Hex Dump</h2>
+              <button type="button" class="tool-mini-btn" id="btnDownloadBin">Download magic-packet.bin</button>
+            </div>
+            <pre class="hex-dump" id="hexDump" aria-label="102-byte Magic Packet hex dump"></pre>
+            <p style="margin:10px 0 0;font-size:12px;color:#b8b4aa;font-family:var(--mono)">
+              <span class="hex-sync">■ 6-byte Sync (FF×6)</span> &nbsp;·&nbsp; <span class="hex-mac">■ 96-byte MAC × 16</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="prose" style="margin-top:34px;max-width:860px">
+        <h2>Still not waking up?</h2>
+        <p>
+          LAN packets only work when your Ethernet NIC keeps standby power and Windows Fast Startup is off. Run the
+          interactive <a href="/en/tools/wol-troubleshooter/">Wake-on-LAN Troubleshooter</a> or double-check your
+          motherboard tab in <a href="/en/guides/wake-on-lan-bios-asus-msi-gigabyte-asrock/">ASUS / MSI / Gigabyte / ASRock BIOS Setup</a>.
+        </p>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-inline">
+          {faqs.map((item) => (
+            <details class="faq-item">
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+
+      <div class="cta-box">
+        <div>
+          <h3>Need to wake your PC over 4G/5G behind CGNAT or Starlink?</h3>
+          <p>
+            Local scripts stop at your router boundary. Flash ESP-WOL-Kit v{EN_SITE.version} onto a 4MB ESP8266 in 15
+            seconds to trigger UDP 9/7 Magic Packets securely via Telegram.
+          </p>
+        </div>
+        <div class="diy-start-actions">
+          <a href="/en/download/" class="btn btn-primary">Download Tool v{EN_SITE.version}</a>
+          <a href="/en/guides/wake-pc-behind-cgnat-starlink/" class="btn btn-secondary">CGNAT Guide</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import {
+      buildEsp8266Snippet,
+      buildLinuxScript,
+      buildMagicPacketBytes,
+      buildPowerShellScript,
+      buildWindowsBat,
+      calcSubnet,
+      parseMac,
+    } from "../../../lib/wolTools";
+
+    type ScriptTab = "bat" | "ps1" | "linux" | "esp";
+
+    const macInput = document.getElementById("macInput") as HTMLInputElement | null;
+    const ipInput = document.getElementById("ipInput") as HTMLInputElement | null;
+    const cidrSelect = document.getElementById("cidrSelect") as HTMLSelectElement | null;
+    const portSelect = document.getElementById("portSelect") as HTMLSelectElement | null;
+    const macStatus = document.getElementById("macStatus");
+    const ipStatus = document.getElementById("ipStatus");
+    const scriptOutput = document.getElementById("scriptOutput");
+    const hexDump = document.getElementById("hexDump");
+    const btnDownloadScript = document.getElementById("btnDownloadScript") as HTMLButtonElement | null;
+    const btnCopyScript = document.getElementById("btnCopyScript") as HTMLButtonElement | null;
+    const btnDownloadBin = document.getElementById("btnDownloadBin") as HTMLButtonElement | null;
+    const btnSampleMac = document.getElementById("btnSampleMac") as HTMLButtonElement | null;
+
+    let activeTab: ScriptTab = "bat";
+    let lastBytes: Uint8Array | null = null;
+    let lastScriptText = "";
+
+    function setText(id: string, val: string) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+
+    function renderHex(pkt: Uint8Array) {
+      if (!hexDump) return;
+      hexDump.textContent = "";
+      for (let off = 0; off < pkt.length; off += 12) {
+        const offSpan = document.createElement("span");
+        offSpan.className = "hex-off";
+        offSpan.textContent = off.toString(16).padStart(4, "0").toUpperCase() + ": ";
+        hexDump.appendChild(offSpan);
+
+        const end = Math.min(off + 12, pkt.length);
+        for (let i = off; i < end; i++) {
+          const byteSpan = document.createElement("span");
+          byteSpan.className = i < 6 ? "hex-sync" : "hex-mac";
+          byteSpan.textContent = pkt[i].toString(16).toUpperCase().padStart(2, "0") + (i === end - 1 ? "" : " ");
+          hexDump.appendChild(byteSpan);
+        }
+        if (end < pkt.length) {
+          hexDump.appendChild(document.createTextNode("\n"));
+        }
+      }
+    }
+
+    function updateAll() {
+      if (!macInput || !ipInput || !cidrSelect || !portSelect || !macStatus || !ipStatus) return;
+
+      const mac = parseMac(macInput.value);
+      const sub = calcSubnet(ipInput.value, cidrSelect.value);
+      const port = Number(portSelect.value) === 7 ? 7 : 9;
+
+      if (!mac.ok) {
+        macInput.classList.add("is-error");
+        macStatus.className = "field-msg error";
+        if (mac.error === "empty") macStatus.textContent = "Enter a 12-hex-digit MAC address.";
+        else if (mac.error === "invalid_chars") macStatus.textContent = "Invalid characters (allowed: 0-9, A-F, :, -, .).";
+        else macStatus.textContent = "Wrong MAC length (expected exactly 12 hex digits / 6 bytes).";
+      } else {
+        macInput.classList.remove("is-error");
+        if (mac.isBroadcast) {
+          macStatus.className = "field-msg warn";
+          macStatus.textContent = "Warning: FF:FF:FF:FF:FF:FF is the broadcast address, not a NIC MAC.";
+        } else if (mac.isMulticast) {
+          macStatus.className = "field-msg warn";
+          macStatus.textContent = "Note: Multicast bit is set on the first byte — double-check your adapter MAC.";
+        } else {
+          macStatus.className = "field-msg ok";
+          macStatus.textContent = "Valid unicast Ethernet MAC.";
+        }
+      }
+
+      if (!sub.ok) {
+        ipInput.classList.add("is-error");
+        ipStatus.className = "field-msg error";
+        ipStatus.textContent = "Enter a valid IPv4 address (e.g. 192.168.1.100).";
+      } else {
+        ipInput.classList.remove("is-error");
+        ipStatus.className = "field-msg";
+        ipStatus.textContent = `Target broadcast ${sub.broadcast} over UDP:${port} (${sub.hostCount} usable hosts).`;
+        setText("statBroadcast", sub.broadcast);
+        setText("statNetwork", sub.network);
+        setText("statRange", `${sub.firstHost} – ${sub.lastHost}`);
+        setText("statMask", sub.mask);
+      }
+
+      if (!mac.ok) {
+        lastBytes = null;
+        lastScriptText = "";
+        if (scriptOutput) scriptOutput.textContent = "# Enter a valid MAC address to generate scripts.";
+        if (hexDump) hexDump.textContent = "Waiting for valid MAC address...";
+        return;
+      }
+
+      setText("fmtColon", mac.colon);
+      setText("fmtHyphen", mac.hyphen);
+      setText("fmtBare", mac.bare);
+      setText("fmtCisco", mac.cisco);
+      setText("fmtC", mac.cArray);
+
+      const pkt = buildMagicPacketBytes(mac.bytes);
+      lastBytes = pkt;
+      renderHex(pkt);
+
+      const bcast = sub.ok ? sub.broadcast : "255.255.255.255";
+      if (activeTab === "bat") {
+        lastScriptText = buildWindowsBat(mac.colon, bcast, port);
+        if (btnDownloadScript) btnDownloadScript.textContent = "Download wake-pc.bat";
+      } else if (activeTab === "ps1") {
+        lastScriptText = buildPowerShellScript(mac.colon, bcast, port);
+        if (btnDownloadScript) btnDownloadScript.textContent = "Download wake-pc.ps1";
+      } else if (activeTab === "linux") {
+        lastScriptText = buildLinuxScript(mac.colon, bcast, port);
+        if (btnDownloadScript) btnDownloadScript.textContent = "Download wake-pc.sh";
+      } else {
+        lastScriptText = buildEsp8266Snippet(mac.bytes, bcast, port);
+        if (btnDownloadScript) btnDownloadScript.textContent = "Download .ino snippet";
+      }
+      if (scriptOutput) scriptOutput.textContent = lastScriptText;
+    }
+
+    function flashBtn(btn: HTMLButtonElement | null, tempLabel: string) {
+      if (!btn) return;
+      const orig = btn.textContent || "";
+      btn.textContent = tempLabel;
+      setTimeout(() => {
+        btn.textContent = orig;
+      }, 1400);
+    }
+
+    function triggerDownload(blob: Blob, filename: string) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    document.querySelectorAll<HTMLButtonElement>("[data-script-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = btn.dataset.scriptTab as ScriptTab;
+        if (!next) return;
+        activeTab = next;
+        document.querySelectorAll<HTMLButtonElement>("[data-script-tab]").forEach((b) => {
+          const isAct = b === btn;
+          b.classList.toggle("active", isAct);
+          b.setAttribute("aria-selected", String(isAct));
+        });
+        updateAll();
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>("[data-copy-target]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const id = btn.dataset.copyTarget;
+        const target = id ? document.getElementById(id) : null;
+        if (!target?.textContent) return;
+        try {
+          await navigator.clipboard.writeText(target.textContent);
+          flashBtn(btn, "Copied");
+        } catch {
+          flashBtn(btn, "Copy failed");
+        }
+      });
+    });
+
+    btnCopyScript?.addEventListener("click", async () => {
+      if (!lastScriptText) return;
+      try {
+        await navigator.clipboard.writeText(lastScriptText);
+        flashBtn(btnCopyScript, "Copied!");
+      } catch {
+        flashBtn(btnCopyScript, "Copy failed");
+      }
+    });
+
+    btnDownloadScript?.addEventListener("click", () => {
+      if (!lastScriptText) return;
+      const extMap: Record<ScriptTab, string> = {
+        bat: "wake-pc.bat",
+        ps1: "wake-pc.ps1",
+        linux: "wake-pc.sh",
+        esp: "esp8266-wol-snippet.ino",
+      };
+      triggerDownload(new Blob([lastScriptText], { type: "text/plain;charset=utf-8" }), extMap[activeTab]);
+    });
+
+    btnDownloadBin?.addEventListener("click", () => {
+      if (!lastBytes) return;
+      triggerDownload(
+        new Blob([lastBytes.buffer as ArrayBuffer], { type: "application/octet-stream" }),
+        "magic-packet.bin"
+      );
+    });
+
+    btnSampleMac?.addEventListener("click", () => {
+      if (macInput) {
+        macInput.value = "70:85:C2:4A:19:EF";
+        updateAll();
+      }
+    });
+
+    [macInput, ipInput].forEach((el) => el?.addEventListener("input", updateAll));
+    [cidrSelect, portSelect].forEach((el) => el?.addEventListener("change", updateAll));
+    updateAll();
+  </script>
+</BaseLayout>

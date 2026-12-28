@@ -252,6 +252,69 @@ export const EN_GUIDES: EnGuideItem[] = [
     readingTime: "5 min read",
     updatedAt: "2026-12-26",
   },
+  {
+    code: "DOC-05",
+    slug: "/en/guides/turn-on-and-off-pc-remotely-telegram/",
+    title: "Turn On and Off Your PC Remotely via Telegram (Safe Shutdown + Wake)",
+    description:
+      "Pair ESP-WOL-Kit hardware wake (0W standby, CGNAT-proof) with safe remote shutdown via Moonlight/Parsec, OpenSSH, or a Chat-ID-locked Telegram script.",
+    category: "Telegram & Automation",
+    readingTime: "6 min read",
+    updatedAt: "2026-12-28",
+  },
+  {
+    code: "DOC-06",
+    slug: "/en/guides/wake-on-lan-ubuntu-linux-ethtool-systemd/",
+    title: "Ubuntu & Linux Wake-on-LAN Persistent After Reboot (Netplan, nmcli, systemd)",
+    description:
+      "Keep ethtool Wake-on-LAN enabled across reboots on Ubuntu, Debian, and Proxmox VE (vmbr0 bridge tip), plus Telegram /ping SSH port 22 checks.",
+    category: "Linux & Proxmox",
+    readingTime: "6 min read",
+    updatedAt: "2026-12-28",
+  },
+  {
+    code: "DOC-07",
+    slug: "/en/guides/esp8266-wake-on-lan-telegram-wiring-code/",
+    title: "ESP8266 Wake-on-LAN via Telegram: Wiring, BearSSL TLS & Rust Flasher",
+    description:
+      "Build a zero-soldering Wemos D1 Mini or NodeMCU Telegram WOL bridge using 5V USB power, pinned BearSSL TLS 1.2, LittleFS atomic saves, and UDP 9/7 bursts.",
+    category: "Hardware & Firmware",
+    readingTime: "7 min read",
+    updatedAt: "2026-12-28",
+  },
+];
+
+export interface EnToolItem {
+  code: string;
+  slug: string;
+  title: string;
+  shortTitle: string;
+  description: string;
+  category: string;
+  ctaLabel: string;
+}
+
+export const EN_TOOLS: EnToolItem[] = [
+  {
+    code: "TOOL-01",
+    slug: "/en/tools/wol-packet-generator/",
+    title: "Wake-on-LAN Magic Packet, Subnet Broadcast & Script Generator",
+    shortTitle: "Magic Packet Generator",
+    description:
+      "Validate MAC formats, compute CIDR directed broadcast IPs, inspect the 102-byte hex packet, and download .bat, PowerShell, Linux, or ESP8266 scripts.",
+    category: "Packet & Scripts",
+    ctaLabel: "Open generator →",
+  },
+  {
+    code: "TOOL-02",
+    slug: "/en/tools/wol-troubleshooter/",
+    title: "Interactive Wake-on-LAN Troubleshooter (BIOS / Windows / CGNAT / Linux)",
+    shortTitle: "WOL Troubleshooter",
+    description:
+      "Pick your symptom, OS, motherboard brand, and ISP type to pinpoint Fast Startup, ErP Ready, or CGNAT failures and copy a tailored diagnostic command.",
+    category: "Diagnostics",
+    ctaLabel: "Run wizard →",
+  },
 ];
 
 export interface RoutePair {
@@ -264,6 +327,9 @@ export const ROUTE_PAIRS: RoutePair[] = [
   { vi: "/download/", en: "/en/download/" },
   { vi: "/huong-dan/", en: "/en/guides/" },
   { vi: "/chinh-sach-bao-mat/", en: "/en/privacy/" },
+  { vi: "/cong-cu/", en: "/en/tools/" },
+  { vi: "/cong-cu/tao-goi-wol/", en: "/en/tools/wol-packet-generator/" },
+  { vi: "/cong-cu/chan-doan-loi-wol/", en: "/en/tools/wol-troubleshooter/" },
   {
     vi: "/huong-dan/wake-on-lan-cgnat-viettel-fpt-vnpt/",
     en: "/en/guides/wake-pc-behind-cgnat-starlink/",
@@ -279,5 +345,13 @@ export const ROUTE_PAIRS: RoutePair[] = [
   {
     vi: "/huong-dan/bat-wake-on-lan-bios/",
     en: "/en/guides/wake-on-lan-bios-asus-msi-gigabyte-asrock/",
+  },
+  {
+    vi: "/huong-dan/bat-tat-may-tinh-tu-xa-qua-telegram/",
+    en: "/en/guides/turn-on-and-off-pc-remotely-telegram/",
+  },
+  {
+    vi: "/huong-dan/bat-wake-on-lan-laptop-ubuntu-linux/",
+    en: "/en/guides/wake-on-lan-ubuntu-linux-ethtool-systemd/",
   },
 ];

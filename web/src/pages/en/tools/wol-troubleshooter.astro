@@ -1,0 +1,371 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { EN_SITE } from "../../../config/site-en";
+
+const faqs = [
+  {
+    q: "Why does Wake-on-LAN work right after shutdown, then fail 15 minutes later?",
+    a: "Your router likely flushed its ARP cache entry (IP-to-MAC mapping) or Energy Efficient Ethernet put the port into deep sleep. WAN port forwarding to an IP breaks once ARP expires; Layer-2 LAN broadcast from an ESP8266 avoids that.",
+  },
+  {
+    q: "How do I check if Windows 11 Fast Startup is still enabled?",
+    a: "Run (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power').HiberbootEnabled in PowerShell. If it prints 1, Fast Startup is active and should be disabled for reliable S5 shutdown Wake-on-LAN.",
+  },
+  {
+    q: "Can a desktop connected only over Wi-Fi wake from full S5 shutdown?",
+    a: "Rarely. Most desktop PCIe/USB Wi-Fi adapters lose power completely in S5 shutdown. Run Ethernet if possible, or use a physical PWR_SW card (PCIe Tuya) / smart plug as a fallback.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${EN_SITE.url}/en/` },
+      { "@type": "ListItem", position: 2, name: "Tools", item: `${EN_SITE.url}/en/tools/` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "WOL Troubleshooter",
+        item: `${EN_SITE.url}/en/tools/wol-troubleshooter/`,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "Interactive Wake-on-LAN Troubleshooter",
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any (Browser)",
+    url: `${EN_SITE.url}/en/tools/wol-troubleshooter/`,
+    inLanguage: "en-US",
+    offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  lang="en"
+  title="Wake-on-LAN Troubleshooter & Fix Wizard | ESP-WOL-Kit"
+  description="Interactive Wake-on-LAN diagnostic tool: pinpoint Windows 11 Fast Startup, BIOS ErP Ready, CGNAT, or Linux ethtool issues and copy a custom check script."
+  canonicalPath="/en/tools/wol-troubleshooter/"
+  jsonLd={jsonLd}
+>
+  <section class="section">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="/en/">Home</a> <span>/</span>
+        <a href="/en/tools/">Tools</a> <span>/</span>
+        <span>WOL Troubleshooter</span>
+      </div>
+
+      <header class="page-header">
+        <p class="sec-kicker">TOOL-02 // INTERACTIVE DIAGNOSTICS · 10-SECOND TRIAGE</p>
+        <h1>Wake-on-LAN Troubleshooter &amp; Fix Wizard</h1>
+        <p class="sec-lead">
+          Select your exact symptom, operating system, motherboard brand, and ISP setup to pinpoint the root cause,
+          see the matching UEFI menu path, and copy a tailored PowerShell or <code>ethtool</code> diagnostic command.
+        </p>
+      </header>
+
+      <div class="tool-grid" id="wolDiagApp">
+        <div class="tool-panel">
+          <h2>1. Describe your setup</h2>
+
+          <div class="field-group">
+            <span class="field-label">Symptom</span>
+            <div class="option-pills" data-group="symptom">
+              <button type="button" class="pill-btn active" data-val="s5">Fails after full Shutdown (S5)</button>
+              <button type="button" class="pill-btn" data-val="wan">Works on LAN, fails over 4G/Internet</button>
+              <button type="button" class="pill-btn" data-val="lan">Never wakes on LAN (LED dark)</button>
+              <button type="button" class="pill-btn" data-val="arp">Works for 5–15 min, then stops</button>
+              <button type="button" class="pill-btn" data-val="com">ESP8266 COM port missing</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Operating System</span>
+            <div class="option-pills" data-group="os">
+              <button type="button" class="pill-btn active" data-val="win">Windows 11 / 10</button>
+              <button type="button" class="pill-btn" data-val="linux">Ubuntu / Debian Linux</button>
+              <button type="button" class="pill-btn" data-val="proxmox">Proxmox / Server</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Motherboard / System</span>
+            <div class="option-pills" data-group="brand">
+              <button type="button" class="pill-btn active" data-val="asus">ASUS</button>
+              <button type="button" class="pill-btn" data-val="msi">MSI</button>
+              <button type="button" class="pill-btn" data-val="gigabyte">Gigabyte / AORUS</button>
+              <button type="button" class="pill-btn" data-val="asrock">ASRock</button>
+              <button type="button" class="pill-btn" data-val="laptop">Laptop (Dell/HP/Lenovo)</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Network / ISP</span>
+            <div class="option-pills" data-group="net">
+              <button type="button" class="pill-btn active" data-val="starlink">Starlink / 5G Home (CGNAT)</button>
+              <button type="button" class="pill-btn" data-val="cgnat">Fiber CGNAT (100.64.x.x)</button>
+              <button type="button" class="pill-btn" data-val="public">Public IP / Standard Router</button>
+              <button type="button" class="pill-btn" data-val="wifi">Wi-Fi Only (no Ethernet)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="diag-result sev-critical" id="diagCard" aria-live="polite">
+          <span class="diag-badge" id="diagBadge">HIGH // PRIMARY CAUSE</span>
+          <h2 id="diagTitle" style="margin:0 0 8px;font-size:19px"></h2>
+          <p id="diagSummary" style="margin:0;color:var(--ink-soft);font-size:14.2px"></p>
+
+          <div class="diag-bios-box" id="diagBios"></div>
+
+          <h3 style="margin:14px 0 6px;font-size:14.5px">Ordered fix checklist</h3>
+          <ol class="diag-steps" id="diagSteps"></ol>
+
+          <h3 style="margin:14px 0 6px;font-size:14.5px">Diagnostic command</h3>
+          <pre style="margin:0"><code id="diagCmd"></code></pre>
+          <div class="copy-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btnCopyDiagCmd">Copy command</button>
+            <a id="diagGuideLink" href="/en/guides/fix-windows-11-wake-on-lan-fast-startup/" class="btn btn-secondary btn-sm">Open matching guide →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="prose" style="margin-top:34px;max-width:860px">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-inline">
+          {faqs.map((item) => (
+            <details class="faq-item">
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+
+      <div class="cta-box">
+        <div>
+          <h3>Want a 1-click Windows 11 Fast Startup &amp; Magic Packet fix?</h3>
+          <p>
+            Our free portable <strong>ESP-WOL-Flasher v{EN_SITE.version}</strong> includes a 1-click Windows WOL checker
+            &amp; fixer (UAC requested only when applying changes) — even without an ESP8266.
+          </p>
+        </div>
+        <div class="diy-start-actions">
+          <a href="/en/download/" class="btn btn-primary">Download Tool v{EN_SITE.version}</a>
+          <a href="/en/tools/wol-packet-generator/" class="btn btn-secondary">Magic Packet Generator</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const state = {
+      symptom: "s5",
+      os: "win",
+      brand: "asus",
+      net: "starlink",
+    };
+
+    const BIOS_MAP: Record<string, string> = {
+      asus: "ASUS (F7 Advanced): Advanced → APM Configuration → ErP Ready = Disabled & Power On By PCI-E = Enabled (F10 save).",
+      msi: "MSI (F7 Advanced): Power Management Setup → ErP Ready = Disabled · Wake Up Event Setup → Resume By PCI-E Device = Enabled.",
+      gigabyte: "Gigabyte (F2 Advanced): Platform Power → ErP = Disabled · IO Ports → Wake on LAN Enable = Enabled.",
+      asrock: "ASRock (F6 Advanced): Chipset Configuration → Deep Sleep = Disabled · ACPI Configuration → PCIE Devices Power On = Enabled.",
+      laptop: "Laptop (Dell/HP/Lenovo/ASUS): Enable Wake on LAN in BIOS Power Management, keep AC power plugged in, and use wired Ethernet or a WOL-capable dock.",
+    };
+
+    const CMD_MAP: Record<string, string> = {
+      win: "powershell -NoProfile -Command \"Write-Host 'FastStartup:' (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power').HiberbootEnabled; Get-NetAdapter -Physical | Where-Object {$_.Status -eq 'Up'} | Select-Object Name,MacAddress,LinkSpeed; Get-NetAdapterAdvancedProperty -Name '*Ethernet*' -DisplayName '*Magic*','*Energy*','*Wake*' -ErrorAction SilentlyContinue | Format-Table Name,DisplayName,DisplayValue\"",
+      linux: "ip -br link; sudo ethtool $(ip route show default | awk '/default/ {print $5}') | grep -iE 'wake-on|link detected'",
+      proxmox: "cat /etc/network/interfaces | grep -E 'iface|bridge-ports'; sudo ethtool $(ip -o link show | awk -F': ' '/enp|eth|eno/{print $2; exit}') | grep -iE 'wake-on|link'",
+    };
+
+    const card = document.getElementById("diagCard");
+    const badge = document.getElementById("diagBadge");
+    const title = document.getElementById("diagTitle");
+    const summary = document.getElementById("diagSummary");
+    const biosBox = document.getElementById("diagBios");
+    const stepsEl = document.getElementById("diagSteps");
+    const cmdEl = document.getElementById("diagCmd");
+    const guideLink = document.getElementById("diagGuideLink") as HTMLAnchorElement | null;
+    const copyBtn = document.getElementById("btnCopyDiagCmd") as HTMLButtonElement | null;
+
+    function render() {
+      if (!card || !badge || !title || !summary || !biosBox || !stepsEl || !cmdEl || !guideLink) return;
+
+      let sev = "sev-critical";
+      let bTxt = "HIGH // PRIMARY CAUSE";
+      let tTxt = "";
+      let sTxt = "";
+      let steps: string[] = [];
+      let href = "/en/guides/fix-windows-11-wake-on-lan-fast-startup/";
+      let linkTxt = "Open Windows 11 checklist →";
+
+      if (state.net === "wifi" && state.symptom !== "com") {
+        sev = "sev-warn";
+        bTxt = "HARDWARE LIMIT // WI-FI ONLY";
+        tTxt = "Wi-Fi-only desktops almost never listen for Magic Packets in S5 shutdown";
+        sTxt = "Most desktop PCIe/USB wireless adapters power down completely when shut off. BIOS Wake-on-LAN usually applies strictly to wired RJ45 Ethernet.";
+        steps = [
+          "Run wired Ethernet from a router, switch, or mesh satellite node if you want reliable S5 Wake-on-LAN.",
+          "If Ethernet is impossible, consider a PCIe Tuya PWR_SW switch card or a Wi-Fi smart plug as fallback.",
+          "Laptops supporting WoWLAN typically wake from Sleep (S3), not full S5 shutdown.",
+        ];
+        href = "/en/guides/esp8266-wake-on-lan-telegram-wiring-code/";
+        linkTxt = "Read hardware requirements →";
+      } else if (state.symptom === "com") {
+        sev = "sev-warn";
+        bTxt = "HARDWARE // USB SERIAL";
+        tTxt = "Charge-only USB cable or missing CH340 / CP2102 serial driver";
+        sTxt = "Over 80% of missing COM port reports come from 2-wire charge-only USB cables bundled with earbuds or desk fans, lacking D+/D- data lines.";
+        steps = [
+          "Swap to a verified 4-wire phone data sync cable (USB-C or Micro-USB matching your board).",
+          "Inspect Device Manager → Ports (COM & LPT) for yellow warning icons.",
+          "Install the CH340 or Silicon Labs CP2102 Windows driver matching the IC beside the USB port.",
+          "Confirm your board is a 4MB ESP8266 dev board (not a bare ESP-01 1MB module).",
+        ];
+        href = "/en/guides/esp8266-wake-on-lan-telegram-wiring-code/";
+        linkTxt = "Check supported ESP8266 boards →";
+      } else if (state.symptom === "wan") {
+        sev = "sev-critical";
+        bTxt = "NETWORK // CGNAT & PORT BLOCK";
+        tTxt =
+          state.net === "public"
+            ? "Router blocks directed broadcast or flushes ARP after PC shutdown"
+            : "ISP CGNAT (100.64.x.x / Starlink / 5G Home) drops inbound UDP port 9 packets";
+        sTxt =
+          state.net === "public"
+            ? "Even with a public IPv4 address, consumer routers commonly block WAN-to-LAN directed broadcasts (192.168.1.255) and drop expired ARP entries."
+            : "CGNAT shares one public IPv4 across many customers, so port forwarding and DDNS are blocked upstream at the ISP before reaching your router.";
+        steps = [
+          "Compare your router WAN IPv4 against ifconfig.me — a 100.64.0.0/10 address or mismatch confirms CGNAT.",
+          "Reserve a static DHCP LAN IP for your PC so Telegram /ping probes reliably target your machine.",
+          "Switch to an outbound TLS bridge (ESP8266 + Telegram Bot) so no inbound ports or DDNS are needed.",
+        ];
+        href = "/en/guides/wake-pc-behind-cgnat-starlink/";
+        linkTxt = "Open CGNAT & Starlink guide →";
+      } else if (state.symptom === "arp") {
+        sev = "sev-warn";
+        bTxt = "ROUTER // ARP TIMEOUT & EEE";
+        tTxt = "Router ARP cache expires or Energy Efficient Ethernet sleeps the port";
+        sTxt = "Immediately after shutdown the router still caches your PC's IP↔MAC mapping; 5–15 minutes later it expires, or Green Ethernet throttles/sleeps the link.";
+        steps = [
+          "Set a static DHCP lease for your PC in your router admin panel.",
+          "Disable Energy Efficient Ethernet / Green Ethernet / Power Saving Mode in NIC properties (or ethtool).",
+          "Send Layer-2 Magic Packet broadcasts locally on UDP 9 & 7 using an ESP8266 bridge so you never rely on WAN ARP lookups.",
+        ];
+        href = "/en/tools/wol-packet-generator/";
+        linkTxt = "Generate directed broadcast script →";
+      } else if (state.symptom === "lan") {
+        sev = "sev-critical";
+        bTxt = "HARDWARE // NO +5VSB STANDBY";
+        tTxt = "Ethernet port loses standby power in S5 shutdown (ErP Ready / Deep Sleep)";
+        sTxt = "If both RJ45 LEDs go completely dark after shutdown, the NIC is unpowered and cannot listen for any Magic Packet.";
+        steps = [
+          "Confirm your PSU rear rocker switch stays ON and your power strip stays energized.",
+          "Disable ErP Ready / Deep Sleep and enable Power On By PCI-E in UEFI BIOS (see vendor path above).",
+          "Verify you are targeting the physical Ethernet MAC (skip VMware, Hyper-V, Tailscale, WireGuard adapters).",
+          "Disable BIOS Ultra Fast Boot while testing, then shut down and confirm an RJ45 LED stays lit.",
+        ];
+        href = "/en/guides/wake-on-lan-bios-asus-msi-gigabyte-asrock/";
+        linkTxt = "Open BIOS brand guide →";
+      } else {
+        sev = "sev-critical";
+        bTxt = state.os === "win" ? "WINDOWS // FAST STARTUP (S4)" : "LINUX // ETHTOOL NOT PERSISTED";
+        tTxt =
+          state.os === "win"
+            ? "Windows 11/10 Fast Startup leaves the NIC locked after Shutdown"
+            : "ethtool Wake-on flag resets to d (disabled) after reboot";
+        sTxt =
+          state.os === "win"
+            ? "Roughly 90% of desktops that wake from Sleep but fail after Shutdown still have Fast Startup (hybrid S4) enabled or Magic Packet disabled."
+            : "Ubuntu, Debian, and Proxmox often reset NIC Wake-on-LAN to disabled on boot unless persisted in Netplan, nmcli, or a systemd unit.";
+        steps =
+          state.os === "win"
+            ? [
+                "Disable Turn on fast startup (HiberbootEnabled = 0) — or click the 1-click helper in ESP-WOL-Flasher.",
+                "Device Manager → Ethernet adapter → Advanced: enable Wake on Magic Packet, disable Energy Efficient Ethernet.",
+                "Power Management tab: check Allow this device to wake the computer + Only allow a magic packet.",
+                "Confirm ErP Ready / Deep Sleep is Disabled in BIOS (path above), then shut down and test.",
+              ]
+            : [
+                "Run ethtool on your physical NIC and verify Wake-on shows g (MagicPacket).",
+                "Persist wol g across reboots via Netplan (wakeonlan: true), nmcli, or a systemd oneshot unit.",
+                "On Proxmox VE, configure Wake-on-LAN on the physical interface (e.g., enp3s0), NOT vmbr0.",
+                "Verify ErP Ready / Deep Sleep is Disabled in UEFI BIOS.",
+              ];
+        href =
+          state.os === "win"
+            ? "/en/guides/fix-windows-11-wake-on-lan-fast-startup/"
+            : "/en/guides/wake-on-lan-ubuntu-linux-ethtool-systemd/";
+        linkTxt =
+          state.os === "win"
+            ? "Open Windows 11 fix guide →"
+            : "Open Ubuntu & Proxmox WOL guide →";
+      }
+
+      card.className = `diag-result ${sev}`;
+      badge.textContent = bTxt;
+      title.textContent = tTxt;
+      summary.textContent = sTxt;
+      biosBox.innerHTML = "";
+      const bStrong = document.createElement("strong");
+      bStrong.textContent = "BIOS path: ";
+      biosBox.appendChild(bStrong);
+      biosBox.appendChild(document.createTextNode(BIOS_MAP[state.brand] || BIOS_MAP.asus));
+
+      stepsEl.innerHTML = "";
+      for (const s of steps) {
+        const li = document.createElement("li");
+        li.textContent = s;
+        stepsEl.appendChild(li);
+      }
+      cmdEl.textContent = CMD_MAP[state.os] || CMD_MAP.win;
+      guideLink.href = href;
+      guideLink.textContent = linkTxt;
+    }
+
+    document.querySelectorAll<HTMLElement>("[data-group]").forEach((groupEl) => {
+      const key = groupEl.dataset.group as keyof typeof state;
+      groupEl.querySelectorAll<HTMLButtonElement>(".pill-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.val;
+          if (!val || !key) return;
+          state[key] = val;
+          groupEl.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          render();
+        });
+      });
+    });
+
+    copyBtn?.addEventListener("click", async () => {
+      if (!cmdEl?.textContent) return;
+      const orig = copyBtn.textContent || "Copy command";
+      try {
+        await navigator.clipboard.writeText(cmdEl.textContent);
+        copyBtn.textContent = "Copied!";
+      } catch {
+        copyBtn.textContent = "Copy failed";
+      }
+      setTimeout(() => {
+        copyBtn.textContent = orig;
+      }, 1400);
+    });
+
+    render();
+  </script>
+</BaseLayout>

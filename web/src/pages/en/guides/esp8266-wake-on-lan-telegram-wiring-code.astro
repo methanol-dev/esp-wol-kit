@@ -1,0 +1,200 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import RelatedGuides from "../../../components/RelatedGuides.astro";
+import { EN_AFFILIATE_BY_ID, EN_SITE } from "../../../config/site-en";
+
+const faqs = [
+  {
+    q: "Do I need to solder pins or wire the ESP8266 to my motherboard PWR_SW header?",
+    a: "No. ESP-WOL-Kit only uses USB 5V power outside your PC case. It wakes your machine via standard Ethernet Magic Packets on UDP ports 9 and 7 — zero soldering and zero motherboard tampering.",
+  },
+  {
+    q: "Why does the ESP-01 module fail with this firmware?",
+    a: "Standard ESP-01 boards only ship with 1MB Flash and lack an onboard USB-to-serial chip. BearSSL TLS 1.2 + LittleFS requires a 4MB Flash board like Wemos D1 Mini (USB-C preferred) or NodeMCU v2/v3.",
+  },
+  {
+    q: "Why does the ESP8266 need NTP sync before connecting to api.telegram.org?",
+    a: "BearSSL validates the TLS certificate expiration window against real wall-clock time. The firmware waits for NTP sync (>= 1756382400) before performing the TLS handshake so pinned Root CA validation succeeds reliably.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${EN_SITE.url}/en/` },
+      { "@type": "ListItem", position: 2, name: "Guides", item: `${EN_SITE.url}/en/guides/` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "ESP8266 Telegram WOL Wiring & Code",
+        item: `${EN_SITE.url}/en/guides/esp8266-wake-on-lan-telegram-wiring-code/`,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "ESP8266 Wake-on-LAN via Telegram: Wiring, BearSSL TLS & Rust Flasher",
+    description:
+      "Build a zero-soldering Wemos D1 Mini or NodeMCU Telegram WOL bridge using 5V USB power, pinned BearSSL TLS 1.2, LittleFS atomic saves, and UDP 9/7 bursts.",
+    inLanguage: "en-US",
+    datePublished: "2026-12-28",
+    dateModified: "2026-12-28",
+    image: `${EN_SITE.url}/og-cover-en.png`,
+    author: { "@type": "Organization", name: EN_SITE.name },
+    publisher: { "@type": "Organization", name: EN_SITE.name },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${EN_SITE.url}/en/guides/esp8266-wake-on-lan-telegram-wiring-code/`,
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  lang="en"
+  title="ESP8266 Wake-on-LAN Telegram Wiring & Code | ESP-WOL-Kit"
+  description="Build a zero-soldering Wemos D1 Mini or NodeMCU Telegram WOL bridge using 5V USB power, pinned BearSSL TLS 1.2, LittleFS atomic saves, and UDP 9/7 bursts."
+  canonicalPath="/en/guides/esp8266-wake-on-lan-telegram-wiring-code/"
+  ogType="article"
+  publishedTime="2026-12-28"
+  modifiedTime="2026-12-28"
+  jsonLd={jsonLd}
+>
+  <article class="container article-wrap">
+    <div class="breadcrumb">
+      <a href="/en/">Home</a> <span>/</span>
+      <a href="/en/guides/">Guides</a> <span>/</span>
+      <span>ESP8266 WOL Wiring &amp; Code</span>
+    </div>
+
+    <header class="article-header">
+      <p class="sec-kicker">DOC-07 // HARDWARE &amp; FIRMWARE · 7 MIN READ</p>
+      <h1>ESP8266 Wake-on-LAN via Telegram: Wiring, BearSSL TLS &amp; Rust Flasher</h1>
+      <p class="article-lead">
+        You do not need relays, optocouplers, or jumper wires inside your PC case to build a reliable Telegram Wake-on-LAN
+        switch. A single 4MB ESP8266 powered from a spare 5V phone charger sends Magic Packets over your local Wi-Fi
+        while drawing under <code>0.5W</code>.
+      </p>
+    </header>
+
+    <div class="tldr-box">
+      <span class="tldr-kicker">TL;DR // HARDWARE &amp; BUILD</span>
+      <p>
+        Grab a <strong>Wemos D1 Mini (USB-C, 4MB)</strong> or <strong>NodeMCU CP2102/CH340 (4MB)</strong> and a 4-wire
+        USB data cable. Zero GPIO wiring needed — flash the prebuilt binary in ~15s via our portable Rust/Tauri
+        <code>.exe</code> (SHA-256 verified), or compile from MIT source with PlatformIO.
+      </p>
+    </div>
+
+    <div class="prose">
+      <h2>1. Picking the Right ESP8266 Board (Avoid ESP-01)</h2>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th>Board</th>
+              <th>Flash</th>
+              <th>USB Bridge</th>
+              <th>Recommended?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-esp"><strong>Wemos D1 Mini (Type-C)</strong></td>
+              <td class="col-esp">4MB</td>
+              <td class="col-esp">CH340 / CP2102</td>
+              <td class="col-esp"><span class="ok">Best pick</span> (tiny, modern cable)</td>
+            </tr>
+            <tr>
+              <td>NodeMCU v2 / v3</td>
+              <td>4MB</td>
+              <td>CP2102 / CH340</td>
+              <td><span class="ok">Fully supported</span></td>
+            </tr>
+            <tr>
+              <td>ESP-01 / ESP-01S</td>
+              <td>1MB</td>
+              <td>None</td>
+              <td><span class="bad">Incompatible</span> (insufficient flash &amp; no USB)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. Wiring &amp; Power Layout (Zero Soldering)</h2>
+      <pre><code>[ 5V 1A USB Wall Charger / Always-on Router USB ]
+                     │
+               USB Data Cable
+                     │
+         [ ESP8266 4MB (2.4GHz Wi-Fi) ]
+                     │  (UDP 9 &amp; 7 Magic Packet, 3 bursts)
+             [ Home Wi-Fi Router ]
+                     │  (Wired Ethernet Cat5e/Cat6)
+          [ Target PC NIC (+5VSB ON) ]</code></pre>
+      <p>
+        Do not power the ESP8266 from a motherboard USB port that shuts down in S5 — use an independent 5V USB wall
+        charger or your router's USB port so the bridge stays online 24/7.
+      </p>
+
+      <h2>3. Key Firmware Architecture (<code>ESP-WOL-Kit v{EN_SITE.version}</code>)</h2>
+      <ul>
+        <li><strong>BearSSL TLS 1.2 within tight RAM:</strong> fixed buffer sizes, session reuse, streaming JSON parsing, and pinned Root CAs stored in <code>PROGMEM</code> with NTP time verification before TLS handshakes.</li>
+        <li><strong>Strict heap separation:</strong> SoftAP Captive Portal (<code>ESP-WOL-Setup-XXXX</code>, random 12-char WPA2 password emitted over Serial) never runs concurrently with BearSSL — holding <code>FLASH</code> (GPIO0) for 5s writes <code>/force_ap</code> and reboots cleanly.</li>
+        <li><strong>Atomic LittleFS persistence:</strong> writes <code>/config.tmp</code> then atomically renames to <code>/config.json</code> so sudden power outages cannot corrupt Wi-Fi or Telegram credentials.</li>
+        <li><strong>Dual-port Magic Packet + TCP probe:</strong> broadcasts 3 bursts of the 102-byte packet on UDP <code>9</code> and <code>7</code> (directed broadcast + <code>255.255.255.255</code>), then <code>/ping</code> probes TCP <code>445, 135, 3389, 22</code>.</li>
+      </ul>
+
+      <h2>4. Generate Your Custom ESP8266 Snippet or Flash in 15 Seconds</h2>
+      <p>
+        Want to experiment in Arduino IDE with your own MAC address? Use the
+        <a href="/en/tools/wol-packet-generator/">Magic Packet &amp; ESP8266 C++ Generator</a> to copy ready-to-compile
+        <code>WiFiUDP</code> code using your exact MAC bytes. For production daily use behind CGNAT without installing
+        Arduino IDE or Python, grab our portable Windows flasher (<code>~5.2 MB</code>, built-in Rust SLIP ROM programmer,
+        <code>DOUT</code> 4MB patching, and SHA-256 checksums) on the <a href="/en/download/">Downloads page</a>.
+      </p>
+
+      <h2>FAQ</h2>
+      <div class="faq-inline">
+        {faqs.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+
+    <RelatedGuides lang="en" currentSlug="/en/guides/esp8266-wake-on-lan-telegram-wiring-code/" />
+
+    <div class="cta-box">
+      <div>
+        <h3>Skip Arduino IDE — flash v{EN_SITE.version} in 15 seconds</h3>
+        <p>Open-source MIT firmware embedded inside a portable Windows x64 executable with SHA-256 verification.</p>
+      </div>
+      <div class="diy-start-actions">
+        <a href="/en/download/" class="btn btn-primary btn-lg">Download Tool v{EN_SITE.version}</a>
+        <a
+          href={EN_AFFILIATE_BY_ID.esp8266.amazonUrl}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          data-aff-id="en-esp8266-amazon"
+          class="btn btn-shopee btn-lg"
+        >
+          Check price on Amazon ↗
+        </a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

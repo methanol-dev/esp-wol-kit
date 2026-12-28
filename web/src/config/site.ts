@@ -261,4 +261,55 @@ export const GUIDES: GuideItem[] = [
     readingTime: "4 phút đọc",
     updatedAt: "2026-12-26",
   },
+  {
+    slug: "/huong-dan/bat-tat-may-tinh-tu-xa-qua-telegram/",
+    title: "Cách bật và tắt máy tính từ xa qua Telegram an toàn (không sập nguồn nóng)",
+    description:
+      "Kết hợp ESP8266 đánh thức PC từ trạng thái 0W + 3 cách tắt máy mềm an toàn (Remote App, SSH, Telegram script) khóa đúng Chat ID không hại SSD.",
+    category: "Telegram & Tự động hóa",
+    readingTime: "6 phút đọc",
+    updatedAt: "2026-12-28",
+  },
+  {
+    slug: "/huong-dan/cau-hinh-router-viettel-fpt-vnpt-wake-on-lan/",
+    title: "Cấu hình modem Viettel ZTE, FPT G-97RG6M, VNPT iGate gán IP tĩnh Wake-on-LAN",
+    description:
+      "Hướng dẫn giữ IP LAN tĩnh (DHCP Reservation) trên modem Viettel, FPT, VNPT để ESP-WOL-Kit /ping ổn định và giải thích vì sao port forwarding vẫn lỗi.",
+    category: "Router & Mạng",
+    readingTime: "6 phút đọc",
+    updatedAt: "2026-12-28",
+  },
+];
+
+export interface ToolItem {
+  code: string;
+  slug: string;
+  title: string;
+  shortTitle: string;
+  description: string;
+  category: string;
+  ctaLabel: string;
+}
+
+export const TOOLS: ToolItem[] = [
+  {
+    code: "TOOL-01",
+    slug: "/cong-cu/tao-goi-wol/",
+    title: "Tạo Gói Magic Packet, Tính Broadcast & Xuất File .bat / Script WOL",
+    shortTitle: "Tạo gói Magic Packet",
+    description:
+      "Kiểm tra địa chỉ MAC, tính IP Broadcast theo CIDR, soi Hex 102-byte, tải magic-packet.bin và xuất file .bat, PowerShell, Linux, code ESP8266.",
+    category: "Packet & Script",
+    ctaLabel: "Mở công cụ →",
+  },
+  {
+    code: "TOOL-02",
+    slug: "/cong-cu/chan-doan-loi-wol/",
+    title: "Chẩn Đoán & Sửa Lỗi Wake-on-LAN Tương Tác (BIOS / Windows / CGNAT)",
+    shortTitle: "Chẩn đoán lỗi WOL",
+    description:
+      "Chọn triệu chứng, hệ điều hành, hãng mainboard và loại mạng để khoanh vùng đúng nguyên nhân và copy lệnh PowerShell/ethtool kiểm tra ngay.",
+    category: "Chẩn đoán",
+    ctaLabel: "Chẩn đoán ngay →",
+  },
 ];

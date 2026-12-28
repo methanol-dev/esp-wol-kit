@@ -589,7 +589,7 @@ Tap a button below or send /ping:</div>
       </div>
 
       <div class="grid-2">
-        {EN_GUIDES.map((g) => (
+        {EN_GUIDES.slice(0, 4).map((g) => (
           <a href={g.slug} class="guide-card">
             <div class="guide-meta">
               <span class="guide-code">{g.code}</span>
@@ -601,6 +601,23 @@ Tap a button below or send /ping:</div>
             <span class="guide-more">Read guide →</span>
           </a>
         ))}
+      </div>
+
+      <div style="margin-top:20px">
+        <a href="/en/guides/" class="btn btn-secondary">
+          Browse all {EN_GUIDES.length} English guides →
+        </a>
+      </div>
+
+      <div class="tools-strip">
+        <div>
+          <p class="tools-strip-title">Free Browser Wake-on-LAN Tools</p>
+          <p class="tools-strip-sub">Generate 102-byte Magic Packets (.bat / PowerShell / Linux / ESP8266) or diagnose BIOS, Fast Startup &amp; CGNAT issues.</p>
+        </div>
+        <div class="tools-strip-actions">
+          <a href="/en/tools/wol-packet-generator/" class="btn btn-secondary btn-sm">Magic Packet Generator</a>
+          <a href="/en/tools/wol-troubleshooter/" class="btn btn-primary btn-sm">WOL Troubleshooter</a>
+        </div>
       </div>
     </div>
   </section>

@@ -44,12 +44,16 @@ const pair = ROUTE_PAIRS.find((p) => (isEn ? p.en : p.vi) === normalizedPath);
 const switchHref = isEn
   ? pair
     ? pair.vi
-    : "/"
+    : normalizedPath.startsWith("/en/tools/")
+      ? "/cong-cu/"
+      : "/"
   : pair
     ? pair.en
     : normalizedPath.startsWith("/huong-dan/")
       ? "/en/guides/"
-      : "/en/";
+      : normalizedPath.startsWith("/cong-cu/")
+        ? "/en/tools/"
+        : "/en/";
 const ogImageUrl = new URL(isEn ? "/og-cover-en.png" : "/og-cover.png", SITE.url).toString();
 const ogAlt = isEn
   ? "ESP-WOL-Kit — Build a Telegram Wake-on-LAN PC Power Switch with an ESP8266"
@@ -86,6 +90,7 @@ const schemas = noindex ? pageSchemas : [organizationSchema, ...pageSchemas];
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" title="ESP-WOL-Kit Guides & Tools RSS" href={`${SITE.url}/rss.xml`} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preload" as="style" href={fontsHref} />
@@ -146,16 +151,16 @@ const schemas = noindex ? pageSchemas : [organizationSchema, ...pageSchemas];
           {isEn ? (
             <nav class="nav-links" aria-label="Primary navigation">
               <a href="/en/#how-it-works">How it works</a>
-              <a href="/en/#compare">Compare</a>
-              <a href="/en/#parts">Parts (BOM)</a>
+              <a href="/en/#parts">Parts</a>
+              <a href="/en/tools/">Tools</a>
               <a href="/en/guides/">Guides</a>
               <a href="/en/download/">Download</a>
             </nav>
           ) : (
             <nav class="nav-links" aria-label="Điều hướng chính">
               <a href="/#tinh-nang">Cơ chế</a>
-              <a href="/#so-sanh">So sánh</a>
               <a href="/#linh-kien">Linh kiện</a>
+              <a href="/cong-cu/">Công cụ</a>
               <a href="/huong-dan/">Hướng dẫn</a>
               <a href="/download/">Tải Tool</a>
             </nav>
@@ -194,6 +199,7 @@ const schemas = noindex ? pageSchemas : [organizationSchema, ...pageSchemas];
               <a href="/en/#how-it-works">How it works</a>
               <a href="/en/#compare">Compare</a>
               <a href="/en/#parts">Parts (BOM)</a>
+              <a href="/en/tools/">Free WOL Tools</a>
               <a href="/en/guides/">Guides</a>
               <a href="/en/download/">Download Tool v{SITE.version}</a>
               <a href={switchHref} hreflang="vi" lang="vi">Tiếng Việt (VI)</a>
@@ -205,6 +211,7 @@ const schemas = noindex ? pageSchemas : [organizationSchema, ...pageSchemas];
               <a href="/#tinh-nang">Cơ chế &amp; Cài đặt</a>
               <a href="/#so-sanh">So sánh phần cứng</a>
               <a href="/#linh-kien">Linh kiện (BOM)</a>
+              <a href="/cong-cu/">Công cụ WOL Online</a>
               <a href="/huong-dan/">Hướng dẫn BIOS &amp; WOL</a>
               <a href="/download/">Tải Tool Windows v{SITE.version}</a>
               <a href={switchHref} hreflang="en" lang="en">English (EN)</a>
@@ -240,11 +247,13 @@ const schemas = noindex ? pageSchemas : [organizationSchema, ...pageSchemas];
               <div>
                 <h4>Guides &amp; Downloads</h4>
                 <ul class="footer-links">
-                  {EN_GUIDES.map((g) => (
+                  {EN_GUIDES.slice(0, 4).map((g) => (
                     <li><a href={g.slug}>{g.title}</a></li>
                   ))}
-                  <li><a href="/en/guides/">All English guides →</a></li>
+                  <li><a href="/en/tools/">Free Online WOL Tools →</a></li>
+                  <li><a href="/en/guides/">All {EN_GUIDES.length} English guides →</a></li>
                   <li><a href="/en/download/">Download ESP-WOL-Flasher v{SITE.version}</a></li>
+                  <li><a href="/rss.xml">RSS Feed</a></li>
                 </ul>
               </div>
 
@@ -288,8 +297,10 @@ const schemas = noindex ? pageSchemas : [organizationSchema, ...pageSchemas];
                   {GUIDES.slice(0, 4).map((g) => (
                     <li><a href={g.slug}>{g.title}</a></li>
                   ))}
+                  <li><a href="/cong-cu/">Công cụ WOL Online →</a></li>
                   <li><a href="/huong-dan/">Xem tất cả {GUIDES.length} hướng dẫn →</a></li>
                   <li><a href="/download/">Tải Tool ESP-WOL-Flasher v{SITE.version}</a></li>
+                  <li><a href="/rss.xml">RSS Feed</a></li>
                 </ul>
               </div>
 
